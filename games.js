@@ -1,5 +1,5 @@
 // =========================================================================
-// ANAKPRO — FAIL 3/3: ENJIN MASA SKRIN, GANJARAN & PERMAINAN MINDA (games.js v4.5)
+// ANAKPRO — FAIL 3/3: ENJIN MASA SKRIN, GANJARAN & PERMAINAN MINDA (games.js v4.6)
 // Merangkumi:
 // 1. Enjin Masa Skrin Stabil (tiada auto-refresh/timeout semasa bermain & tiada Access Denied)
 // 2. Kategori Lengkap: Education, Simulation, Mind & Puzzle, Arcade
@@ -126,15 +126,93 @@
     simShop: null,
     simGarden: null,
     simCircuit: null,
-    simCity: null
+    simCity: null,
+    activePortalGame: null,
+    feedGamesCache: null,
+    feedLoading: false
   };
+
+
+  // SAFE CATEGORY MAPPER & AGE FILTER FOR GAMEPIX FEED + FALLBACK CATALOG
+  const FALLBACK_FEED_GAMES = [
+    { id: "fb_1", title: "Coloring Book Kids", category: "Education", rawCat: "Kids", minAge: 3, url: "https://play.gamepix.com/coloring-book/embed?sid=1", thumb: "" },
+    { id: "fb_2", title: "Animal Jigsaw Puzzle", category: "Mind & Puzzle", rawCat: "Puzzle", minAge: 4, url: "https://play.gamepix.com/jigsaw-puzzle/embed?sid=1", thumb: "" },
+    { id: "fb_3", title: "Number Merge 2048", category: "Mind & Puzzle", rawCat: "Puzzle", minAge: 7, url: "https://play.gamepix.com/2048/embed?sid=1", thumb: "" },
+    { id: "fb_4", title: "Sudoku Classic", category: "Mind & Puzzle", rawCat: "Board", minAge: 7, url: "https://play.gamepix.com/sudoku-classic/embed?sid=1", thumb: "" },
+    { id: "fb_5", title: "Master Chess", category: "Mind & Puzzle", rawCat: "Board", minAge: 8, url: "https://play.gamepix.com/chess-classic/embed?sid=1", thumb: "" },
+    { id: "fb_6", title: "Word Finder Pro", category: "Education", rawCat: "Word", minAge: 6, url: "https://play.gamepix.com/word-search/embed?sid=1", thumb: "" },
+    { id: "fb_7", title: "Math Addition & Logic", category: "Education", rawCat: "Educational", minAge: 6, url: "https://play.gamepix.com/math-duck/embed?sid=1", thumb: "" },
+    { id: "fb_8", title: "Bubble Pop Adventure", category: "Arcade", rawCat: "Arcade", minAge: 4, url: "https://play.gamepix.com/bubble-shooter/embed?sid=1", thumb: "" },
+    { id: "fb_9", title: "Sky Hopper Run", category: "Arcade", rawCat: "Arcade", minAge: 6, url: "https://play.gamepix.com/sky-hopper/embed?sid=1", thumb: "" },
+    { id: "fb_10", title: "Penalty Kick Cup", category: "Arcade", rawCat: "Sports", minAge: 6, url: "https://play.gamepix.com/penalty-kick/embed?sid=1", thumb: "" }
+  ];
+
+  const BLOCKED_RAW_CATEGORIES = ["shooting", "horror", "zombie", "shooter", "fighting", "adult", "casino", "gambling"];
+
+  function mapFeedCategoryToAnakPro(rawCategory) {
+    const c = String(rawCategory || "").toLowerCase();
+    if (BLOCKED_RAW_CATEGORIES.some(bad => c.includes(bad))) return null;
+    if (c.includes("educat") || c.includes("word") || c.includes("math") || c.includes("learn") || c.includes("kids")) {
+      return "Education";
+    }
+    if (c.includes("puzzle") || c.includes("board") || c.includes("brain") || c.includes("logic") || c.includes("card") || c.includes("strateg")) {
+      return "Mind & Puzzle";
+    }
+    if (c.includes("arcade") || c.includes("sport") || c.includes("runner") || c.includes("casual") || c.includes("adventure")) {
+      return "Arcade";
+    }
+    return "Mind & Puzzle";
+  }
+
+  function inferMinAgeFromFeed(rawCategory, title) {
+    const text = `${rawCategory || ""} ${title || ""}`.toLowerCase();
+    if (text.includes("kids") || text.includes("coloring") || text.includes("toddler") || text.includes("animal")) return 3;
+    if (text.includes("chess") || text.includes("sudoku") || text.includes("strateg") || text.includes("2048")) return 7;
+    return 6;
+  }
+
+  async function loadGamePixFeedIfNeeded(child) {
+    if (Array.isArray(state.feedGamesCache) && state.feedGamesCache.length > 0) return;
+    if (state.feedLoading) return;
+    state.feedLoading = true;
+    try {
+      const res = await fetch("https://feeds.gamepix.com/v2/json?sid=1&pagination=60&page=1");
+      if (!res.ok) throw new Error("Feed HTTP " + res.status);
+      const data = await res.json();
+      const rawItems = Array.isArray(data.items) ? data.items : (Array.isArray(data.data) ? data.data : []);
+      const mapped = [];
+      for (const item of rawItems) {
+        const mappedCat = mapFeedCategoryToAnakPro(item.category);
+        if (!mappedCat || !item.url) continue;
+        const minAge = inferMinAgeFromFeed(item.category, item.title);
+        mapped.push({
+          id: "gp_" + (item.id || mapped.length),
+          title: item.title || "Permainan Web",
+          category: mappedCat,
+          rawCat: item.category || mappedCat,
+          minAge,
+          url: item.url,
+          thumb: item.banner_image || item.thumbnail || ""
+        });
+      }
+      state.feedGamesCache = mapped.length > 0 ? mapped : FALLBACK_FEED_GAMES;
+    } catch (e) {
+      state.feedGamesCache = FALLBACK_FEED_GAMES;
+    } finally {
+      state.feedLoading = false;
+      const active = window.AnakPro.getActiveChild();
+      if (active && state.subTab === "arena" && !state.activeGame && !state.activePortalGame) {
+        renderArena(active);
+      }
+    }
+  }
 
   function getRoot() {
     return document.getElementById('games-module-root');
   }
 
   function isPlaying() {
-    return Boolean(state.activeGame);
+    return Boolean(state.activeGame || state.activePortalGame);
   }
 
   // PERSISTENT SECOND-LEVEL SCREEN TIME TRACKER (NO AUTO-REFRESH INTERRUPTIONS)
@@ -283,6 +361,7 @@
   function setSubTab(tab) {
     state.subTab = tab;
     state.activeGame = null;
+    state.activePortalGame = null;
     const child = window.AnakPro.getActiveChild();
     if (child) render(child);
   }
@@ -423,6 +502,30 @@
     if (!container) return;
 
     const age = window.AnakPro.calculateAge(child.dob);
+    loadGamePixFeedIfNeeded(child);
+
+    if (state.activePortalGame) {
+      const pg = state.activePortalGame;
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <button type="button" onclick="AnakProGames.exitGame()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">
+              ⬅️ Kembali ke Senarai
+            </button>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${getCategoryBadgeStyle(pg.category)}">${pg.category}</span>
+              <span class="text-xs font-extrabold text-slate-800">${pg.title}</span>
+              <a href="${pg.url}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-bold">↗ Skrin Penuh</a>
+            </div>
+          </div>
+          <div class="w-full aspect-video max-h-[540px] rounded-2xl overflow-hidden border border-slate-200 bg-slate-900">
+            <iframe src="${pg.url}" class="w-full h-full border-0" allow="autoplay; fullscreen" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe>
+          </div>
+          <p class="text-[11px] text-slate-400 text-center">Katalog GamePix ditapis untuk umur ${age} tahun (${child.stage}). Jika skrin gelap/menolak embed, klik <strong>Skrin Penuh</strong>.</p>
+        </div>
+      `;
+      return;
+    }
 
     if (state.activeGame) {
       const gameMeta = BUILTIN_GAMES.find(x => x.id === state.activeGame);
@@ -458,11 +561,13 @@
       return;
     }
 
-    const filteredGames = BUILTIN_GAMES.filter(g => age >= g.minAge && (state.categoryFilter === 'ALL' || g.category === state.categoryFilter));
+    const filteredBuiltin = BUILTIN_GAMES.filter(g => age >= g.minAge && (state.categoryFilter === 'ALL' || g.category === state.categoryFilter));
+    const feedPool = state.feedGamesCache || FALLBACK_FEED_GAMES;
+    const filteredFeed = feedPool.filter(g => age >= g.minAge && (state.categoryFilter === 'ALL' || g.category === state.categoryFilter));
     const categories = ['ALL', 'Simulation', 'Education', 'Mind & Puzzle', 'Arcade'];
 
     container.innerHTML = `
-      <div class="space-y-5">
+      <div class="space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
           <div class="flex flex-wrap gap-1.5">
             ${categories.map(cat => `
@@ -476,26 +581,70 @@
           </span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          ${filteredGames.map(g => `
-            <button type="button" onclick="AnakProGames.launchGame('${g.id}')" class="text-left bg-white hover:bg-purple-50/60 border border-slate-200 hover:border-purple-300 rounded-2xl p-4 shadow-sm transition transform hover:-translate-y-0.5 flex flex-col justify-between space-y-3">
-              <div>
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-3xl">${g.icon}</span>
-                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${getCategoryBadgeStyle(g.category)}">${g.category}</span>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-extrabold text-slate-800 text-sm">🎓 Permainan & Simulasi Dalaman (${filteredBuiltin.length} • Dapat Coins)</h4>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            ${filteredBuiltin.map(g => `
+              <button type="button" onclick="AnakProGames.launchGame('${g.id}')" class="text-left bg-white hover:bg-purple-50/60 border border-slate-200 hover:border-purple-300 rounded-2xl p-4 shadow-sm transition transform hover:-translate-y-0.5 flex flex-col justify-between space-y-3">
+                <div>
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-3xl">${g.icon}</span>
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${getCategoryBadgeStyle(g.category)}">${g.category}</span>
+                  </div>
+                  <h4 class="font-extrabold text-slate-800 text-sm mt-3">${g.title}</h4>
+                  <p class="text-xs text-slate-500 mt-1">${g.desc}</p>
                 </div>
-                <h4 class="font-extrabold text-slate-800 text-sm mt-3">${g.title}</h4>
-                <p class="text-xs text-slate-500 mt-1">${g.desc}</p>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="text-xs font-extrabold text-purple-600">Main →</span>
+                  <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${g.badge}</span>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="space-y-3 pt-2 border-t border-slate-200">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="font-extrabold text-slate-800 text-sm">🌐 Katalog Permainan Pelayar GamePix (${filteredFeed.length} permainan selamat mengikut umur)</h4>
+              <p class="text-[11px] text-slate-500">${state.feedLoading ? '⏳ Memuatkan katalog GamePix...' : 'Ditapis automatik daripada suapan GamePix mengikut kategori & umur anak.'}</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            ${filteredFeed.length === 0 ? `<p class="text-xs text-slate-400 col-span-4 py-4">Tiada permainan pelayar untuk kategori/umur ini.</p>` : filteredFeed.map(pg => `
+              <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
+                <div>
+                  ${pg.thumb ? `<img src="${pg.thumb}" alt="${pg.title}" class="w-full h-28 object-cover bg-slate-100" loading="lazy" />` : `<div class="w-full h-28 bg-gradient-to-br from-indigo-50 to-sky-100 flex items-center justify-center text-3xl">🕹️</div>`}
+                  <div class="p-3.5 space-y-1.5">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${getCategoryBadgeStyle(pg.category)}">${pg.category}</span>
+                      <span class="text-[10px] font-bold text-slate-400">${pg.minAge}+ thn</span>
+                    </div>
+                    <h5 class="font-extrabold text-slate-800 text-xs sm:text-sm line-clamp-1">${pg.title}</h5>
+                  </div>
+                </div>
+                <div class="px-3.5 pb-3.5">
+                  <button type="button" onclick="AnakProGames.launchPortalGame('${pg.id}')" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">
+                    ▶ Main Game
+                  </button>
+                </div>
               </div>
-              <div class="flex items-center justify-between pt-1">
-                <span class="text-xs font-extrabold text-purple-600">Main →</span>
-                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${g.badge}</span>
-              </div>
-            </button>
-          `).join('')}
+            `).join('')}
+          </div>
         </div>
       </div>
     `;
+  }
+
+  function launchPortalGame(portalId) {
+    const pool = state.feedGamesCache || FALLBACK_FEED_GAMES;
+    const pg = pool.find(g => g.id === portalId);
+    if (!pg) return;
+    state.activePortalGame = pg;
+    const child = window.AnakPro.getActiveChild();
+    if (child) renderArena(child);
   }
 
   function launchGame(gameId) {
@@ -521,6 +670,7 @@
 
   function exitGame() {
     state.activeGame = null;
+    state.activePortalGame = null;
     const child = window.AnakPro.getActiveChild();
     if (child) renderArena(child);
   }
@@ -1161,7 +1311,7 @@
 
   window.AnakProGames = {
     render, setSubTab, setCategoryFilter, stopTimer, isPlaying, redeemReward,
-    launchGame, exitGame,
+    launchGame, launchPortalGame, exitGame,
     addShopNote, resetShopChange, submitShopChange,
     actGarden, toggleCircuit, completeCircuitSim, actCity,
     ansQuiz, pickSentenceWord, resetSentence, checkSentence,
