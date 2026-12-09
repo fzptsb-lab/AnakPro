@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AnakPro" />
-  <title>AnakPro v4.3 — Pengurusan & Pembelajaran Keluarga</title>
+  <title>AnakPro v4.4 — Pengurusan & Pembelajaran Keluarga</title>
 
   <link rel="manifest" id="pwa-manifest" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -94,7 +94,7 @@
         <button onclick="pressPinKey('0')" class="py-3 rounded-xl bg-slate-100 hover:bg-indigo-50 active:bg-indigo-100 font-bold text-lg">0</button>
         <button onclick="clearPinKey()" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold text-sm">⌫</button>
       </div>
-      <p id="pin-modal-hint" class="text-[11px] text-slate-400">PIN lalai Ibu Bapa: <span class="font-mono font-bold">1234</span></p>
+      <p id="pin-modal-hint" class="text-[11px] text-slate-400">Boleh taip nombor terus di keyboard • PIN lalai: <span class="font-mono font-bold">1234</span></p>
     </div>
   </div>
 
@@ -128,7 +128,7 @@
     </div>
 
     <div class="text-center text-xs text-slate-400">
-      AnakPro v4.3 • Sistem Lengkap (PWA + GitHub Gist + Pembelajaran + Zon Permainan & Portal Selamat)
+      AnakPro v4.4 • Sistem Lengkap (PWA + GitHub Gist + Pembelajaran + Zon Permainan & Portal Selamat)
     </div>
   </div>
 
@@ -889,7 +889,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT CORE ENGINE & MODULE BRIDGE (FAIL 1/3 - v4.3)              -->
+  <!-- JAVASCRIPT CORE ENGINE & MODULE BRIDGE (FAIL 1/3 - v4.4)              -->
   <!-- ===================================================================== -->
   <script>
     (function setupPWA() {
@@ -1273,6 +1273,25 @@
       renderGateway();
     }
 
+    function isPinModalOpen() {
+      const m = document.getElementById('pin-modal');
+      return m && !m.classList.contains('hidden');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (!isPinModalOpen()) return;
+      if (/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+        pressPinKey(e.key);
+      } else if (e.key === 'Backspace' || e.key === 'Delete') {
+        e.preventDefault();
+        clearPinKey();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closePinModal();
+      }
+    });
+
     function openPinModal(target, customSubtitle = null) {
       pinActionTarget = target;
       pinBuffer = "";
@@ -1280,8 +1299,8 @@
       document.getElementById('pin-modal-title').textContent = target === 'ENTER_CHILD' ? 'PIN Profil Anak' : 'Pengesahan Ibu Bapa';
       document.getElementById('pin-modal-subtitle').textContent = customSubtitle || 'Masukkan PIN 4-digit untuk meneruskan';
       document.getElementById('pin-modal-hint').innerHTML = target === 'ENTER_CHILD'
-        ? 'Lupa PIN? Boleh guna <span class="font-mono font-bold">PIN Ibu Bapa</span>.'
-        : 'PIN lalai Ibu Bapa: <span class="font-mono font-bold">1234</span>';
+        ? 'Taip nombor di keyboard • Lupa PIN? Guna <span class="font-mono font-bold">PIN Ibu Bapa</span>.'
+        : 'Taip nombor di keyboard • PIN lalai: <span class="font-mono font-bold">1234</span>';
       document.getElementById('pin-modal').classList.remove('hidden');
       document.getElementById('pin-modal').classList.add('flex');
     }
@@ -2567,7 +2586,16 @@
           appData = ensureAllData(remote);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
           deviceConfig.lastSync = new Date().toISOString(); localStorage.setItem(CONFIG_KEY, JSON.stringify(deviceConfig));
-          if (currentSession.role === 'CHILD') { const c = getActiveChild(); if (c) { renderChildDashboard(c); evaluateChildLockState(c); } }
+          if (currentSession.role === 'CHILD') {
+            const c = getActiveChild();
+            if (c) {
+              renderChildDashboard(c);
+              const isPlayingNow = window.AnakProGames && typeof window.AnakProGames.isPlaying === 'function' && window.AnakProGames.isPlaying();
+              if (!isPlayingNow || (c.remoteControl && c.remoteControl.isLocked)) {
+                evaluateChildLockState(c);
+              }
+            }
+          }
           else if (currentSession.role === 'PARENT') { renderParentControlCards(); renderOpsActiveSubTab(); }
           else renderGateway();
           if (notify) showToast('Data terkini dimuat turun!', 'success');

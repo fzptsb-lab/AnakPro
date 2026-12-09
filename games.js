@@ -1,35 +1,34 @@
 // =========================================================================
-// ANAKPRO — FAIL 3/3: ENJIN MASA SKRIN, GANJARAN & PERMAINAN MINDA (games.js v4.3)
+// ANAKPRO — FAIL 3/3: ENJIN MASA SKRIN, GANJARAN & PERMAINAN MINDA (games.js v4.4)
 // Merangkumi:
-// 1. Simpanan masa skrin paras saat (persistent usedSecondsToday - bebas bug refresh)
-// 2. Pengkategorian Game (Education, Mind & Puzzle, Arcade, Portal Selamat)
-// 3. Penapisan Umur Automatik + Portal HTML5 Selamat (GamePix API + Curated Kids)
-// 4. Kedai Tebus Ganjaran Coin & 10 Mini-Games Dalaman Gaya DELIMa
+// 1. Enjin Masa Skrin Stabil (tiada auto-refresh/timeout semasa bermain & tiada Access Denied)
+// 2. Kategori Lengkap: Education, Simulation, Mind & Puzzle, Arcade
+// 3. Penapisan Umur Automatik + 14 Permainan & Simulasi Interaktif 100% Tempatan
 // =========================================================================
 
 (function () {
-  // 1. BUILT-IN DELIMA-STYLE GAMES WITH EXPLICIT CATEGORIES & AGE BANDS
   const BUILTIN_GAMES = [
+    // SIMULATION (BARU — MELATIH FOKUS, PERANCANGAN & SEBAB-AKIBAT)
+    { id: 'sim_shop', category: 'Simulation', minAge: 6, icon: '🏪', title: 'Simulasi Juruwang & Kedai', desc: 'Kira jumlah belian & pulangkan baki wang RM dengan tepat.', badge: '+15 🪙' },
+    { id: 'sim_garden', category: 'Simulation', minAge: 4, icon: '🌱', title: 'Simulasi Kebun & Fotosintesis', desc: 'Seimbangkan air, cahaya matahari & baja sehingga pokok berbuah.', badge: '+15 🪙' },
+    { id: 'sim_circuit', category: 'Simulation', minAge: 7, icon: '⚡', title: 'Simulasi Litar Elektrik', desc: 'Sambung bateri, suis & komponen supaya mentol menyala.', badge: '+15 🪙' },
+    { id: 'sim_city', category: 'Simulation', minAge: 8, icon: '🏙️', title: 'Simulasi Bandar Hijau', desc: 'Urus tenaga bersih, pokok & bajet bandar selama 5 pusingan.', badge: '+20 🪙' },
+
+    // EDUCATION
     { id: 'quiz', category: 'Education', minAge: 6, icon: '🧠', title: 'Kuiz Pantas KSSR & KSSM', desc: 'Soalan BM, BI, Matematik, Sains & Sejarah.', badge: '+10 🪙' },
     { id: 'jawi', category: 'Education', minAge: 6, icon: '🖋️', title: 'Jawi Word Builder', desc: 'Susun huruf Jawi menjadi perkataan tepat.', badge: '+10 🪙' },
     { id: 'arabic', category: 'Education', minAge: 6, icon: '🇸🇦', title: 'Arabic Vocab Blitz', desc: 'Padankan kosa kata Arab & maksud Melayu.', badge: '+10 🪙' },
     { id: 'qawaid', category: 'Education', minAge: 11, icon: '📜', title: 'Qawaid & Tasrif Master', desc: 'Cabaran tatabahasa Arab KSSM (F1–F3).', badge: '+10 🪙' },
     { id: 'sentence', category: 'Education', minAge: 7, icon: '✍️', title: 'Susun Ayat & Peribahasa', desc: 'Bina ayat BM & English yang gramatis.', badge: '+10 🪙' },
-    { id: 'math', category: 'Arcade', minAge: 6, icon: '🔢', title: 'Math Speed Run', desc: 'Latihan congak pantas tambah, tolak & darab.', badge: '+10 🪙' },
-    { id: 'stroop', category: 'Arcade', minAge: 5, icon: '🎨', title: 'Stroop Color Focus', desc: 'Pilih WARNA tulisan, bukan perkataannya!', badge: '+10 🪙' },
+
+    // MIND & PUZZLE
     { id: 'memory', category: 'Mind & Puzzle', minAge: 3, icon: '🃏', title: 'Memory Flip Cards', desc: 'Uji daya ingatan mencari pasangan kad.', badge: '+15 🪙' },
     { id: 'logic', category: 'Mind & Puzzle', minAge: 7, icon: '🔐', title: 'Logic Number Vault', desc: 'Pecahkan kod nombor rahsia 1–50.', badge: '+15 🪙' },
-    { id: 'pattern', category: 'Mind & Puzzle', minAge: 4, icon: '🧩', title: 'Jujukan Pola & Logik', desc: 'Lengkapkan corak nombor & bentuk seterusnya.', badge: '+10 🪙' }
-  ];
+    { id: 'pattern', category: 'Mind & Puzzle', minAge: 4, icon: '🧩', title: 'Jujukan Pola & Logik', desc: 'Lengkapkan corak nombor & bentuk seterusnya.', badge: '+10 🪙' },
 
-  // CURATED AGE-SAFE HTML5 BROWSER GAMES (FALLBACK & GAMEPIX EMBED CATALOG)
-  const CURATED_PORTAL_GAMES = [
-    { id: 'gp_math_duck', title: 'Math Duck Puzzle', category: 'Education', minAge: 6, url: 'https://play.gamepix.com/math-duck/embed?sid=1', desc: 'Selesaikan persamaan matematik dan capai kunci pintu.' },
-    { id: 'gp_2048', title: '2048 Number Merge', category: 'Mind & Puzzle', minAge: 7, url: 'https://play.gamepix.com/2048/embed?sid=1', desc: 'Gabungkan jubin nombor kuasa dua secara strategik.' },
-    { id: 'gp_chess', title: 'Junior Chess Master', category: 'Mind & Puzzle', minAge: 7, url: 'https://play.gamepix.com/chess-classic/embed?sid=1', desc: 'Permainan catur klasik untuk melatih strategi minda.' },
-    { id: 'gp_sudoku', title: 'Kids Sudoku Grid', category: 'Mind & Puzzle', minAge: 7, url: 'https://play.gamepix.com/sudoku-classic/embed?sid=1', desc: 'Isi petak nombor 1–9 tanpa ulangan.' },
-    { id: 'gp_word_search', title: 'English Word Search', category: 'Education', minAge: 6, url: 'https://play.gamepix.com/word-search/embed?sid=1', desc: 'Cari perkataan tersembunyi dalam grid huruf.' },
-    { id: 'gp_bubble_pop', title: 'Color Bubble Pop', category: 'Arcade', minAge: 3, url: 'https://play.gamepix.com/bubble-shooter/embed?sid=1', desc: 'Padankan 3 warna buih yang sama.' }
+    // ARCADE
+    { id: 'math', category: 'Arcade', minAge: 6, icon: '🔢', title: 'Math Speed Run', desc: 'Latihan congak pantas tambah, tolak & darab.', badge: '+10 🪙' },
+    { id: 'stroop', category: 'Arcade', minAge: 5, icon: '🎨', title: 'Stroop Color Focus', desc: 'Pilih WARNA tulisan, bukan perkataannya!', badge: '+10 🪙' }
   ];
 
   const KSSR_KSSM_QUIZ = [
@@ -72,18 +71,10 @@
   ];
 
   const ARABIC_BLITZ_WORDS = [
-    { ar: "كِتَابٌ", my: "Buku" },
-    { ar: "قَلَمٌ", my: "Pen" },
-    { ar: "مَدْرَسَةٌ", my: "Sekolah" },
-    { ar: "مَسْجِدٌ", my: "Masjid" },
-    { ar: "بَيْتٌ", my: "Rumah" },
-    { ar: "طَبِيبٌ", my: "Doktor" },
-    { ar: "مُعَلِّمٌ", my: "Guru" },
-    { ar: "أَحْمَرُ", my: "Merah" },
-    { ar: "أَزْرَقُ", my: "Biru" },
-    { ar: "شَمْسٌ", my: "Matahari" },
-    { ar: "قَمَرٌ", my: "Bulan" },
-    { ar: "مَاءٌ", my: "Air" }
+    { ar: "كِتَابٌ", my: "Buku" }, { ar: "قَلَمٌ", my: "Pen" }, { ar: "مَدْرَسَةٌ", my: "Sekolah" },
+    { ar: "مَسْجِدٌ", my: "Masjid" }, { ar: "بَيْتٌ", my: "Rumah" }, { ar: "طَبِيبٌ", my: "Doktor" },
+    { ar: "مُعَلِّمٌ", my: "Guru" }, { ar: "أَحْمَرُ", my: "Merah" }, { ar: "أَزْرَقُ", my: "Biru" },
+    { ar: "شَمْسٌ", my: "Matahari" }, { ar: "قَمَرٌ", my: "Bulan" }, { ar: "مَاءٌ", my: "Air" }
   ];
 
   const QAWAID_QUESTIONS = [
@@ -105,44 +96,48 @@
 
   const MEMORY_ICONS = ["🕌", "📖", "🚀", "🦁", "⚽", "🎓", "🌟", "🍉"];
 
+  const SHOP_CATALOG = [
+    { name: "Buku Tulis", price: 3, icon: "📓" },
+    { name: "Pensel Warna", price: 7, icon: "🖍️" },
+    { name: "Botol Air", price: 12, icon: "🧴" },
+    { name: "Beg Sekolah", price: 25, icon: "🎒" },
+    { name: "Pembaris", price: 2, icon: "📏" },
+    { name: "Kamera Mini", price: 18, icon: "📷" }
+  ];
+
   let state = {
     subTab: 'arena',
     categoryFilter: 'ALL',
     activeGame: null,
-    activePortalGame: null,
-    portalGamesCache: null,
     timerInterval: null,
     unsavedSeconds: 0,
-    quizIdx: 0,
-    quizScore: 0,
-    sentenceIdx: 0,
-    sentenceChosen: [],
-    sentencePool: [],
+    // Quiz & Puzzle
+    quizIdx: 0, quizScore: 0,
+    sentenceIdx: 0, sentenceChosen: [], sentencePool: [],
     patternIdx: 0,
-    jawiIdx: 0,
-    jawiSelected: [],
-    jawiPool: [],
-    arabicScore: 0,
-    arabicCurrent: null,
+    jawiIdx: 0, jawiSelected: [], jawiPool: [],
+    arabicScore: 0, arabicCurrent: null,
     qawaidIdx: 0,
-    mathScore: 0,
-    mathCurrent: null,
-    memoryCards: [],
-    memoryFlipped: [],
-    memoryMatched: [],
-    memoryLock: false,
-    stroopScore: 0,
-    stroopCurrent: null,
-    logicTarget: 0,
-    logicAttempts: 0,
-    logicHint: "Teka nombor rahsia antara 1 hingga 50!"
+    mathScore: 0, mathCurrent: null,
+    memoryCards: [], memoryFlipped: [], memoryMatched: [], memoryLock: false,
+    stroopScore: 0, stroopCurrent: null,
+    logicTarget: 0, logicAttempts: 0, logicHint: "Teka nombor rahsia antara 1 hingga 50!",
+    // Simulations
+    simShop: null,
+    simGarden: null,
+    simCircuit: null,
+    simCity: null
   };
 
   function getRoot() {
     return document.getElementById('games-module-root');
   }
 
-  // PERSISTENT SECOND-LEVEL SCREEN TIME TRACKER (PREVENTS REFRESH QUOTA RESET BUG)
+  function isPlaying() {
+    return Boolean(state.activeGame);
+  }
+
+  // PERSISTENT SECOND-LEVEL SCREEN TIME TRACKER (NO AUTO-REFRESH INTERRUPTIONS)
   function flushSecondsToStorage(child, syncCloud = false) {
     if (!child) return;
     child.usedMinutesToday = Math.floor(Number(child.usedSecondsToday || 0) / 60);
@@ -181,7 +176,6 @@
         countdownEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
       }
 
-      // Persist every 5 seconds locally so browser refresh never resets screen time
       if (state.unsavedSeconds >= 5) {
         const crossedMinute = (c.usedSecondsToday % 60) < 5;
         state.unsavedSeconds = 0;
@@ -248,7 +242,7 @@
             <span class="text-lg">⏱️</span>
             <h3 class="font-extrabold text-sm sm:text-base">Kuota Masa Permainan Hari Ini</h3>
           </div>
-          <p class="text-xs text-purple-200 mt-0.5">${st.context.label} • Jumlah Kuota: ${st.totalAllowed} minit (Simpanan masa tepat per saat)</p>
+          <p class="text-xs text-purple-200 mt-0.5">${st.context.label} • Jumlah Kuota: ${st.totalAllowed} minit (100% stabil tanpa timeout luar)</p>
         </div>
         <div class="flex items-center gap-3">
           <div class="bg-black/25 px-4 py-2 rounded-xl text-center">
@@ -266,7 +260,7 @@
 
       <div class="flex flex-wrap gap-2 mt-4">
         <button onclick="AnakProGames.setSubTab('arena')" class="px-4 py-2 rounded-xl text-xs font-extrabold transition ${state.subTab === 'arena' ? 'bg-purple-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}">
-          🎮 Zon Permainan Minda & Portal Selamat
+          🎮 Zon Permainan & Simulasi (14 Games)
         </button>
         <button onclick="AnakProGames.setSubTab('shop')" class="px-4 py-2 rounded-xl text-xs font-extrabold transition ${state.subTab === 'shop' ? 'bg-amber-500 text-slate-900 shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}">
           🎁 Kedai Tebus Ganjaran Coin
@@ -293,7 +287,6 @@
   function setSubTab(tab) {
     state.subTab = tab;
     state.activeGame = null;
-    state.activePortalGame = null;
     const child = window.AnakPro.getActiveChild();
     if (child) render(child);
   }
@@ -312,7 +305,7 @@
         <div class="text-6xl">⌛</div>
         <h3 class="text-xl sm:text-2xl font-extrabold text-slate-800">Masa Permainan Hari Ini Sudah Habis!</h3>
         <p class="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
-          Anda telah menggunakan kesemua kuota masa permainan hari ini. Anda masih boleh menebus masa tambahan menggunakan <strong>Coin</strong> di Kedai Ganjaran, atau teruskan ulangkaji di <strong>Belajar & Mengaji</strong> tanpa had masa!
+          Anda telah menggunakan kesemua kuota masa permainan hari ini. Tebus masa tambahan menggunakan <strong>Coin</strong> di Kedai Ganjaran, atau teruskan ulangkaji di <strong>Belajar & Mengaji</strong> tanpa had masa!
         </p>
         <div class="flex flex-wrap justify-center gap-3 pt-2">
           <button onclick="AnakProGames.setSubTab('shop')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 font-extrabold text-xs">
@@ -338,7 +331,7 @@
           <div class="flex items-center justify-between mb-4">
             <div>
               <h3 class="font-extrabold text-slate-800 text-base">🎁 Katalog Ganjaran Keluarga</h3>
-              <p class="text-xs text-slate-500">Gunakan Coin yang dikumpul daripada latihan, solat, dan kerja sekolah.</p>
+              <p class="text-xs text-slate-500">Gunakan Coin yang dikumpul daripada latihan, simulasi, solat, dan kerja sekolah.</p>
             </div>
             <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">Baki: 🪙 ${child.coins || 0}</span>
           </div>
@@ -422,12 +415,11 @@
     });
   }
 
-  // AGE-FILTERED ARENA WITH CATEGORY TABS & SAFE PORTAL GAMES
   function getCategoryBadgeStyle(cat) {
+    if (cat === 'Simulation') return 'bg-amber-100 text-amber-800';
     if (cat === 'Education') return 'bg-emerald-100 text-emerald-800';
     if (cat === 'Mind & Puzzle') return 'bg-indigo-100 text-indigo-800';
-    if (cat === 'Arcade') return 'bg-rose-100 text-rose-800';
-    return 'bg-sky-100 text-sky-800';
+    return 'bg-rose-100 text-rose-800';
   }
 
   function renderArena(child) {
@@ -435,46 +427,28 @@
     if (!container) return;
 
     const age = window.AnakPro.calculateAge(child.dob);
-    const portalEnabled = window.AnakPro.getData().gamePortalSettings?.enabled !== false;
-    const blockedIds = window.AnakPro.getData().gamePortalSettings?.blockedGameIds || [];
 
-    // Active Browser Portal Game (Iframe)
-    if (state.activePortalGame) {
-      const pg = state.activePortalGame;
-      container.innerHTML = `
-        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <button onclick="AnakProGames.exitGame()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">
-              ⬅️ Kembali ke Senarai Permainan
-            </button>
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${getCategoryBadgeStyle(pg.category)}">${pg.category}</span>
-              <span class="text-xs font-extrabold text-slate-800">${pg.title}</span>
-            </div>
-          </div>
-          <div class="w-full aspect-video max-h-[540px] rounded-2xl overflow-hidden border border-slate-200 bg-slate-900">
-            <iframe src="${pg.url}" class="w-full h-full border-0" allow="autoplay; fullscreen" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
-          </div>
-          <p class="text-[11px] text-slate-400 text-center">Permainan portal selamat ditapis untuk umur ${age} tahun (${child.stage}). Kuota masa berjalan secara automatik.</p>
-        </div>
-      `;
-      return;
-    }
-
-    // Active Built-in Mini Game
     if (state.activeGame) {
+      const gameMeta = BUILTIN_GAMES.find(x => x.id === state.activeGame);
       container.innerHTML = `
         <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <button onclick="AnakProGames.exitGame()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">
               ⬅️ Menu Permainan
             </button>
-            <span class="text-xs font-bold text-purple-600">Zon Permainan Minda DELIMa</span>
+            <div class="flex items-center gap-2">
+              ${gameMeta ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${getCategoryBadgeStyle(gameMeta.category)}">${gameMeta.category}</span>` : ''}
+              <span class="text-xs font-bold text-purple-600">${gameMeta ? gameMeta.title : 'Zon Permainan'}</span>
+            </div>
           </div>
           <div id="active-game-stage"></div>
         </div>
       `;
 
+      if (state.activeGame === 'sim_shop') renderSimShop();
+      if (state.activeGame === 'sim_garden') renderSimGarden();
+      if (state.activeGame === 'sim_circuit') renderSimCircuit();
+      if (state.activeGame === 'sim_city') renderSimCity();
       if (state.activeGame === 'quiz') renderQuizGame();
       if (state.activeGame === 'jawi') renderJawiGame();
       if (state.activeGame === 'arabic') renderArabicGame();
@@ -488,22 +462,16 @@
       return;
     }
 
-    // Filter games by child age + selected category
-    const ageFilteredBuiltin = BUILTIN_GAMES.filter(g => age >= g.minAge && (state.categoryFilter === 'ALL' || g.category === state.categoryFilter));
-    const ageFilteredPortal = portalEnabled
-      ? CURATED_PORTAL_GAMES.filter(g => !blockedIds.includes(g.id) && age >= g.minAge && (state.categoryFilter === 'ALL' || g.category === state.categoryFilter))
-      : [];
-
-    const categories = ['ALL', 'Education', 'Mind & Puzzle', 'Arcade'];
+    const filteredGames = BUILTIN_GAMES.filter(g => age >= g.minAge && (state.categoryFilter === 'ALL' || g.category === state.categoryFilter));
+    const categories = ['ALL', 'Simulation', 'Education', 'Mind & Puzzle', 'Arcade'];
 
     container.innerHTML = `
-      <div class="space-y-6">
-        <!-- Category Filter Pills + Age Safety Notice -->
+      <div class="space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
           <div class="flex flex-wrap gap-1.5">
             ${categories.map(cat => `
               <button onclick="AnakProGames.setCategoryFilter('${cat}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${state.categoryFilter === cat ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
-                ${cat === 'ALL' ? '🌟 Semua Kategori' : (cat === 'Education' ? '📚 Education' : (cat === 'Mind & Puzzle' ? '🧩 Mind & Puzzle' : '🕹️ Arcade'))}
+                ${cat === 'ALL' ? '🌟 Semua' : (cat === 'Simulation' ? '🔬 Simulation' : (cat === 'Education' ? '📚 Education' : (cat === 'Mind & Puzzle' ? '🧩 Mind & Puzzle' : '🕹️ Arcade')))}
               </button>
             `).join('')}
           </div>
@@ -512,85 +480,44 @@
           </span>
         </div>
 
-        <!-- Section 1: Built-in DELIMa Games (Earn Coins) -->
-        <div class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h4 class="font-extrabold text-slate-800 text-sm">🎓 Permainan Interaktif DELIMa (Kumpul Coins)</h4>
-            <span class="text-xs text-slate-400">${ageFilteredBuiltin.length} permainan</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-            ${ageFilteredBuiltin.map(g => `
-              <button onclick="AnakProGames.launchGame('${g.id}')" class="text-left bg-white hover:bg-purple-50/60 border border-slate-200 hover:border-purple-300 rounded-2xl p-4 shadow-sm transition transform hover:-translate-y-0.5 flex flex-col justify-between space-y-3">
-                <div>
-                  <div class="flex items-center justify-between gap-1">
-                    <span class="text-3xl">${g.icon}</span>
-                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${getCategoryBadgeStyle(g.category)}">${g.category}</span>
-                  </div>
-                  <h4 class="font-extrabold text-slate-800 text-sm mt-3">${g.title}</h4>
-                  <p class="text-xs text-slate-500 mt-1">${g.desc}</p>
-                </div>
-                <div class="flex items-center justify-between pt-1">
-                  <span class="text-xs font-extrabold text-purple-600">Main →</span>
-                  <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${g.badge}</span>
-                </div>
-              </button>
-            `).join('')}
-          </div>
-        </div>
-
-        <!-- Section 2: Safe Browser Portal Games (GamePix Kids-Filtered) -->
-        ${portalEnabled ? `
-          <div class="space-y-3 pt-2 border-t border-slate-200">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          ${filteredGames.map(g => `
+            <button onclick="AnakProGames.launchGame('${g.id}')" class="text-left bg-white hover:bg-purple-50/60 border border-slate-200 hover:border-purple-300 rounded-2xl p-4 shadow-sm transition transform hover:-translate-y-0.5 flex flex-col justify-between space-y-3">
               <div>
-                <h4 class="font-extrabold text-slate-800 text-sm">🌐 Portal Permainan Pelayar Selamat (GamePix Curated)</h4>
-                <p class="text-[11px] text-slate-500">Dimainkan terus dalam pelayar tanpa muat turun — ditapis khas mengikut umur anak.</p>
-              </div>
-              <span class="text-xs text-slate-400">${ageFilteredPortal.length} permainan</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-              ${ageFilteredPortal.length === 0 ? `<p class="text-xs text-slate-400 col-span-3">Tiada permainan portal dalam kategori ini untuk tahap umur semasa.</p>` : ageFilteredPortal.map(pg => `
-                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between space-y-3">
-                  <div>
-                    <div class="flex items-center justify-between">
-                      <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${getCategoryBadgeStyle(pg.category)}">${pg.category}</span>
-                      <span class="text-[10px] font-bold text-slate-400">Umur ${pg.minAge}+</span>
-                    </div>
-                    <h5 class="font-extrabold text-slate-800 text-sm mt-2">${pg.title}</h5>
-                    <p class="text-xs text-slate-500 mt-1">${pg.desc}</p>
-                  </div>
-                  <button onclick="AnakProGames.launchPortalGame('${pg.id}')" class="w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold transition">
-                    🕹️ Main Dalam Pelayar
-                  </button>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-3xl">${g.icon}</span>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${getCategoryBadgeStyle(g.category)}">${g.category}</span>
                 </div>
-              `).join('')}
-            </div>
-          </div>
-        ` : ''}
+                <h4 class="font-extrabold text-slate-800 text-sm mt-3">${g.title}</h4>
+                <p class="text-xs text-slate-500 mt-1">${g.desc}</p>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-xs font-extrabold text-purple-600">Main →</span>
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${g.badge}</span>
+              </div>
+            </button>
+          `).join('')}
+        </div>
       </div>
     `;
   }
 
-  function launchPortalGame(portalId) {
-    const pg = CURATED_PORTAL_GAMES.find(g => g.id === portalId);
-    if (!pg) return;
-    state.activePortalGame = pg;
-    const child = window.AnakPro.getActiveChild();
-    if (child) renderArena(child);
-  }
-
   function launchGame(gameId) {
     state.activeGame = gameId;
+    if (gameId === 'sim_shop') setupSimShop();
+    if (gameId === 'sim_garden') setupSimGarden();
+    if (gameId === 'sim_circuit') setupSimCircuit();
+    if (gameId === 'sim_city') setupSimCity();
     if (gameId === 'quiz') { state.quizIdx = Math.floor(Math.random() * KSSR_KSSM_QUIZ.length); state.quizScore = 0; }
-    if (gameId === 'jawi') { setupJawiRound(0); }
+    if (gameId === 'jawi') setupJawiRound(0);
     if (gameId === 'arabic') { state.arabicScore = 0; setupArabicRound(); }
-    if (gameId === 'qawaid') { state.qawaidIdx = 0; }
-    if (gameId === 'sentence') { setupSentenceRound(0); }
+    if (gameId === 'qawaid') state.qawaidIdx = 0;
+    if (gameId === 'sentence') setupSentenceRound(0);
     if (gameId === 'math') { state.mathScore = 0; setupMathRound(); }
-    if (gameId === 'memory') { setupMemoryBoard(); }
+    if (gameId === 'memory') setupMemoryBoard();
     if (gameId === 'stroop') { state.stroopScore = 0; setupStroopRound(); }
     if (gameId === 'logic') { state.logicTarget = Math.floor(Math.random() * 50) + 1; state.logicAttempts = 0; state.logicHint = "Teka nombor rahsia antara 1 hingga 50!"; }
-    if (gameId === 'pattern') { state.patternIdx = 0; }
+    if (gameId === 'pattern') state.patternIdx = 0;
 
     const child = window.AnakPro.getActiveChild();
     if (child) renderArena(child);
@@ -598,12 +525,300 @@
 
   function exitGame() {
     state.activeGame = null;
-    state.activePortalGame = null;
     const child = window.AnakPro.getActiveChild();
     if (child) renderArena(child);
   }
 
-  // --- MINI GAME IMPLEMENTATIONS ---
+  // =======================================================================
+  // SIMULATION 1: SIMULASI JURUWANG & KEDAI (CASHIER & DUIT BAKI)
+  // =======================================================================
+  function setupSimShop() {
+    const shuffled = [...SHOP_CATALOG].sort(() => Math.random() - 0.5);
+    const basket = shuffled.slice(0, 2);
+    const total = basket.reduce((s, x) => s + x.price, 0);
+    const notes = [10, 20, 50];
+    const paid = notes.find(n => n > total) || 50;
+    state.simShop = { basket, total, paid, changeGiven: 0, customersServed: state.simShop?.customersServed || 0 };
+  }
+
+  function renderSimShop() {
+    const stage = document.getElementById('active-game-stage');
+    const s = state.simShop;
+    stage.innerHTML = `
+      <div class="max-w-lg mx-auto space-y-4 py-2">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-extrabold text-amber-800 bg-amber-100 px-3 py-1 rounded-full">Pelanggan Selesai: ${s.customersServed}</span>
+          <span class="text-xs font-bold text-slate-500">Selesaikan 2 pelanggan = +15 🪙</span>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+          <p class="text-xs font-bold text-slate-500 uppercase">🛒 Barang Dibeli Pelanggan:</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            ${s.basket.map(item => `
+              <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between">
+                <span class="text-sm font-bold">${item.icon} ${item.name}</span>
+                <span class="font-extrabold text-indigo-700">RM ${item.price}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="border-t border-slate-200 pt-2.5 flex justify-between text-sm font-extrabold">
+            <span>Wang Diterima daripada Pelanggan:</span>
+            <span class="text-emerald-700 bg-emerald-100 px-3 py-0.5 rounded-lg">RM ${s.paid}.00</span>
+          </div>
+        </div>
+
+        <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 text-center space-y-3">
+          <p class="text-xs font-bold text-indigo-800">Kira jumlah harga barang, kemudian susun wang baki yang perlu dipulangkan:</p>
+          <div class="text-3xl font-black text-slate-900">Baki Dipilih: RM ${s.changeGiven}.00</div>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button onclick="AnakProGames.addShopNote(1)" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-extrabold">+ RM 1</button>
+            <button onclick="AnakProGames.addShopNote(5)" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">+ RM 5</button>
+            <button onclick="AnakProGames.addShopNote(10)" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold">+ RM 10</button>
+            <button onclick="AnakProGames.addShopNote(20)" class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-900 text-xs font-extrabold">+ RM 20</button>
+          </div>
+          <div class="flex justify-center gap-2 pt-2">
+            <button onclick="AnakProGames.resetShopChange()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold">🔄 Kosongkan</button>
+            <button onclick="AnakProGames.submitShopChange()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">✅ Serah Baki</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  function addShopNote(val) { state.simShop.changeGiven += val; renderSimShop(); }
+  function resetShopChange() { state.simShop.changeGiven = 0; renderSimShop(); }
+  function submitShopChange() {
+    const s = state.simShop;
+    const expectedChange = s.paid - s.total;
+    if (s.changeGiven === expectedChange) {
+      s.customersServed++;
+      if (s.customersServed >= 2) {
+        s.customersServed = 0;
+        window.AnakPro.awardCoins(15, `Tepat! Jumlah RM ${s.total} & baki RM ${expectedChange} betul!`);
+      } else {
+        window.AnakPro.toast(`Betul! Baki RM ${expectedChange} tepat! Selesaikan 1 pelanggan lagi.`, 'success');
+      }
+      setupSimShop();
+      renderSimShop();
+    } else {
+      window.AnakPro.toast(`Baki kurang tepat! Harga barang ialah RM ${s.total}, bayar RM ${s.paid}.`, 'warning');
+      s.changeGiven = 0;
+      renderSimShop();
+    }
+  }
+
+  // =======================================================================
+  // SIMULATION 2: SIMULASI KEBUN & FOTOSINTESIS
+  // =======================================================================
+  function setupSimGarden() {
+    state.simGarden = { day: 1, water: 40, sun: 50, nutrient: 30, growth: 10, log: "Anak benih baru ditanam. Kawal Air, Cahaya & Baja supaya ia membesar!" };
+  }
+
+  function renderSimGarden() {
+    const stage = document.getElementById('active-game-stage');
+    const g = state.simGarden;
+    const plantIcon = g.growth >= 100 ? '🌳🍎' : (g.growth >= 70 ? '🌳' : (g.growth >= 40 ? '🌿' : '🌱'));
+    stage.innerHTML = `
+      <div class="max-w-lg mx-auto space-y-4 py-2 text-center">
+        <div class="flex justify-between items-center">
+          <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">Hari Ke-${g.day}</span>
+          <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">Pertumbuhan: ${g.growth}% / 100%</span>
+        </div>
+
+        <div class="bg-gradient-to-b from-sky-100 to-emerald-100 border-2 border-emerald-200 rounded-3xl p-6 space-y-2">
+          <div class="text-6xl py-2">${plantIcon}</div>
+          <p class="text-xs font-bold text-slate-700 bg-white/80 rounded-xl px-3 py-2">${g.log}</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 text-xs">
+          <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5">
+            <span class="block text-slate-500">💧 Air Tanah</span>
+            <strong class="text-base text-sky-700">${g.water}%</strong>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+            <span class="block text-slate-500">☀️ Cahaya</span>
+            <strong class="text-base text-amber-700">${g.sun}%</strong>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+            <span class="block text-slate-500">🧪 Baja Organik</span>
+            <strong class="text-base text-emerald-700">${g.nutrient}%</strong>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+          <button onclick="AnakProGames.actGarden('WATER')" class="py-2.5 px-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">💧 Siram Air</button>
+          <button onclick="AnakProGames.actGarden('SUN')" class="py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs font-extrabold">☀️ Buka Teduh</button>
+          <button onclick="AnakProGames.actGarden('FERT')" class="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">🧪 Tabur Baja</button>
+          <button onclick="AnakProGames.actGarden('NEXT')" class="py-2.5 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">⏭️ Hari Esok</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function actGarden(action) {
+    const g = state.simGarden;
+    if (action === 'WATER') {
+      g.water = Math.min(100, g.water + 25);
+      g.log = "Anda menyiram air pada akar pokok.";
+    } else if (action === 'SUN') {
+      g.sun = Math.min(100, g.sun + 25);
+      g.log = "Daun menerima cahaya matahari untuk fotosintesis.";
+    } else if (action === 'FERT') {
+      g.nutrient = Math.min(100, g.nutrient + 25);
+      g.log = "Baja organik ditambah untuk menguatkan batang.";
+    } else if (action === 'NEXT') {
+      g.day++;
+      if (g.water > 85) {
+        g.growth = Math.max(0, g.growth - 10);
+        g.log = "⚠️ Terlalu banyak air! Akar hampir lemas. Kurangkan menyiram.";
+      } else if (g.water >= 40 && g.sun >= 40 && g.nutrient >= 30) {
+        g.growth = Math.min(100, g.growth + 30);
+        g.log = "✨ Fotosintesis optimum! Pokok membesar dengan sihat (+30%).";
+      } else {
+        g.growth = Math.min(100, g.growth + 10);
+        g.log = "Pokok membesar perlahan. Pastikan Air, Cahaya & Baja sekurang-kurangnya 40%.";
+      }
+      g.water = Math.max(0, g.water - 20);
+      g.sun = Math.max(0, g.sun - 15);
+      g.nutrient = Math.max(0, g.nutrient - 15);
+
+      if (g.growth >= 100) {
+        window.AnakPro.awardCoins(15, `Tahniah! Pokok berbuah lebat pada Hari Ke-${g.day}!`);
+        setupSimGarden();
+      }
+    }
+    renderSimGarden();
+  }
+
+  // =======================================================================
+  // SIMULATION 3: SIMULASI LITAR ELEKTRIK & TENAGA
+  // =======================================================================
+  function setupSimCircuit() {
+    state.simCircuit = { battery: false, wire: false, switchOn: false, resistor: 'SESUAI' };
+  }
+
+  function renderSimCircuit() {
+    const stage = document.getElementById('active-game-stage');
+    const c = state.simCircuit;
+    const isLit = c.battery && c.wire && c.switchOn && c.resistor === 'SESUAI';
+    stage.innerHTML = `
+      <div class="max-w-lg mx-auto space-y-4 py-2 text-center">
+        <p class="text-xs text-slate-600">Lengkapkan litar elektrik bersiri di bawah supaya mentol menyala dengan selamat:</p>
+
+        <div class="rounded-3xl p-6 border-2 transition ${isLit ? 'bg-amber-100 border-amber-400 shadow-md' : 'bg-slate-900 border-slate-700 text-white'}">
+          <div class="text-6xl mb-2">${isLit ? '💡✨' : '🔌'}</div>
+          <p class="text-sm font-extrabold">${isLit ? 'MENTOL MENYALA! Litar Lengkap!' : 'Litar Belum Lengkap / Suis Terbuka'}</p>
+          <p class="text-xs opacity-80 mt-1">
+            Bateri: ${c.battery ? '✅' : '❌'} • Wayar Penyambung: ${c.wire ? '✅' : '❌'} • Suis: ${c.switchOn ? 'ON' : 'OFF'}
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button onclick="AnakProGames.toggleCircuit('battery')" class="p-3 rounded-2xl border-2 text-xs font-extrabold ${c.battery ? 'bg-emerald-50 border-emerald-500 text-emerald-800' : 'bg-white border-slate-200'}">
+            🔋 ${c.battery ? 'Bateri Dipasang' : 'Pasang Bateri'}
+          </button>
+          <button onclick="AnakProGames.toggleCircuit('wire')" class="p-3 rounded-2xl border-2 text-xs font-extrabold ${c.wire ? 'bg-emerald-50 border-emerald-500 text-emerald-800' : 'bg-white border-slate-200'}">
+            〰️ ${c.wire ? 'Wayar Disambung' : 'Sambung Wayar'}
+          </button>
+          <button onclick="AnakProGames.toggleCircuit('switchOn')" class="p-3 rounded-2xl border-2 text-xs font-extrabold ${c.switchOn ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200'}">
+            🎚️ ${c.switchOn ? 'Suis: TUTUP (ON)' : 'Suis: BUKA (OFF)'}
+          </button>
+        </div>
+
+        ${isLit ? `
+          <button onclick="AnakProGames.completeCircuitSim()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">
+            🎉 Sahkan Litar & Tuntut Ganjaran (+15 🪙)
+          </button>
+        ` : ''}
+      </div>
+    `;
+  }
+  function toggleCircuit(key) { state.simCircuit[key] = !state.simCircuit[key]; renderSimCircuit(); }
+  function completeCircuitSim() {
+    window.AnakPro.awardCoins(15, 'Hebat! Litar elektrik berjaya dinyalakan!');
+    setupSimCircuit();
+    renderSimCircuit();
+  }
+
+  // =======================================================================
+  // SIMULATION 4: SIMULASI BANDAR HIJAU (STRATEGI & PERANCANGAN)
+  // =======================================================================
+  function setupSimCity() {
+    state.simCity = { turn: 1, maxTurns: 5, budget: 100, eco: 50, happy: 50, msg: "Bina bandar yang sejahtera & hijau dalam 5 pusingan!" };
+  }
+
+  function renderSimCity() {
+    const stage = document.getElementById('active-game-stage');
+    const c = state.simCity;
+    stage.innerHTML = `
+      <div class="max-w-lg mx-auto space-y-4 py-2 text-center">
+        <div class="flex justify-between items-center">
+          <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold">Pusingan ${c.turn} / ${c.maxTurns}</span>
+          <span class="text-xs font-bold text-slate-500">Sasaran: Eco ≥ 70% & Gembira ≥ 70%</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+            <span class="text-xs text-slate-500 block">💰 Bajet</span>
+            <strong class="text-lg font-extrabold text-amber-700">${c.budget}</strong>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+            <span class="text-xs text-slate-500 block">🌳 Alam Sekitar</span>
+            <strong class="text-lg font-extrabold text-emerald-700">${c.eco}%</strong>
+          </div>
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3">
+            <span class="text-xs text-slate-500 block">😊 Penduduk</span>
+            <strong class="text-lg font-extrabold text-sky-700">${c.happy}%</strong>
+          </div>
+        </div>
+
+        <p class="text-xs font-bold text-slate-700 bg-slate-100 p-3 rounded-2xl">${c.msg}</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button onclick="AnakProGames.actCity('SOLAR')" class="p-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+            ☀️ Panel Solar<span class="block text-[10px] font-normal opacity-90">-30 Bajet • +20 Eco</span>
+          </button>
+          <button onclick="AnakProGames.actCity('PARK')" class="p-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">
+            🏞️ Taman Rekreasi<span class="block text-[10px] font-normal opacity-90">-25 Bajet • +10 Eco • +20 Gembira</span>
+          </button>
+          <button onclick="AnakProGames.actCity('MARKET')" class="p-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs font-extrabold">
+            🏪 Pasar Komuniti<span class="block text-[10px] font-normal opacity-90">+35 Bajet • -10 Eco • +10 Gembira</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function actCity(choice) {
+    const c = state.simCity;
+    if (choice === 'SOLAR') {
+      if (c.budget < 30) { window.AnakPro.toast('Bajet tidak mencukupi!', 'warning'); return; }
+      c.budget -= 30; c.eco = Math.min(100, c.eco + 20);
+      c.msg = "Panel solar dipasang! Udara bandar semakin bersih.";
+    } else if (choice === 'PARK') {
+      if (c.budget < 25) { window.AnakPro.toast('Bajet tidak mencukupi!', 'warning'); return; }
+      c.budget -= 25; c.eco = Math.min(100, c.eco + 10); c.happy = Math.min(100, c.happy + 20);
+      c.msg = "Taman rekreasi dibuka! Penduduk gembira & pokok bertambah.";
+    } else if (choice === 'MARKET') {
+      c.budget += 35; c.eco = Math.max(0, c.eco - 10); c.happy = Math.min(100, c.happy + 10);
+      c.msg = "Ekonomi bandar meningkat (+35 Bajet), tetapi sisa sampah bertambah sedikit.";
+    }
+
+    if (c.turn >= c.maxTurns) {
+      if (c.eco >= 70 && c.happy >= 70) {
+        window.AnakPro.awardCoins(20, `Tahniah Datuk Bandar! Bandar Hijau berjaya (Eco ${c.eco}%, Gembira ${c.happy}%)!`);
+      } else {
+        window.AnakPro.toast(`Tamat 5 pusingan! Skor: Eco ${c.eco}%, Gembira ${c.happy}%. Cuba capai 70% kedua-duanya!`, 'info');
+      }
+      setupSimCity();
+    } else {
+      c.turn++;
+    }
+    renderSimCity();
+  }
+
+  // =======================================================================
+  // EXISTING GAMES (QUIZ, SENTENCE, PATTERN, JAWI, ARABIC, QAWAID, MATH, MEMORY, STROOP, LOGIC)
+  // =======================================================================
   function renderQuizGame() {
     const stage = document.getElementById('active-game-stage');
     const qObj = KSSR_KSSM_QUIZ[state.quizIdx % KSSR_KSSM_QUIZ.length];
@@ -627,16 +842,10 @@
   function ansQuiz(chosen, correct) {
     if (chosen === correct) {
       state.quizScore++;
-      if (state.quizScore >= 3) {
-        state.quizScore = 0;
-        window.AnakPro.awardCoins(10, 'Syabas! 3 jawapan kuiz tepat berturut-turut!');
-      } else window.AnakPro.toast(`Betul! (${state.quizScore}/3)`, 'success');
+      if (state.quizScore >= 3) { state.quizScore = 0; window.AnakPro.awardCoins(10, 'Syabas! 3 jawapan kuiz tepat berturut-turut!'); }
+      else window.AnakPro.toast(`Betul! (${state.quizScore}/3)`, 'success');
       state.quizIdx++; renderQuizGame();
-    } else {
-      state.quizScore = 0;
-      window.AnakPro.toast('Kurang tepat! Cuba soalan seterusnya.', 'warning');
-      state.quizIdx++; renderQuizGame();
-    }
+    } else { state.quizScore = 0; window.AnakPro.toast('Kurang tepat! Cuba soalan seterusnya.', 'warning'); state.quizIdx++; renderQuizGame(); }
   }
 
   function setupSentenceRound(idx) {
@@ -669,22 +878,14 @@
       </div>
     `;
   }
-  function pickSentenceWord(id) {
-    const tile = state.sentencePool.find(t => t.id === id);
-    if (!tile || tile.used) return;
-    tile.used = true; state.sentenceChosen.push(tile); renderSentenceGame();
-  }
+  function pickSentenceWord(id) { const tile = state.sentencePool.find(t => t.id === id); if (!tile || tile.used) return; tile.used = true; state.sentenceChosen.push(tile); renderSentenceGame(); }
   function resetSentence() { setupSentenceRound(state.sentenceIdx); renderSentenceGame(); }
   function checkSentence() {
     const item = SENTENCE_CHALLENGES[state.sentenceIdx];
-    const formed = state.sentenceChosen.map(x => x.word).join(' ');
-    if (formed === item.answer) {
+    if (state.sentenceChosen.map(x => x.word).join(' ') === item.answer) {
       window.AnakPro.awardCoins(10, 'Syabas! Susunan ayat tepat!');
       setupSentenceRound(state.sentenceIdx + 1); renderSentenceGame();
-    } else {
-      window.AnakPro.toast('Susunan ayat belum tepat. Cuba lagi!', 'warning');
-      resetSentence();
-    }
+    } else { window.AnakPro.toast('Susunan ayat belum tepat. Cuba lagi!', 'warning'); resetSentence(); }
   }
 
   function renderPatternGame() {
@@ -693,9 +894,7 @@
     stage.innerHTML = `
       <div class="max-w-md mx-auto text-center space-y-4 py-2">
         <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-extrabold">🧩 Jujukan Pola & Logik</span>
-        <div class="py-6 bg-slate-50 border border-slate-200 rounded-2xl text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-wide">
-          ${pObj.seq}
-        </div>
+        <div class="py-6 bg-slate-50 border border-slate-200 rounded-2xl text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-wide">${pObj.seq}</div>
         <div class="grid grid-cols-2 gap-3">
           ${pObj.opts.map((opt, idx) => `
             <button onclick="AnakProGames.ansPattern(${idx}, ${pObj.ans})" class="py-3.5 rounded-2xl bg-white border-2 border-slate-200 hover:border-indigo-500 text-lg font-extrabold text-slate-800 transition">
@@ -708,12 +907,8 @@
   }
   function ansPattern(chosen, correct) {
     const pObj = PATTERN_CHALLENGES[state.patternIdx % PATTERN_CHALLENGES.length];
-    if (chosen === correct) {
-      window.AnakPro.awardCoins(10, `Betul! (${pObj.exp})`);
-      state.patternIdx++; renderPatternGame();
-    } else {
-      window.AnakPro.toast('Cuba perhatikan semula pola jujukan tersebut.', 'warning');
-    }
+    if (chosen === correct) { window.AnakPro.awardCoins(10, `Betul! (${pObj.exp})`); state.patternIdx++; renderPatternGame(); }
+    else window.AnakPro.toast('Cuba perhatikan semula pola jujukan tersebut.', 'warning');
   }
 
   function setupJawiRound(idx) {
@@ -969,8 +1164,10 @@
   }
 
   window.AnakProGames = {
-    render, setSubTab, setCategoryFilter, stopTimer, redeemReward,
-    launchGame, launchPortalGame, exitGame,
+    render, setSubTab, setCategoryFilter, stopTimer, isPlaying, redeemReward,
+    launchGame, exitGame,
+    addShopNote, resetShopChange, submitShopChange,
+    actGarden, toggleCircuit, completeCircuitSim, actCity,
     ansQuiz, pickSentenceWord, resetSentence, checkSentence,
     ansPattern, pickJawiTile, resetJawi, checkJawi, ansArabic,
     ansQawaid, ansMath, flipCard, ansStroop, guessLogic
