@@ -363,9 +363,6 @@
     if (sub === 'arabic') renderArabic();
   }
 
-  // =======================================================================
-  // 1. IQRA' 1-6 & AL-QURAN CLOUD API
-  // =======================================================================
   function renderIqraAndQuran() {
     const child = window.AnakPro.getActiveChild();
     const container = document.getElementById('learn-sub-container');
@@ -377,12 +374,11 @@
 
     container.innerHTML = `
       <div class="space-y-5">
-        <!-- IQRA' DIGITAL -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h3 class="font-extrabold text-slate-800 text-base">📖 Pembaca Iqra' Digital (Jilid 1–6)</h3>
-              <p id="iqra-progress-badge" class="text-xs text-emerald-600 font-bold mt-0.5">Rekod Semasa: Iqra' ${book} • M/S ${page} (${status})</p>
+              <p id="iqra-progress-badge" class="text-xs text-emerald-600 font-bold mt-0.5">Bookmark: Iqra' ${book} • M/S ${page} (${status})</p>
             </div>
             <div class="flex items-center gap-2">
               <select id="iqra-book-select" onchange="AnakProLearn.updateIqraBoard()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold">
@@ -414,12 +410,11 @@
           </div>
         </div>
 
-        <!-- AL-QURAN CLOUD API -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h3 class="font-extrabold text-slate-800 text-base">🕋 Al-Quran Digital (Uthmani + Terjemahan BM + Audio)</h3>
-              <p id="quran-progress-badge" class="text-xs text-indigo-600 font-bold mt-0.5">Rekod Terakhir: Surah ${child.learning.quranSurahName || 'Al-Fatihah'} • Ayat ${child.learning.quranAyah || 1}</p>
+              <p id="quran-progress-badge" class="text-xs text-indigo-600 font-bold mt-0.5">Bookmark Terakhir: Surah ${child.learning.quranSurahName || 'Al-Fatihah'} • Ayat ${child.learning.quranAyah || 1}</p>
             </div>
             <div class="flex items-center gap-2">
               <select id="quran-surah-select" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold max-w-[200px]"></select>
@@ -468,11 +463,22 @@
   function saveIqra() {
     const child = window.AnakPro.getActiveChild();
     if (!child) return;
-    child.learning.iqraBook = Number(document.getElementById('iqra-book-select').value);
-    child.learning.iqraPage = Number(document.getElementById('iqra-page-input').value);
-    child.learning.iqraStatus = document.getElementById('iqra-status-select').value;
-    document.getElementById('iqra-progress-badge').textContent = `Rekod Semasa: Iqra' ${child.learning.iqraBook} • M/S ${child.learning.iqraPage} (${child.learning.iqraStatus})`;
-    window.AnakPro.awardCoins(5, `Kemajuan Iqra' ${child.learning.iqraBook} m/s ${child.learning.iqraPage} disimpan!`);
+    const newBook = Number(document.getElementById('iqra-book-select').value);
+    const newPage = Number(document.getElementById('iqra-page-input').value);
+    const newStatus = document.getElementById('iqra-status-select').value;
+
+    window.AnakPro.confirmAction({
+      title: 'Simpan Kemajuan Iqra\'?',
+      message: `Kemaskini bookmark ke Iqra' ${newBook} Muka Surat ${newPage} (${newStatus})?`,
+      okText: 'Ya, Simpan (+5 🪙)',
+      onConfirm: () => {
+        child.learning.iqraBook = newBook;
+        child.learning.iqraPage = newPage;
+        child.learning.iqraStatus = newStatus;
+        document.getElementById('iqra-progress-badge').textContent = `Bookmark: Iqra' ${newBook} • M/S ${newPage} (${newStatus})`;
+        window.AnakPro.awardCoins(5, `Kemajuan Iqra' ${newBook} m/s ${newPage} disimpan!`);
+      }
+    });
   }
 
   async function populateSurahDropdown() {
@@ -544,17 +550,21 @@
   function markQuran(surahNum, surahName, ayahNum) {
     const child = window.AnakPro.getActiveChild();
     if (!child) return;
-    child.learning.quranSurah = surahNum;
-    child.learning.quranSurahName = surahName;
-    child.learning.quranAyah = ayahNum;
-    const badge = document.getElementById('quran-progress-badge');
-    if (badge) badge.textContent = `Rekod Terakhir: Surah ${surahName} • Ayat ${ayahNum}`;
-    window.AnakPro.awardCoins(5, `Bacaan ${surahName} ayat ${ayahNum} ditanda!`);
+    window.AnakPro.confirmAction({
+      title: 'Simpan Bookmark Al-Quran?',
+      message: `Tandakan bacaan terakhir di Surah ${surahName} Ayat ${ayahNum}?`,
+      okText: 'Ya, Tanda (+5 🪙)',
+      onConfirm: () => {
+        child.learning.quranSurah = surahNum;
+        child.learning.quranSurahName = surahName;
+        child.learning.quranAyah = ayahNum;
+        const badge = document.getElementById('quran-progress-badge');
+        if (badge) badge.textContent = `Bookmark Terakhir: Surah ${surahName} • Ayat ${ayahNum}`;
+        window.AnakPro.awardCoins(5, `Bacaan ${surahName} ayat ${ayahNum} ditanda!`);
+      }
+    });
   }
 
-  // =======================================================================
-  // 2. SOLAT 5 WAKTU, HAFAZAN JUZ AMMA & AMALI SOLAT UPKK
-  // =======================================================================
   function renderIbadah() {
     const child = window.AnakPro.getActiveChild();
     const container = document.getElementById('learn-sub-container');
@@ -630,15 +640,23 @@
     const todayStr = new Date().toISOString().slice(0, 10);
     if (!child.learning.solatLogs[todayStr]) child.learning.solatLogs[todayStr] = [];
     const arr = child.learning.solatLogs[todayStr];
+    const alreadyDone = arr.includes(prayer);
 
-    if (arr.includes(prayer)) {
-      child.learning.solatLogs[todayStr] = arr.filter(x => x !== prayer);
-      window.AnakPro.save(true);
-    } else {
-      arr.push(prayer);
-      window.AnakPro.awardCoins(5, `Alhamdulillah, Solat ${prayer} selesai!`);
-    }
-    renderIbadah();
+    window.AnakPro.confirmAction({
+      title: alreadyDone ? `Nyah-tanda Solat ${prayer}?` : `Sahkan Solat ${prayer} Selesai?`,
+      message: alreadyDone ? `Keluarkan ${prayer} daripada senarai solat hari ini?` : `Rekodkan Solat ${prayer} pada hari ini (+5 🪙)?`,
+      okText: 'Sahkan',
+      onConfirm: () => {
+        if (alreadyDone) {
+          child.learning.solatLogs[todayStr] = arr.filter(x => x !== prayer);
+          window.AnakPro.save(true);
+        } else {
+          arr.push(prayer);
+          window.AnakPro.awardCoins(5, `Alhamdulillah, Solat ${prayer} selesai!`);
+        }
+        renderIbadah();
+      }
+    });
   }
 
   function cycleHafazan(surah) {
@@ -647,24 +665,38 @@
     const order = ['Belum', 'Sedang Hafaz', 'Lancar'];
     const cur = child.learning.hafazanStatus[surah] || 'Belum';
     const next = order[(order.indexOf(cur) + 1) % order.length];
-    child.learning.hafazanStatus[surah] = next;
-    if (next === 'Lancar') window.AnakPro.awardCoins(10, `Tahniah! Hafazan Surah ${surah} lancar!`);
-    else window.AnakPro.save(true);
-    renderIbadah();
+
+    window.AnakPro.confirmAction({
+      title: 'Kemaskini Hafazan?',
+      message: `Tukar status hafazan Surah ${surah} kepada "${next}"?`,
+      okText: 'Ya, Kemaskini',
+      onConfirm: () => {
+        child.learning.hafazanStatus[surah] = next;
+        if (next === 'Lancar') window.AnakPro.awardCoins(10, `Tahniah! Hafazan Surah ${surah} lancar!`);
+        else window.AnakPro.save(true);
+        renderIbadah();
+      }
+    });
   }
 
   function toggleAmali(item) {
     const child = window.AnakPro.getActiveChild();
     if (!child) return;
     const arr = child.learning.amaliSolatDone || [];
-    child.learning.amaliSolatDone = arr.includes(item) ? arr.filter(x => x !== item) : [...arr, item];
-    window.AnakPro.save(true);
-    renderIbadah();
+    const exists = arr.includes(item);
+
+    window.AnakPro.confirmAction({
+      title: 'Kemaskini Amali Solat?',
+      message: `${exists ? 'Nyah-tanda' : 'Tandakan selesai'} "${item}"?`,
+      okText: 'Sahkan',
+      onConfirm: () => {
+        child.learning.amaliSolatDone = exists ? arr.filter(x => x !== item) : [...arr, item];
+        window.AnakPro.save(true);
+        renderIbadah();
+      }
+    });
   }
 
-  // =======================================================================
-  // 3. FONIK (BACALAH ANAKKU & READ EASY)
-  // =======================================================================
   function renderPhonics() {
     const child = window.AnakPro.getActiveChild();
     const container = document.getElementById('learn-sub-container');
@@ -732,15 +764,21 @@
   function savePhonics() {
     const child = window.AnakPro.getActiveChild();
     if (!child) return;
-    if (state.phonicsSys === 'BM') child.learning.phonicsBMBook = state.phonicsBook;
-    else child.learning.phonicsBIBook = state.phonicsBook;
-    window.AnakPro.awardCoins(5, `Tahap Fonik ${state.phonicsSys} Buku ${state.phonicsBook} direkodkan!`);
-    renderPhonics();
+    const sys = state.phonicsSys;
+    const book = state.phonicsBook;
+    window.AnakPro.confirmAction({
+      title: 'Simpan Tahap Fonik?',
+      message: `Rekodkan ${sys} Buku ${book} sebagai selesai (+5 🪙)?`,
+      okText: 'Ya, Simpan',
+      onConfirm: () => {
+        if (sys === 'BM') child.learning.phonicsBMBook = book;
+        else child.learning.phonicsBIBook = book;
+        window.AnakPro.awardCoins(5, `Tahap Fonik ${sys} Buku ${book} direkodkan!`);
+        renderPhonics();
+      }
+    });
   }
 
-  // =======================================================================
-  // 4. MODUL INTERAKTIF KAFA / UPKK
-  // =======================================================================
   function renderKafa() {
     const container = document.getElementById('learn-sub-container');
     if (!container) return;
@@ -800,9 +838,6 @@
     }
   }
 
-  // =======================================================================
-  // 5. BAHASA ARAB MALAYSIA (TAHUN 1 - TINGKATAN 3 | KSSR & KSSM)
-  // =======================================================================
   function renderArabic() {
     const container = document.getElementById('learn-sub-container');
     if (!container) return;
@@ -892,28 +927,10 @@
     }
   }
 
-  // Expose Public API for index.html
   window.AnakProLearn = {
-    render,
-    setSubTab,
-    updateIqraBoard,
-    saveIqra,
-    loadSurah,
-    playAudio,
-    markQuran,
-    toggleSolat,
-    cycleHafazan,
-    toggleAmali,
-    setPhonicsSys,
-    setPhonicsBook,
-    stepPhonics,
-    speakPhonics,
-    savePhonics,
-    setKafaSubj,
-    nextKafaQ,
-    answerKafa,
-    setArabicLvl,
-    nextArabicQ,
-    answerArabic
+    render, setSubTab, updateIqraBoard, saveIqra, loadSurah, playAudio, markQuran,
+    toggleSolat, cycleHafazan, toggleAmali, setPhonicsSys, setPhonicsBook,
+    stepPhonics, speakPhonics, savePhonics, setKafaSubj, nextKafaQ,
+    answerKafa, setArabicLvl, nextArabicQ, answerArabic
   };
 })();

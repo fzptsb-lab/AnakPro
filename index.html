@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AnakPro" />
-  <title>AnakPro — Pengurusan & Pembelajaran Keluarga</title>
+  <title>AnakPro v4.2 — Pengurusan & Pembelajaran Keluarga</title>
 
   <link rel="manifest" id="pwa-manifest" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -24,9 +24,27 @@
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
   <!-- TOAST NOTIFICATION -->
-  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-[80] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- FULL SCREEN REMOTE LOCK OVERLAY (FAMILY LINK STYLE) -->
+  <!-- CONFIRMATION DIALOG MODAL (SAVE / DELETE / RESET) -->
+  <div id="confirm-modal" class="fixed inset-0 z-[75] bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div id="confirm-icon" class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl shrink-0">💾</div>
+        <div>
+          <h3 id="confirm-title" class="text-base sm:text-lg font-extrabold text-slate-800">Sahkan Tindakan</h3>
+          <p id="confirm-message" class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div id="confirm-details" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs text-slate-700 space-y-1 hidden"></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeConfirmModal(false)" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
+        <button type="button" id="confirm-ok-btn" onclick="closeConfirmModal(true)" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm">Sahkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL SCREEN REMOTE LOCK OVERLAY -->
   <div id="remote-lock-overlay" class="fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-md text-white hidden flex-col items-center justify-center p-6 text-center">
     <div id="lock-icon" class="text-7xl mb-4 animate-bounce">🍽️</div>
     <h1 id="lock-title" class="text-2xl sm:text-3xl font-extrabold mb-2">Waktu Makan Keluarga!</h1>
@@ -48,11 +66,11 @@
     </div>
   </div>
 
-  <!-- PARENTAL PIN MODAL -->
-  <div id="pin-modal" class="fixed inset-0 z-[60] bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4">
+  <!-- PIN MODAL (PARENT & OPTIONAL CHILD PIN) -->
+  <div id="pin-modal" class="fixed inset-0 z-[65] bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl text-center">
       <div class="w-14 h-14 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl">🔒</div>
-      <h3 class="text-lg font-extrabold text-slate-800">Pengesahan Ibu Bapa</h3>
+      <h3 id="pin-modal-title" class="text-lg font-extrabold text-slate-800">Pengesahan PIN</h3>
       <p id="pin-modal-subtitle" class="text-xs text-slate-500 mt-1 mb-4">Masukkan PIN 4-digit untuk meneruskan</p>
 
       <div class="flex justify-center gap-3 mb-5">
@@ -76,7 +94,7 @@
         <button onclick="pressPinKey('0')" class="py-3 rounded-xl bg-slate-100 hover:bg-indigo-50 active:bg-indigo-100 font-bold text-lg">0</button>
         <button onclick="clearPinKey()" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold text-sm">⌫</button>
       </div>
-      <p class="text-[11px] text-slate-400">PIN lalai: <span class="font-mono font-bold">1234</span></p>
+      <p id="pin-modal-hint" class="text-[11px] text-slate-400">PIN lalai Ibu Bapa: <span class="font-mono font-bold">1234</span></p>
     </div>
   </div>
 
@@ -110,7 +128,7 @@
     </div>
 
     <div class="text-center text-xs text-slate-400">
-      AnakPro v4.1 • Sistem Lengkap (PWA + GitHub Gist + Pembelajaran + Permainan Minda)
+      AnakPro v4.2 • Sistem Lengkap (PWA + GitHub Gist + Pembelajaran + Permainan Minda)
     </div>
   </div>
 
@@ -119,7 +137,7 @@
   <!-- ===================================================================== -->
   <div id="view-parent" class="hidden flex-col min-h-screen pb-20 sm:pb-6">
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-      <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
         <div class="flex items-center gap-3">
           <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg">🛡️</div>
           <div>
@@ -129,6 +147,9 @@
         </div>
 
         <div class="flex items-center gap-2">
+          <button onclick="toggleAdminMode()" id="btn-admin-mode" title="Sembunyikan/Papar Kawalan Teknikal" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            🛠️ <span id="admin-mode-label">Admin Mode: ON</span>
+          </button>
           <button onclick="pullFromGist(true)" title="Tarik Data Cloud" class="px-2.5 py-1.5 rounded-xl bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 text-xs font-bold transition">
             ⬇️ <span class="hidden sm:inline">Pull</span>
           </button>
@@ -146,8 +167,9 @@
         <button onclick="setParentTab('ops')" data-ptab="ops" class="parent-tab px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">📅 Jadual, HW & PAJSK</button>
         <button onclick="setParentTab('finance')" data-ptab="finance" class="parent-tab px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">💳 Kewangan</button>
         <button onclick="setParentTab('children')" data-ptab="children" class="parent-tab px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">👨‍👧‍👦 Profil Anak</button>
-        <button onclick="setParentTab('maintenance')" data-ptab="maintenance" class="parent-tab px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">⚙️ Master Setup</button>
-        <button onclick="setParentTab('sync')" data-ptab="sync" class="parent-tab px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">☁️ Sync & PIN</button>
+        <button onclick="setParentTab('maintenance')" data-ptab="maintenance" data-admin-only="true" class="parent-tab px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">⚙️ Master Setup</button>
+        <button onclick="setParentTab('sync')" data-ptab="sync" data-admin-only="true" class="parent-tab px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">☁️ Sync & PIN</button>
+        <button onclick="setParentTab('guidebot')" data-ptab="guidebot" class="parent-tab px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">🤖 Panduan & Setup</button>
       </div>
     </header>
 
@@ -174,7 +196,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-extrabold text-slate-800">Jadual, Kerja Sekolah & Kokurikulum</h2>
-            <p class="text-xs text-slate-500">Urus jadual mingguan, kelas luar, tugasan homework, dan rekod pencapaian PAJSK.</p>
+            <p class="text-xs text-slate-500">Urus jadual mingguan (dengan semakan pertindihan masa), kelas luar, homework, dan PAJSK.</p>
           </div>
           <div class="flex items-center gap-2">
             <label class="text-xs font-bold text-slate-600">Pilih Anak:</label>
@@ -185,7 +207,7 @@
         <div class="flex flex-wrap gap-2">
           <button onclick="setOpsSubTab('homework')" data-osub="homework" class="ops-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">📝 Kerja Sekolah</button>
           <button onclick="setOpsSubTab('timetable')" data-osub="timetable" class="ops-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">📅 Jadual Sekolah & KAFA</button>
-          <button onclick="setOpsSubTab('adhoc')" data-osub="adhoc" class="ops-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">🏊 Kelas Ad-hoc</button>
+          <button onclick="setOpsSubTab('adhoc')" data-osub="adhoc" class="ops-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">🏊 Kelas Ad-hoc & Kehadiran</button>
           <button onclick="setOpsSubTab('pajsk')" data-osub="pajsk" class="ops-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">🏆 Rekod PAJSK</button>
         </div>
 
@@ -193,11 +215,11 @@
         <div id="osub-homework" class="space-y-4">
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
             <h3 class="font-bold text-slate-800 text-sm mb-3">➕ Tambah Kerja Sekolah / Projek</h3>
-            <form onsubmit="addHomework(event, 'PARENT')" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
-              <select id="p-hw-child" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
-              <select id="p-hw-subject" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
-              <input type="text" id="p-hw-title" required placeholder="Tugasan (cth: Buku Aktiviti ms 45)" class="md:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
-              <input type="date" id="p-hw-due" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+            <form onsubmit="addHomework(event, 'PARENT')" novalidate class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
+              <select id="p-hw-child" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
+              <select id="p-hw-subject" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
+              <input type="text" id="p-hw-title" placeholder="Tugasan wajib (cth: Buku Aktiviti ms 45)" class="md:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+              <input type="date" id="p-hw-due" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
               <input type="text" id="p-hw-note" placeholder="Nota tambahan (pilihan)" class="sm:col-span-2 md:col-span-4 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
               <button type="submit" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 px-4">+ Simpan Tugasan</button>
             </form>
@@ -218,22 +240,22 @@
         <!-- TIMETABLE -->
         <div id="osub-timetable" class="hidden space-y-4">
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-            <h3 class="font-bold text-slate-800 text-sm mb-3">➕ Tambah Slot Jadual Mingguan</h3>
-            <form onsubmit="addTimetableSlot(event)" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3">
-              <select id="tt-child" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
-              <select id="tt-day" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm">
+            <h3 class="font-bold text-slate-800 text-sm mb-3">➕ Tambah Slot Jadual Mingguan (Semak Pertindihan Masa)</h3>
+            <form onsubmit="addTimetableSlot(event)" novalidate class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3">
+              <select id="tt-child" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
+              <select id="tt-day" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm">
                 <option value="Isnin">Isnin</option><option value="Selasa">Selasa</option><option value="Rabu">Rabu</option>
                 <option value="Khamis">Khamis</option><option value="Jumaat">Jumaat</option><option value="Sabtu">Sabtu</option><option value="Ahad">Ahad</option>
               </select>
-              <select id="tt-type" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm">
-                <option value="SEKOLAH">Sekolah Keb/Men</option>
+              <select id="tt-type" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm">
+                <option value="SEKOLAH">Sekolah / Taska / Tadika / Uni</option>
                 <option value="KAFA">Sekolah Agama / KAFA</option>
               </select>
-              <select id="tt-subject" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
+              <select id="tt-subject" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
               <div class="flex gap-1.5 items-center">
-                <input type="time" id="tt-start" required value="07:40" class="w-full rounded-xl border border-slate-300 px-2 py-2 text-xs" />
+                <input type="time" id="tt-start" value="07:40" class="w-full rounded-xl border border-slate-300 px-2 py-2 text-xs" />
                 <span class="text-xs text-slate-400">-</span>
-                <input type="time" id="tt-end" required value="08:40" class="w-full rounded-xl border border-slate-300 px-2 py-2 text-xs" />
+                <input type="time" id="tt-end" value="08:40" class="w-full rounded-xl border border-slate-300 px-2 py-2 text-xs" />
               </div>
               <button type="submit" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 px-4">+ Tambah Slot</button>
             </form>
@@ -241,15 +263,15 @@
           <div id="p-timetable-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
 
-        <!-- ADHOC -->
+        <!-- ADHOC & ATTENDANCE -->
         <div id="osub-adhoc" class="hidden space-y-4">
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
             <h3 class="font-bold text-slate-800 text-sm mb-3">➕ Daftar Kelas Ad-hoc / Kemahiran Luar</h3>
-            <form onsubmit="addAdhocClass(event)" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-              <select id="ah-child" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
-              <select id="ah-activity" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
-              <input type="text" id="ah-day" required placeholder="Hari/Tarikh (cth: Setiap Sabtu)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
-              <input type="text" id="ah-time" required placeholder="Masa (cth: 9:00 PG - 10:30 PG)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+            <form onsubmit="addAdhocClass(event)" novalidate class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+              <select id="ah-child" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
+              <select id="ah-activity" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
+              <input type="text" id="ah-day" placeholder="Hari/Tarikh wajib (cth: Setiap Sabtu)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+              <input type="text" id="ah-time" placeholder="Masa wajib (cth: 09:00 - 10:30)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
               <input type="text" id="ah-location" placeholder="Lokasi" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
               <input type="text" id="ah-coach" placeholder="Jurulatih / Guru" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
               <input type="text" id="ah-note" placeholder="Nota (cth: Bawa goggle)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
@@ -263,25 +285,25 @@
         <div id="osub-pajsk" class="hidden space-y-4">
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
             <h3 class="font-bold text-slate-800 text-sm mb-3">➕ Rekod Pencapaian PAJSK / Kokurikulum / Jawatan</h3>
-            <form onsubmit="addPajskRecord(event)" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-              <select id="pj-child" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
-              <select id="pj-category" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm">
+            <form onsubmit="addPajskRecord(event)" novalidate class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+              <select id="pj-child" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
+              <select id="pj-category" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm">
                 <option value="Sukan & Permainan">Sukan & Permainan</option>
                 <option value="Kelab & Persatuan">Kelab & Persatuan</option>
                 <option value="Badan Beruniform">Badan Beruniform</option>
                 <option value="Jawatan Sekolah">Jawatan Sekolah</option>
                 <option value="Pertandingan Akademik / Agama">Pertandingan Akademik / Agama</option>
               </select>
-              <input type="text" id="pj-activity" required placeholder="Aktiviti (cth: Bola Sepak)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
-              <input type="text" id="pj-role" required placeholder="Pencapaian / Jawatan" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
-              <select id="pj-level" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm">
+              <input type="text" id="pj-activity" placeholder="Aktiviti wajib (cth: Bola Sepak)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+              <input type="text" id="pj-role" placeholder="Pencapaian/Jawatan wajib" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+              <select id="pj-level" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm">
                 <option value="Sekolah">Peringkat Sekolah</option>
                 <option value="Zon / Daerah">Peringkat Zon / Daerah</option>
                 <option value="Negeri">Peringkat Negeri</option>
                 <option value="Kebangsaan">Peringkat Kebangsaan</option>
                 <option value="Antarabangsa">Peringkat Antarabangsa</option>
               </select>
-              <input type="date" id="pj-date" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+              <input type="date" id="pj-date" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
               <input type="text" id="pj-note" placeholder="No. Sijil / Catatan" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
               <button type="submit" class="rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs py-2.5 px-4">+ Rekod PAJSK</button>
             </form>
@@ -320,12 +342,12 @@
 
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <h3 class="font-bold text-slate-800 text-sm mb-3">➕ Rekod Yuran / Perbelanjaan Baharu</h3>
-          <form onsubmit="addExpenseRecord(event)" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-            <select id="fin-child" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
-            <select id="fin-cat" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
-            <input type="text" id="fin-desc" required placeholder="Butiran (cth: Yuran KAFA Nov)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
-            <input type="number" step="0.01" min="0" id="fin-amount" required placeholder="Jumlah RM" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
-            <input type="date" id="fin-date" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+          <form onsubmit="addExpenseRecord(event)" novalidate class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+            <select id="fin-child" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
+            <select id="fin-cat" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
+            <input type="text" id="fin-desc" placeholder="Butiran wajib (cth: Yuran KAFA)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+            <input type="number" step="0.01" min="0.01" id="fin-amount" placeholder="Jumlah RM wajib" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+            <input type="date" id="fin-date" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
             <select id="fin-status" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm">
               <option value="BELUM">Belum Bayar</option>
               <option value="SUDAH">Sudah Bayar</option>
@@ -346,7 +368,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-extrabold text-slate-800">Senarai Profil Anak</h2>
-            <p class="text-xs text-slate-500">Urus butiran peribadi, persekolahan (Kebangsaan & KAFA), kesihatan, dan subjek diambil.</p>
+            <p class="text-xs text-slate-500">Tahap pendidikan dipetakan automatik mengikut umur (atau pilihan manual), dengan PIN anak pilihan.</p>
           </div>
           <button onclick="openChildModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition self-start">
             + Tambah Profil Anak
@@ -359,12 +381,12 @@
       <section id="ptab-maintenance" class="hidden space-y-6">
         <div>
           <h2 class="text-xl font-extrabold text-slate-800">Master Setup & Penyelenggaraan Senarai</h2>
-          <p class="text-xs text-slate-500">Semua senarai pilihan dalam sistem boleh ditambah atau dipadam di sini.</p>
+          <p class="text-xs text-slate-500">Semua senarai pilihan dalam sistem (termasuk pautan bahan per subjek) boleh diurus di sini.</p>
         </div>
 
         <div class="flex flex-wrap gap-2">
           <button onclick="setMaintSubTab('holidays')" data-msub="holidays" class="maint-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">🗓️ Cuti Sekolah & Had Masa</button>
-          <button onclick="setMaintSubTab('subjects')" data-msub="subjects" class="maint-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">📚 Subjek & Silibus</button>
+          <button onclick="setMaintSubTab('subjects')" data-msub="subjects" class="maint-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">📚 Subjek & Pautan Bahan</button>
           <button onclick="setMaintSubTab('activities')" data-msub="activities" class="maint-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">🏊 Aktiviti Ad-hoc</button>
           <button onclick="setMaintSubTab('expenses')" data-msub="expenses" class="maint-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">💳 Kategori Yuran</button>
           <button onclick="setMaintSubTab('rewards')" data-msub="rewards" class="maint-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">🎁 Katalog Ganjaran</button>
@@ -388,10 +410,10 @@
 
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
             <h3 class="font-bold text-slate-800 text-sm mb-3">🗓️ Takwim Cuti Sekolah Tahunan</h3>
-            <form onsubmit="addSchoolHoliday(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4">
-              <input type="text" id="hol-name" placeholder="Nama Cuti (cth: Cuti Penggal 1)" required class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-              <input type="date" id="hol-start" required class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-              <input type="date" id="hol-end" required class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <form onsubmit="addSchoolHoliday(event)" novalidate class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4">
+              <input type="text" id="hol-name" placeholder="Nama Cuti wajib" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              <input type="date" id="hol-start" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              <input type="date" id="hol-end" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
               <button type="submit" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 px-4">+ Tambah Cuti</button>
             </form>
             <div id="holidays-list" class="divide-y divide-slate-100"></div>
@@ -399,16 +421,18 @@
         </div>
 
         <div id="msub-subjects" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <h3 class="font-bold text-slate-800 text-sm mb-3">📚 Penyelenggaraan Senarai Subjek</h3>
-          <form onsubmit="addMasterItem(event, 'subjects')" class="flex flex-col sm:flex-row gap-3 mb-4">
-            <input type="text" id="input-subjects-name" placeholder="Nama Subjek" required class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          <h3 class="font-bold text-slate-800 text-sm mb-3">📚 Penyelenggaraan Senarai Subjek & Pautan Kelas/Bahan</h3>
+          <form onsubmit="addMasterItem(event, 'subjects')" novalidate class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4">
+            <input type="text" id="input-subjects-name" placeholder="Nama Subjek wajib" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
             <select id="input-subjects-cat" class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
-              <option value="KSSR (Sekolah Rendah)">KSSR (Sekolah Rendah)</option>
-              <option value="KSSM (Sekolah Menengah)">KSSM (Sekolah Menengah)</option>
+              <option value="Tahap 1 / Rendah">Tahap 1 / Rendah</option>
+              <option value="Tahap 2 / Rendah">Tahap 2 / Rendah</option>
+              <option value="Menengah (KSSM)">Menengah (KSSM)</option>
               <option value="KAFA / UPKK">KAFA / UPKK</option>
               <option value="Bahasa Arab">Bahasa Arab</option>
-              <option value="Prasekolah">Prasekolah</option>
+              <option value="Taska / Tadika / Uni">Taska / Tadika / Uni</option>
             </select>
+            <input type="url" id="input-subjects-url" placeholder="Pautan Classroom/DELIMa (pilihan)" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
             <button type="submit" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 px-5">+ Tambah</button>
           </form>
           <div id="list-subjects" class="divide-y divide-slate-100"></div>
@@ -416,8 +440,8 @@
 
         <div id="msub-activities" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <h3 class="font-bold text-slate-800 text-sm mb-3">🏊 Kategori Aktiviti Ad-hoc & Kokurikulum</h3>
-          <form onsubmit="addMasterItem(event, 'activities')" class="flex flex-col sm:flex-row gap-3 mb-4">
-            <input type="text" id="input-activities-name" placeholder="Nama Aktiviti" required class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          <form onsubmit="addMasterItem(event, 'activities')" novalidate class="flex flex-col sm:flex-row gap-3 mb-4">
+            <input type="text" id="input-activities-name" placeholder="Nama Aktiviti wajib" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
             <select id="input-activities-cat" class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
               <option value="Sukan & Permainan">Sukan & Permainan</option>
               <option value="Kelab & Persatuan">Kelab & Persatuan</option>
@@ -431,8 +455,8 @@
 
         <div id="msub-expenses" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <h3 class="font-bold text-slate-800 text-sm mb-3">💳 Kategori Yuran & Perbelanjaan Anak</h3>
-          <form onsubmit="addMasterItem(event, 'expenses')" class="flex flex-col sm:flex-row gap-3 mb-4">
-            <input type="text" id="input-expenses-name" placeholder="Jenis Bayaran" required class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          <form onsubmit="addMasterItem(event, 'expenses')" novalidate class="flex flex-col sm:flex-row gap-3 mb-4">
+            <input type="text" id="input-expenses-name" placeholder="Jenis Bayaran wajib" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
             <select id="input-expenses-cat" class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
               <option value="Bulanan">Bulanan</option>
               <option value="Tahunan">Tahunan</option>
@@ -445,9 +469,9 @@
 
         <div id="msub-rewards" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <h3 class="font-bold text-slate-800 text-sm mb-3">🎁 Katalog Ganjaran Coin</h3>
-          <form onsubmit="addRewardItem(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4">
-            <input type="text" id="rew-title" placeholder="Ganjaran (cth: Tambah 30m Gajet)" required class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-            <input type="number" id="rew-cost" placeholder="Kos Coin" required min="10" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          <form onsubmit="addRewardItem(event)" novalidate class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4">
+            <input type="text" id="rew-title" placeholder="Ganjaran wajib (cth: Tambah 30m Gajet)" class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <input type="number" id="rew-cost" placeholder="Kos Coin (>=10)" min="10" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
             <button type="submit" class="rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs py-2.5 px-4">+ Tambah Ganjaran</button>
           </form>
           <div id="list-rewards" class="divide-y divide-slate-100"></div>
@@ -485,23 +509,55 @@
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
               <h3 class="font-extrabold text-slate-800 text-base">🔐 Tukar PIN Keselamatan Ibu Bapa</h3>
               <div class="flex gap-3">
-                <input type="password" id="cfg-new-pin" maxlength="4" pattern="\d{4}" placeholder="PIN Baharu (4 digit)" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono tracking-widest" />
+                <input type="password" id="cfg-new-pin" maxlength="4" placeholder="PIN Baharu (4 digit)" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono tracking-widest" />
                 <button onclick="changeParentPin()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Kemaskini PIN</button>
               </div>
             </div>
 
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-              <h3 class="font-extrabold text-slate-800 text-base">📦 Sandaran Manual (JSON)</h3>
+              <h3 class="font-extrabold text-slate-800 text-base">📦 Sandaran & Reset Data</h3>
               <div class="flex flex-wrap gap-2 pt-1">
                 <button onclick="exportJsonBackup()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">📥 Eksport JSON</button>
                 <label class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">
                   📤 Import JSON
                   <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
                 </label>
-                <button onclick="resetDemoData()" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold ml-auto">🗑️ Kosongkan Contoh</button>
+                <button onclick="resetDemoData()" class="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-bold">🧹 Kosongkan Rekod</button>
+                <button onclick="factoryResetApp()" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">🔥 Factory Reset</button>
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- PARENT TAB G: CHATBOT PANDUAN & SETUP (PARENT ONLY) -->
+      <section id="ptab-guidebot" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-800">🤖 Pembantu Panduan & Setup Ibu Bapa</h2>
+              <p class="text-xs text-slate-500">Tanya mengenai tetapan GitHub Gist, PIN anak, pemetaan umur, jadual, masa skrin, atau sandaran data.</p>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 self-start">Khusus Ibu Bapa</span>
+          </div>
+
+          <!-- Quick Prompts -->
+          <div class="flex flex-wrap gap-2">
+            <button onclick="askGuideBot('Cara setup GitHub Gist & Gist ID')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-xs font-bold transition">☁️ Setup Gist & ID</button>
+            <button onclick="askGuideBot('Bagaimana PIN anak berfungsi?')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-xs font-bold transition">🔐 PIN Anak & Override</button>
+            <button onclick="askGuideBot('Jadual pemetaan umur dan tahap pendidikan')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-xs font-bold transition">🎓 Pemetaan Umur</button>
+            <button onclick="askGuideBot('Cara guna Remote Lock & bonus cuti sekolah')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-xs font-bold transition">🛡️ Remote Lock & Cuti</button>
+            <button onclick="askGuideBot('Cara semak pertindihan jadual & reset data')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-xs font-bold transition">📅 Jadual & Reset</button>
+          </div>
+
+          <!-- Chat History -->
+          <div id="guidebot-messages" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 max-h-96 overflow-y-auto space-y-3"></div>
+
+          <!-- Chat Input -->
+          <form onsubmit="submitGuideBotForm(event)" class="flex gap-2">
+            <input type="text" id="guidebot-input" placeholder="Taip soalan panduan/setup anda di sini..." class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm" />
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold">Hantar</button>
+          </form>
         </div>
       </section>
     </main>
@@ -615,7 +671,7 @@
         </div>
 
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-          <h3 class="font-extrabold text-slate-800 text-sm mb-3">📚 Senarai Subjek Saya (<span id="child-card-subjects-count">0</span>)</h3>
+          <h3 class="font-extrabold text-slate-800 text-sm mb-3">📚 Senarai Subjek & Bahan Saya (<span id="child-card-subjects-count">0</span>)</h3>
           <div id="child-subjects-chips" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
@@ -641,7 +697,7 @@
       <!-- CHILD TAB 4: JADUAL SAYA -->
       <div id="ctab-schedule" class="hidden space-y-5">
         <div id="child-schedule-holiday-note" class="hidden bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl p-4 text-xs sm:text-sm font-semibold">
-          🎉 Sekarang musim cuti sekolah! Jadual sekolah/KAFA direhatkan, tetapi anda masih boleh rujuk jadual biasa dan kelas ad-hoc di bawah.
+          🎉 Sekarang musim cuti sekolah! Jadual sekolah direhatkan, tetapi anda masih boleh rujuk jadual biasa dan kelas ad-hoc di bawah.
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
@@ -662,10 +718,10 @@
       <div id="ctab-homework" class="hidden space-y-5">
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <h3 class="font-extrabold text-slate-800 text-sm mb-3">➕ Catat Kerja Sekolah Baharu</h3>
-          <form onsubmit="addHomework(event, 'CHILD')" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <select id="c-hw-subject" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
-            <input type="text" id="c-hw-title" required placeholder="Apa kerja sekolah cikgu beri?" class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
-            <input type="date" id="c-hw-due" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+          <form onsubmit="addHomework(event, 'CHILD')" novalidate class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <select id="c-hw-subject" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
+            <input type="text" id="c-hw-title" placeholder="Apa kerja sekolah cikgu beri? (wajib)" class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+            <input type="date" id="c-hw-due" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
             <input type="text" id="c-hw-note" placeholder="Nota tambahan (pilihan)" class="sm:col-span-3 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
             <button type="submit" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 px-4">+ Tambah Tugasan</button>
           </form>
@@ -691,7 +747,7 @@
     </main>
   </div>
 
-  <!-- MODAL: ADD / EDIT CHILD PROFILE -->
+  <!-- MODAL: ADD / EDIT CHILD PROFILE (AGE MAPPING + MANUAL OVERRIDE + OPTIONAL PIN) -->
   <div id="child-modal" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl my-auto">
       <div class="flex items-center justify-between mb-4">
@@ -699,22 +755,23 @@
         <button onclick="closeChildModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">✕</button>
       </div>
 
-      <form onsubmit="saveChildProfile(event)" class="space-y-4">
+      <form onsubmit="saveChildProfile(event)" novalidate class="space-y-3.5">
         <input type="hidden" id="edit-child-id" />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Penuh</label>
-            <input type="text" id="c-fullname" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Penuh *</label>
+            <input type="text" id="c-fullname" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Panggilan</label>
-            <input type="text" id="c-nickname" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Panggilan *</label>
+            <input type="text" id="c-nickname" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
         </div>
+
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Tarikh Lahir</label>
-            <input type="date" id="c-dob" required onchange="autoSetScreenTimeByDob()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tarikh Lahir *</label>
+            <input type="date" id="c-dob" onchange="handleDobChange()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Avatar</label>
@@ -725,6 +782,69 @@
             </select>
           </div>
           <div class="col-span-2 sm:col-span-1">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Status Profil</label>
+            <select id="c-status" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+              <option value="AKTIF">Aktif</option>
+              <option value="TIDAK_AKTIF">Tidak Aktif</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Age-mapped Stage + Manual Override -->
+        <div class="bg-indigo-50/60 border border-indigo-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-indigo-900">🎓 Tahap Pendidikan (Ikut Umur / Pilihan Manual)</span>
+            <span id="c-age-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white">Umur: - tahun</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Mod Penetapan Tahap</label>
+              <select id="c-stage-mode" onchange="handleStageModeChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold">
+                <option value="AUTO">Automatik Mengikut Umur</option>
+                <option value="MANUAL">Pilihan Manual (Override)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Kategori / Tahap *</label>
+              <select id="c-stage" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold">
+                <option value="Taska">Taska (0–3 tahun)</option>
+                <option value="Tadika">Tadika (4–6 tahun)</option>
+                <option value="Tahap 1">Tahap 1 (7–9 tahun)</option>
+                <option value="Tahap 2">Tahap 2 (10–12 tahun)</option>
+                <option value="Menengah Bawah">Menengah Bawah (13–15 tahun)</option>
+                <option value="Menengah Atas">Menengah Atas (16–17 tahun)</option>
+                <option value="Universiti">Universiti (18–24 tahun)</option>
+                <option value="Dewasa">Dewasa (lebih 25 tahun)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Darjah / Tingkatan / Semester *</label>
+            <input type="text" id="c-grade" placeholder="Cth: Tahun 4, Tingkatan 2, Sem 1, atau Prasekolah" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pusat / Sekolah / Institusi</label>
+            <input type="text" id="c-school-name" placeholder="Taska / Tadika / SK / SMK / Uni" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Sekolah Agama / KAFA (Jika ada)</label>
+            <input type="text" id="c-kafa-name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">PIN Anak (Pilihan, 4 digit)</label>
+            <input type="text" id="c-pin" maxlength="4" placeholder="Kosong = tiada PIN" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Had Masa Skrin (Minit) *</label>
+            <input type="number" id="c-screentime" min="0" max="360" value="60" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Warna Tema</label>
             <select id="c-theme" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
               <option value="indigo">Biru Indigo</option><option value="emerald">Hijau Zamrud</option>
@@ -732,54 +852,27 @@
             </select>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Sekolah</label>
-            <select id="c-school-cat" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
-              <option value="Prasekolah">Prasekolah / Tadika</option>
-              <option value="Sekolah Rendah">Sekolah Rendah (KSSR)</option>
-              <option value="Sekolah Menengah">Sekolah Menengah (KSSM)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Darjah / Tingkatan</label>
-            <input type="text" id="c-grade" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-          </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nota Kesihatan / Alahan</label>
+          <input type="text" id="c-health" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Sekolah Kebangsaan / Menengah</label>
-            <input type="text" id="c-school-name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Sekolah Agama / KAFA</label>
-            <input type="text" id="c-kafa-name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Had Masa Skrin Asas (Minit/Hari)</label>
-            <input type="number" id="c-screentime" required min="15" max="300" value="60" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Nota Kesihatan / Alahan</label>
-            <input type="text" id="c-health" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-          </div>
-        </div>
+
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Subjek Diambil:</label>
-          <div id="c-subjects-checkboxes" class="max-h-32 overflow-y-auto border border-slate-200 rounded-xl p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-slate-50"></div>
+          <div id="c-subjects-checkboxes" class="max-h-28 overflow-y-auto border border-slate-200 rounded-xl p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-slate-50"></div>
         </div>
+
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeChildModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Simpan Profil</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Semak & Sahkan Simpan</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT CORE ENGINE & MODULE BRIDGE (FAIL 1/3 - v4.1)              -->
+  <!-- JAVASCRIPT CORE ENGINE & MODULE BRIDGE (FAIL 1/3 - v4.2)              -->
   <!-- ===================================================================== -->
   <script>
     // 1. PWA MANIFEST
@@ -799,10 +892,21 @@
       document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' })));
     })();
 
-    // 2. DATA INITIALIZATION & SAFE MIGRATION
+    // 2. CONSTANTS, AGE MAPPING & DEFAULT DATA
     const STORAGE_KEY = 'anakpro_family_data_v1';
     const CONFIG_KEY = 'anakpro_device_config_v1';
     const DAYS_ORDER = ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu', 'Ahad'];
+
+    function mapAgeToStage(age) {
+      if (age <= 3) return { stage: "Taska", defaultMinutes: 30 };
+      if (age <= 6) return { stage: "Tadika", defaultMinutes: 45 };
+      if (age <= 9) return { stage: "Tahap 1", defaultMinutes: 60 };
+      if (age <= 12) return { stage: "Tahap 2", defaultMinutes: 60 };
+      if (age <= 15) return { stage: "Menengah Bawah", defaultMinutes: 75 };
+      if (age <= 17) return { stage: "Menengah Atas", defaultMinutes: 90 };
+      if (age <= 24) return { stage: "Universiti", defaultMinutes: 120 };
+      return { stage: "Dewasa", defaultMinutes: 120 };
+    }
 
     const DEFAULT_CHILD_LEARNING = () => ({
       iqraBook: 1, iqraPage: 1, iqraStatus: 'Lancar',
@@ -821,15 +925,15 @@
       ],
       masterLists: {
         subjects: [
-          { id: "sub_1", name: "Bahasa Melayu", category: "KSSR (Sekolah Rendah)" },
-          { id: "sub_2", name: "Bahasa Inggeris", category: "KSSR (Sekolah Rendah)" },
-          { id: "sub_3", name: "Matematik", category: "KSSR (Sekolah Rendah)" },
-          { id: "sub_4", name: "Sains", category: "KSSR (Sekolah Rendah)" },
-          { id: "sub_5", name: "Bahasa Arab (KSSR/KSSM)", category: "Bahasa Arab" },
-          { id: "sub_6", name: "KAFA - Akidah & Ibadah", category: "KAFA / UPKK" },
-          { id: "sub_7", name: "KAFA - Sirah & Adab", category: "KAFA / UPKK" },
-          { id: "sub_8", name: "KAFA - Jawi & Khat", category: "KAFA / UPKK" },
-          { id: "sub_9", name: "KAFA - Tajwid & Tilawah", category: "KAFA / UPKK" }
+          { id: "sub_1", name: "Bahasa Melayu", category: "Tahap 1 / Rendah", resourceUrl: "" },
+          { id: "sub_2", name: "Bahasa Inggeris", category: "Tahap 1 / Rendah", resourceUrl: "" },
+          { id: "sub_3", name: "Matematik", category: "Tahap 1 / Rendah", resourceUrl: "" },
+          { id: "sub_4", name: "Sains", category: "Tahap 2 / Rendah", resourceUrl: "" },
+          { id: "sub_5", name: "Bahasa Arab (KSSR/KSSM)", category: "Bahasa Arab", resourceUrl: "" },
+          { id: "sub_6", name: "KAFA - Akidah & Ibadah", category: "KAFA / UPKK", resourceUrl: "" },
+          { id: "sub_7", name: "KAFA - Sirah & Adab", category: "KAFA / UPKK", resourceUrl: "" },
+          { id: "sub_8", name: "KAFA - Jawi & Khat", category: "KAFA / UPKK", resourceUrl: "" },
+          { id: "sub_9", name: "KAFA - Tajwid & Tilawah", category: "KAFA / UPKK", resourceUrl: "" }
         ],
         activities: [
           { id: "act_1", name: "Kelas Renang", category: "Kelas Kemahiran Luar" },
@@ -851,7 +955,8 @@
       children: [
         {
           id: "child_demo_1", fullName: "Ahmad Rayyan (Contoh)", nickname: "Abang", dob: "2016-04-12",
-          avatar: "👦", theme: "indigo", schoolCategory: "Sekolah Rendah", grade: "Tahun 4",
+          avatar: "👦", theme: "indigo", status: "AKTIF", pin: "",
+          stageMode: "AUTO", stage: "Tahap 2", grade: "Tahun 4",
           schoolName: "SK Seksyen 7", kafaName: "KAFA Integrasi Al-Ikhlas",
           baseScreenTimeMinutes: 60, usedMinutesToday: 0, bonusMinutesToday: 0,
           lastUsageDate: new Date().toISOString().slice(0, 10), coins: 120, healthNotes: "Tiada alahan",
@@ -860,12 +965,13 @@
           learning: DEFAULT_CHILD_LEARNING(), redeemedHistory: []
         },
         {
-          id: "child_demo_2", fullName: "Nur Aisyah (Contoh)", nickname: "Adik", dob: "2019-08-20",
-          avatar: "👧", theme: "rose", schoolCategory: "Sekolah Rendah", grade: "Tahun 1",
-          schoolName: "SK Seksyen 7", kafaName: "KAFA Integrasi Al-Ikhlas",
+          id: "child_demo_2", fullName: "Nur Aisyah (Contoh)", nickname: "Adik", dob: "2021-08-20",
+          avatar: "👧", theme: "rose", status: "AKTIF", pin: "",
+          stageMode: "AUTO", stage: "Tadika", grade: "Prasekolah (5 Tahun)",
+          schoolName: "Tadika Permata Hati", kafaName: "",
           baseScreenTimeMinutes: 45, usedMinutesToday: 0, bonusMinutesToday: 0,
-          lastUsageDate: new Date().toISOString().slice(0, 10), coins: 85, healthNotes: "Alahan makanan laut ringan",
-          subjects: ["sub_1", "sub_2", "sub_3", "sub_5", "sub_8"],
+          lastUsageDate: new Date().toISOString().slice(0, 10), coins: 85, healthNotes: "Tiada alahan",
+          subjects: ["sub_1", "sub_2", "sub_3", "sub_8"],
           remoteControl: { isLocked: false, lockType: "NONE", lockScope: "FULL_APP", customMessage: "" },
           learning: DEFAULT_CHILD_LEARNING(), redeemedHistory: []
         }
@@ -875,7 +981,7 @@
         { id: "tt_demo_2", childId: "child_demo_1", day: "Isnin", type: "KAFA", subjectName: "KAFA - Jawi & Khat", startTime: "14:30", endTime: "15:30" }
       ],
       adhocClasses: [
-        { id: "ah_demo_1", childId: "child_demo_1", activityName: "Kelas Renang", dayOrDate: "Setiap Sabtu", time: "09:00 PG - 10:30 PG", location: "Kolam Renang Seksyen 7", coach: "Coach Azman", note: "Bawa goggle" }
+        { id: "ah_demo_1", childId: "child_demo_1", activityName: "Kelas Renang", dayOrDate: "Setiap Sabtu", time: "09:00 - 10:30", location: "Kolam Renang Seksyen 7", coach: "Coach Azman", note: "Bawa goggle", attendance: "Hadir" }
       ],
       homeworks: [
         { id: "hw_demo_1", childId: "child_demo_1", subjectName: "Matematik", title: "Buku Aktiviti m/s 42-43 (Pecahan)", dueDate: new Date(Date.now() + 86400000).toISOString().slice(0, 10), note: "Tunjuk jalan kerja", status: "BELUM", rewarded: false, createdBy: "PARENT" }
@@ -891,11 +997,20 @@
     function ensureAllData(data) {
       if (!Array.isArray(data.timetables)) data.timetables = [];
       if (!Array.isArray(data.adhocClasses)) data.adhocClasses = [];
+      data.adhocClasses.forEach(a => { if (!a.attendance) a.attendance = 'Terjadual'; });
       if (!Array.isArray(data.homeworks)) data.homeworks = [];
       if (!Array.isArray(data.pajskRecords)) data.pajskRecords = [];
       if (!Array.isArray(data.expenses)) data.expenses = [];
+      if (!data.masterLists) data.masterLists = structuredClone(DEFAULT_DATA.masterLists);
+      if (!Array.isArray(data.masterLists.subjects)) data.masterLists.subjects = [];
+      data.masterLists.subjects.forEach(s => { if (typeof s.resourceUrl !== 'string') s.resourceUrl = ''; });
       if (Array.isArray(data.children)) {
         data.children.forEach(c => {
+          const age = calculateAge(c.dob);
+          if (!c.stageMode) c.stageMode = 'AUTO';
+          if (!c.stage) c.stage = mapAgeToStage(age).stage;
+          if (!c.status) c.status = 'AKTIF';
+          if (typeof c.pin !== 'string') c.pin = '';
           if (!c.learning) c.learning = DEFAULT_CHILD_LEARNING();
           else c.learning = { ...DEFAULT_CHILD_LEARNING(), ...c.learning };
           if (!Array.isArray(c.redeemedHistory)) c.redeemedHistory = [];
@@ -916,12 +1031,18 @@
     let deviceConfig = JSON.parse(localStorage.getItem(CONFIG_KEY)) || { githubToken: "", gistId: "", lastSync: null };
     deviceConfig.gistId = normalizeGistId(deviceConfig.gistId);
 
+    let adminMode = true;
     let currentSession = { role: null, childId: null };
     let activeOpsSubTab = 'homework';
     let activeChildDay = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'][new Date().getDay()];
     let pinBuffer = "";
     let pinActionTarget = null;
+    let pendingChildSelectId = null;
+    let confirmCallback = null;
     let pollingInterval = null;
+    let guideBotHistory = [
+      { sender: 'bot', text: "Assalamualaikum! Saya Pembantu Setup & Panduan Ibu Bapa. Klik mana-mana butang di atas atau taip soalan anda (contoh: cara setup Gist, PIN anak, pemetaan umur, atau reset data)." }
+    ];
 
     function saveLocalData(triggerAutoSync = true) {
       appData.lastUpdated = new Date().toISOString();
@@ -948,10 +1069,56 @@
       showToast(`${reason} (+${amount} 🪙)`, 'success');
     }
 
-    // 3. DATE, AGE & HOLIDAY ENGINE
+    // 3. CONFIRMATION MODAL & VALIDATION HELPERS
+    function requestConfirmation({ title, message, details = [], okText = 'Sahkan', danger = false, onConfirm }) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      document.getElementById('confirm-icon').textContent = danger ? '🗑️' : '💾';
+      document.getElementById('confirm-icon').className = danger
+        ? 'w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl shrink-0'
+        : 'w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl shrink-0';
+
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.textContent = okText;
+      okBtn.className = danger
+        ? 'px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm'
+        : 'px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm';
+
+      const detEl = document.getElementById('confirm-details');
+      if (details && details.length > 0) {
+        detEl.innerHTML = details.map(d => `<div>• ${d}</div>`).join('');
+        detEl.classList.remove('hidden');
+      } else {
+        detEl.classList.add('hidden');
+      }
+
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal(confirmed) {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      const cb = confirmCallback;
+      confirmCallback = null;
+      if (confirmed && typeof cb === 'function') cb();
+    }
+
+    function markFieldError(el, msg) {
+      showToast(msg, 'error');
+      if (!el) return;
+      el.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+      el.focus();
+      setTimeout(() => el.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200'), 2800);
+    }
+
+    // 4. DATE, AGE & HOLIDAY ENGINE
     function calculateAge(dobString) {
       if (!dobString) return 7;
-      return Math.max(1, Math.floor((Date.now() - new Date(dobString).getTime()) / (1000 * 60 * 60 * 24 * 365.25)));
+      return Math.max(0, Math.floor((Date.now() - new Date(dobString).getTime()) / (1000 * 60 * 60 * 24 * 365.25)));
     }
 
     function getTodayContext() {
@@ -973,7 +1140,7 @@
       return { totalAllowed, remaining: Math.max(0, totalAllowed - Number(child.usedMinutesToday || 0)), context: ctx };
     }
 
-    // 4. TOAST & SPEECH HELPERS
+    // 5. TOAST & SPEECH HELPERS
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       const colors = { info: 'bg-slate-800 text-white', success: 'bg-emerald-600 text-white', warning: 'bg-amber-500 text-slate-900', error: 'bg-rose-600 text-white' };
@@ -992,7 +1159,6 @@
       window.speechSynthesis.speak(utter);
     }
 
-    // SHARED BRIDGE FOR learn.js & games.js
     window.AnakPro = {
       getData: () => appData,
       getActiveChild,
@@ -1001,10 +1167,11 @@
       awardCoins: awardCoinsToActiveChild,
       getScreenTime: getEffectiveScreenTime,
       refreshChildHeader: () => { const c = getActiveChild(); if (c) renderChildDashboard(c); },
-      speak: speakText
+      speak: speakText,
+      confirmAction: requestConfirmation
     };
 
-    // 5. GATEWAY & PIN
+    // 6. GATEWAY & PIN (OPTIONAL CHILD PIN + PARENT PIN OVERRIDE)
     function renderGateway() {
       const grid = document.getElementById('gateway-profiles-grid');
       const ctx = getTodayContext();
@@ -1018,15 +1185,19 @@
         ? `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Cloud Aktif`
         : `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Mod Lokal`;
 
+      const activeChildren = appData.children.filter(c => c.status !== 'TIDAK_AKTIF');
       let html = '';
-      appData.children.forEach(child => {
-        const lockIcon = child.remoteControl?.isLocked ? `<span class="absolute top-2 right-2 text-xs bg-rose-500 text-white px-2 py-0.5 rounded-full font-bold">🔒 Dikunci</span>` : '';
+      activeChildren.forEach(child => {
+        const hasPin = /^\d{4}$/.test(String(child.pin || ''));
+        const lockBadge = child.remoteControl?.isLocked
+          ? `<span class="absolute top-2 right-2 text-[10px] bg-rose-500 text-white px-2 py-0.5 rounded-full font-bold">🔒 Dikunci</span>`
+          : (hasPin ? `<span class="absolute top-2 right-2 text-[10px] bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full font-extrabold">🔐 PIN</span>` : '');
         html += `
-          <button onclick="selectChildProfile('${child.id}')" class="group relative bg-white/10 hover:bg-white/20 border border-white/15 rounded-3xl p-6 flex flex-col items-center transition transform hover:-translate-y-1">
-            ${lockIcon}
+          <button onclick="onClickChildGateway('${child.id}')" class="group relative bg-white/10 hover:bg-white/20 border border-white/15 rounded-3xl p-6 flex flex-col items-center transition transform hover:-translate-y-1">
+            ${lockBadge}
             <div class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-4xl shadow-lg mb-3 group-hover:scale-105 transition">${child.avatar}</div>
             <span class="font-extrabold text-base sm:text-lg text-white">${child.nickname}</span>
-            <span class="text-xs text-indigo-200 mt-0.5">${child.grade}</span>
+            <span class="text-xs text-indigo-200 mt-0.5">${child.stage} • ${child.grade}</span>
           </button>
         `;
       });
@@ -1041,6 +1212,17 @@
       grid.innerHTML = html;
     }
 
+    function onClickChildGateway(childId) {
+      const child = appData.children.find(c => c.id === childId);
+      if (!child) return;
+      if (/^\d{4}$/.test(String(child.pin || ''))) {
+        pendingChildSelectId = child.id;
+        openPinModal('ENTER_CHILD', `Masukkan PIN 4-digit untuk profil ${child.nickname} (atau PIN Ibu Bapa)`);
+      } else {
+        selectChildProfile(child.id);
+      }
+    }
+
     function switchProfile() {
       stopPolling();
       if (window.AnakProGames && typeof window.AnakProGames.stopTimer === 'function') window.AnakProGames.stopTimer();
@@ -1053,8 +1235,15 @@
       renderGateway();
     }
 
-    function openPinModal(target) {
-      pinActionTarget = target; pinBuffer = ""; updatePinDots();
+    function openPinModal(target, customSubtitle = null) {
+      pinActionTarget = target;
+      pinBuffer = "";
+      updatePinDots();
+      document.getElementById('pin-modal-title').textContent = target === 'ENTER_CHILD' ? 'PIN Profil Anak' : 'Pengesahan Ibu Bapa';
+      document.getElementById('pin-modal-subtitle').textContent = customSubtitle || 'Masukkan PIN 4-digit untuk meneruskan';
+      document.getElementById('pin-modal-hint').innerHTML = target === 'ENTER_CHILD'
+        ? 'Lupa PIN? Boleh guna <span class="font-mono font-bold">PIN Ibu Bapa</span>.'
+        : 'PIN lalai Ibu Bapa: <span class="font-mono font-bold">1234</span>';
       document.getElementById('pin-modal').classList.remove('hidden');
       document.getElementById('pin-modal').classList.add('flex');
     }
@@ -1062,6 +1251,7 @@
       document.getElementById('pin-modal').classList.add('hidden');
       document.getElementById('pin-modal').classList.remove('flex');
       pinBuffer = "";
+      pendingChildSelectId = null;
     }
     function pressPinKey(digit) {
       if (pinBuffer.length >= 4) return;
@@ -1077,10 +1267,23 @@
       }
     }
     function verifyPin() {
+      const target = pinActionTarget;
+      const childId = pendingChildSelectId;
+      if (target === 'ENTER_CHILD') {
+        const child = appData.children.find(c => c.id === childId);
+        if (child && (pinBuffer === String(child.pin) || pinBuffer === String(appData.parentPin))) {
+          closePinModal();
+          selectChildProfile(child.id);
+        } else {
+          showToast('PIN anak salah!', 'error'); pinBuffer = ""; updatePinDots();
+        }
+        return;
+      }
+
       if (pinBuffer === String(appData.parentPin)) {
         closePinModal();
-        if (pinActionTarget === 'ENTER_PARENT') enterParentDashboard();
-        else if (pinActionTarget === 'UNLOCK_OVERRIDE') {
+        if (target === 'ENTER_PARENT') enterParentDashboard();
+        else if (target === 'UNLOCK_OVERRIDE') {
           const child = getActiveChild();
           if (child) {
             child.remoteControl.isLocked = false; child.remoteControl.lockType = 'NONE';
@@ -1091,7 +1294,26 @@
       } else { showToast('PIN salah!', 'error'); pinBuffer = ""; updatePinDots(); }
     }
 
-    // 6. PARENT DASHBOARD
+    // 7. PARENT DASHBOARD & ADMIN MODE
+    function toggleAdminMode() {
+      adminMode = !adminMode;
+      applyAdminModeUI();
+      showToast(adminMode ? 'Admin Mode diaktifkan (semua tab & alat teknikal dipaparkan).' : 'Admin Mode disembunyikan (paparan harian ringkas).', 'info');
+    }
+
+    function applyAdminModeUI() {
+      document.getElementById('admin-mode-label').textContent = adminMode ? 'Admin Mode: ON' : 'Admin Mode: OFF';
+      document.querySelectorAll('[data-admin-only="true"]').forEach(el => {
+        el.classList.toggle('hidden', !adminMode);
+      });
+      if (!adminMode) {
+        const activeTabBtn = document.querySelector('.parent-tab.border-indigo-600');
+        if (activeTabBtn && activeTabBtn.dataset.adminOnly === 'true') {
+          setParentTab('control');
+        }
+      }
+    }
+
     function enterParentDashboard() {
       currentSession = { role: 'PARENT', childId: null };
       document.getElementById('view-gateway').classList.add('hidden');
@@ -1099,6 +1321,7 @@
       document.getElementById('view-parent').classList.remove('hidden');
       document.getElementById('view-parent').classList.add('flex');
       document.getElementById('parent-date-display').textContent = new Date().toLocaleDateString('ms-MY', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
+      applyAdminModeUI();
       setParentTab('control');
     }
 
@@ -1111,7 +1334,7 @@
         btn.classList.toggle('border-transparent', !isActive);
         btn.classList.toggle('text-slate-500', !isActive);
       });
-      ['control', 'ops', 'finance', 'children', 'maintenance', 'sync'].forEach(t => {
+      ['control', 'ops', 'finance', 'children', 'maintenance', 'sync', 'guidebot'].forEach(t => {
         document.getElementById(`ptab-${t}`).classList.toggle('hidden', t !== tabName);
       });
       if (tabName === 'control') renderParentControlCards();
@@ -1120,6 +1343,7 @@
       if (tabName === 'children') renderParentChildrenProfiles();
       if (tabName === 'maintenance') renderMaintenanceAll();
       if (tabName === 'sync') renderSyncSettings();
+      if (tabName === 'guidebot') renderGuideBot();
     }
 
     function renderParentControlCards() {
@@ -1143,7 +1367,7 @@
               <div class="flex items-center gap-3">
                 <div class="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-2xl">${child.avatar}</div>
                 <div>
-                  <h3 class="font-extrabold text-slate-800 text-base">${child.nickname} <span class="text-xs font-normal text-slate-400">(${child.grade})</span></h3>
+                  <h3 class="font-extrabold text-slate-800 text-base">${child.nickname} <span class="text-xs font-normal text-slate-400">(${child.stage} • ${child.grade})</span></h3>
                   <p class="text-xs text-slate-500">Baki Game: <strong>${st.remaining}/${st.totalAllowed}m</strong> • HW Belum: <strong class="${pendingHw > 0 ? 'text-rose-600' : 'text-emerald-600'}">${pendingHw}</strong></p>
                 </div>
               </div>
@@ -1184,31 +1408,62 @@
     function setChildLock(childId, isLocked, lockType, lockScope) {
       const child = appData.children.find(c => c.id === childId);
       if (!child) return;
-      child.remoteControl = { isLocked, lockType, lockScope, customMessage: "", updatedAt: new Date().toISOString() };
-      saveLocalData(true); renderParentControlCards();
-      showToast(isLocked ? `Peranti ${child.nickname} dikunci.` : `Akses ${child.nickname} dibuka.`, isLocked ? 'warning' : 'success');
+      const apply = () => {
+        child.remoteControl = { isLocked, lockType, lockScope, customMessage: "", updatedAt: new Date().toISOString() };
+        saveLocalData(true); renderParentControlCards();
+        showToast(isLocked ? `Peranti ${child.nickname} dikunci.` : `Akses ${child.nickname} dibuka.`, isLocked ? 'warning' : 'success');
+      };
+      if (isLocked) {
+        requestConfirmation({
+          title: 'Kunci Peranti Anak?',
+          message: `Sahkan kunci akses bagi ${child.nickname} (${lockType}).`,
+          okText: 'Ya, Kunci',
+          onConfirm: apply
+        });
+      } else apply();
     }
     function triggerGlobalLock(lockType) {
-      appData.children.forEach(c => { c.remoteControl = { isLocked: true, lockType, lockScope: 'FULL_APP', customMessage: "", updatedAt: new Date().toISOString() }; });
-      saveLocalData(true); renderParentControlCards(); showToast(`Semua peranti anak dikunci (${lockType})!`, 'warning');
+      requestConfirmation({
+        title: 'Kunci Semua Anak?',
+        message: `Semua profil anak akan dikunci serta-merta (${lockType}).`,
+        okText: 'Ya, Kunci Semua',
+        onConfirm: () => {
+          appData.children.forEach(c => { c.remoteControl = { isLocked: true, lockType, lockScope: 'FULL_APP', customMessage: "", updatedAt: new Date().toISOString() }; });
+          saveLocalData(true); renderParentControlCards(); showToast(`Semua peranti anak dikunci (${lockType})!`, 'warning');
+        }
+      });
     }
     function unlockAllChildren() {
-      appData.children.forEach(c => { c.remoteControl = { isLocked: false, lockType: 'NONE', lockScope: 'FULL_APP', customMessage: "", updatedAt: new Date().toISOString() }; });
-      saveLocalData(true); renderParentControlCards(); showToast('Semua sekatan dibuka.', 'success');
+      requestConfirmation({
+        title: 'Buka Semua Sekatan?',
+        message: 'Semua sekatan jauh anak akan dibuka.',
+        okText: 'Ya, Buka Semua',
+        onConfirm: () => {
+          appData.children.forEach(c => { c.remoteControl = { isLocked: false, lockType: 'NONE', lockScope: 'FULL_APP', customMessage: "", updatedAt: new Date().toISOString() }; });
+          saveLocalData(true); renderParentControlCards(); showToast('Semua sekatan dibuka.', 'success');
+        }
+      });
     }
     function grantBonusTime(childId, minutes) {
       const child = appData.children.find(c => c.id === childId);
       if (!child) return;
-      child.bonusMinutesToday = Number(child.bonusMinutesToday || 0) + minutes;
-      saveLocalData(true); renderParentControlCards(); showToast(`+${minutes} minit diberikan kepada ${child.nickname}!`, 'success');
+      requestConfirmation({
+        title: 'Tambah Masa Permainan?',
+        message: `Berikan tambahan +${minutes} minit masa permainan hari ini kepada ${child.nickname}?`,
+        okText: 'Ya, Tambah Masa',
+        onConfirm: () => {
+          child.bonusMinutesToday = Number(child.bonusMinutesToday || 0) + minutes;
+          saveLocalData(true); renderParentControlCards(); showToast(`+${minutes} minit diberikan kepada ${child.nickname}!`, 'success');
+        }
+      });
     }
 
-    // 7. OPS & FINANCE CRUD
+    // 8. OPS (VALIDATION + CONFLICT CHECK + ATTENDANCE + CONFIRMATION) & FINANCE
     function populateChildDropdown(selectId, includeAll = false) {
       const el = document.getElementById(selectId); if (!el) return;
       const prev = el.value;
       let opts = includeAll ? `<option value="ALL">Semua Anak</option>` : '';
-      opts += appData.children.map(c => `<option value="${c.id}">${c.avatar} ${c.nickname} (${c.grade})</option>`).join('');
+      opts += appData.children.map(c => `<option value="${c.id}">${c.avatar} ${c.nickname} (${c.stage})</option>`).join('');
       el.innerHTML = opts || `<option value="">Tiada Anak</option>`;
       if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev;
     }
@@ -1253,35 +1508,72 @@
 
     function addHomework(e, source) {
       e.preventDefault();
-      const childId = source === 'PARENT' ? document.getElementById('p-hw-child').value : currentSession.childId;
-      if (!childId) { showToast('Tiada profil anak.', 'error'); return; }
-      appData.homeworks.unshift({
+      const childEl = source === 'PARENT' ? document.getElementById('p-hw-child') : null;
+      const subjEl = document.getElementById(source === 'PARENT' ? 'p-hw-subject' : 'c-hw-subject');
+      const titleEl = document.getElementById(source === 'PARENT' ? 'p-hw-title' : 'c-hw-title');
+      const dueEl = document.getElementById(source === 'PARENT' ? 'p-hw-due' : 'c-hw-due');
+      const noteEl = document.getElementById(source === 'PARENT' ? 'p-hw-note' : 'c-hw-note');
+
+      const childId = source === 'PARENT' ? childEl.value : currentSession.childId;
+      if (!childId) { showToast('Tiada profil anak aktif.', 'error'); return; }
+      if (!subjEl.value) return markFieldError(subjEl, 'Sila pilih subjek.');
+      if (!titleEl.value.trim()) return markFieldError(titleEl, 'Sila isi tajuk kerja sekolah.');
+      if (!dueEl.value) return markFieldError(dueEl, 'Sila pilih tarikh hantar.');
+
+      const payload = {
         id: 'hw_' + Date.now(), childId,
-        subjectName: document.getElementById(source === 'PARENT' ? 'p-hw-subject' : 'c-hw-subject').value,
-        title: document.getElementById(source === 'PARENT' ? 'p-hw-title' : 'c-hw-title').value.trim(),
-        dueDate: document.getElementById(source === 'PARENT' ? 'p-hw-due' : 'c-hw-due').value,
-        note: document.getElementById(source === 'PARENT' ? 'p-hw-note' : 'c-hw-note').value.trim(),
+        subjectName: subjEl.value, title: titleEl.value.trim(),
+        dueDate: dueEl.value, note: noteEl.value.trim(),
         status: 'BELUM', rewarded: false, createdBy: source
+      };
+
+      requestConfirmation({
+        title: 'Sahkan Simpan Kerja Sekolah?',
+        message: 'Tugasan ini akan ditambah ke dalam senarai kerja sekolah.',
+        details: [`Anak: ${getChildName(childId)}`, `Subjek: ${payload.subjectName}`, `Tugasan: ${payload.title}`, `Tarikh: ${payload.dueDate}`],
+        okText: 'Ya, Simpan',
+        onConfirm: () => {
+          appData.homeworks.unshift(payload);
+          e.target.reset();
+          dueEl.value = new Date().toISOString().slice(0, 10);
+          saveLocalData(true);
+          if (source === 'PARENT') renderParentHomeworks();
+          else { const c = getActiveChild(); renderChildHomeworks(c); renderChildDashboard(c); }
+          showToast('Kerja sekolah disimpan!', 'success');
+        }
       });
-      e.target.reset(); saveLocalData(true);
-      if (source === 'PARENT') renderParentHomeworks();
-      else { const c = getActiveChild(); renderChildHomeworks(c); renderChildDashboard(c); }
-      showToast('Kerja sekolah disimpan!', 'success');
     }
 
     function toggleHomeworkStatus(hwId) {
       const hw = appData.homeworks.find(h => h.id === hwId); if (!hw) return;
-      hw.status = hw.status === 'SIAP' ? 'BELUM' : 'SIAP';
-      if (hw.status === 'SIAP' && !hw.rewarded) {
-        const child = appData.children.find(c => c.id === hw.childId);
-        if (child) { child.coins = Number(child.coins || 0) + 10; hw.rewarded = true; showToast(`Tugasan siap (+10 🪙 untuk ${child.nickname})!`, 'success'); }
-      }
-      saveLocalData(true);
-      if (currentSession.role === 'PARENT') renderParentHomeworks();
-      else { const c = getActiveChild(); renderChildHomeworks(c); renderChildDashboard(c); }
+      const nextStatus = hw.status === 'SIAP' ? 'BELUM' : 'SIAP';
+      requestConfirmation({
+        title: nextStatus === 'SIAP' ? 'Tandakan Tugasan Siap?' : 'Kembalikan ke Status Belum Siap?',
+        message: `"${hw.title}" (${hw.subjectName})`,
+        okText: 'Sahkan',
+        onConfirm: () => {
+          hw.status = nextStatus;
+          if (hw.status === 'SIAP' && !hw.rewarded) {
+            const child = appData.children.find(c => c.id === hw.childId);
+            if (child) { child.coins = Number(child.coins || 0) + 10; hw.rewarded = true; showToast(`Tugasan siap (+10 🪙 untuk ${child.nickname})!`, 'success'); }
+          }
+          saveLocalData(true);
+          if (currentSession.role === 'PARENT') renderParentHomeworks();
+          else { const c = getActiveChild(); renderChildHomeworks(c); renderChildDashboard(c); }
+        }
+      });
     }
 
-    function deleteHomework(id) { appData.homeworks = appData.homeworks.filter(h => h.id !== id); saveLocalData(true); renderParentHomeworks(); }
+    function deleteHomework(id) {
+      const hw = appData.homeworks.find(h => h.id === id);
+      requestConfirmation({
+        title: 'Padam Kerja Sekolah?',
+        message: `Tugasan "${hw?.title || ''}" akan dipadam secara kekal.`,
+        okText: 'Ya, Padam',
+        danger: true,
+        onConfirm: () => { appData.homeworks = appData.homeworks.filter(h => h.id !== id); saveLocalData(true); renderParentHomeworks(); showToast('Tugasan dipadam.', 'info'); }
+      });
+    }
 
     function renderParentHomeworks() {
       const fChild = document.getElementById('ops-child-filter').value;
@@ -1313,15 +1605,53 @@
 
     function addTimetableSlot(e) {
       e.preventDefault();
-      appData.timetables.push({
-        id: 'tt_' + Date.now(), childId: document.getElementById('tt-child').value,
-        day: document.getElementById('tt-day').value, type: document.getElementById('tt-type').value,
-        subjectName: document.getElementById('tt-subject').value,
-        startTime: document.getElementById('tt-start').value, endTime: document.getElementById('tt-end').value
+      const childEl = document.getElementById('tt-child');
+      const dayEl = document.getElementById('tt-day');
+      const typeEl = document.getElementById('tt-type');
+      const subjEl = document.getElementById('tt-subject');
+      const startEl = document.getElementById('tt-start');
+      const endEl = document.getElementById('tt-end');
+
+      if (!childEl.value) return markFieldError(childEl, 'Sila pilih profil anak.');
+      if (!subjEl.value) return markFieldError(subjEl, 'Sila pilih subjek.');
+      if (!startEl.value || !endEl.value) return markFieldError(startEl, 'Sila isi masa mula dan tamat.');
+      if (endEl.value <= startEl.value) return markFieldError(endEl, 'Masa tamat mesti selepas masa mula.');
+
+      const overlap = appData.timetables.find(t =>
+        t.childId === childEl.value &&
+        t.day === dayEl.value &&
+        !(endEl.value <= t.startTime || startEl.value >= t.endTime)
+      );
+      if (overlap) {
+        return markFieldError(startEl, `Pertindihan jadual pada ${dayEl.value}: bertembung dengan "${overlap.subjectName}" (${overlap.startTime}-${overlap.endTime}).`);
+      }
+
+      const slot = {
+        id: 'tt_' + Date.now(), childId: childEl.value, day: dayEl.value,
+        type: typeEl.value, subjectName: subjEl.value,
+        startTime: startEl.value, endTime: endEl.value
+      };
+
+      requestConfirmation({
+        title: 'Sahkan Tambah Slot Jadual?',
+        message: 'Tiada pertindihan masa dikesan untuk slot ini.',
+        details: [`Anak: ${getChildName(slot.childId)}`, `Hari: ${slot.day} (${slot.startTime} - ${slot.endTime})`, `Subjek: ${slot.subjectName}`],
+        okText: 'Ya, Tambah',
+        onConfirm: () => {
+          appData.timetables.push(slot);
+          saveLocalData(true); renderParentTimetable(); showToast('Slot jadual ditambah!', 'success');
+        }
       });
-      saveLocalData(true); renderParentTimetable(); showToast('Slot jadual ditambah!', 'success');
     }
-    function deleteTimetableSlot(id) { appData.timetables = appData.timetables.filter(t => t.id !== id); saveLocalData(true); renderParentTimetable(); }
+    function deleteTimetableSlot(id) {
+      requestConfirmation({
+        title: 'Padam Slot Jadual?',
+        message: 'Slot jadual ini akan dipadam daripada jadual mingguan.',
+        okText: 'Ya, Padam',
+        danger: true,
+        onConfirm: () => { appData.timetables = appData.timetables.filter(t => t.id !== id); saveLocalData(true); renderParentTimetable(); showToast('Slot dipadam.', 'info'); }
+      });
+    }
     function renderParentTimetable() {
       const fChild = document.getElementById('ops-child-filter').value;
       const slots = appData.timetables.filter(t => fChild === 'ALL' || t.childId === fChild);
@@ -1347,45 +1677,138 @@
 
     function addAdhocClass(e) {
       e.preventDefault();
-      appData.adhocClasses.push({
-        id: 'ah_' + Date.now(), childId: document.getElementById('ah-child').value,
-        activityName: document.getElementById('ah-activity').value, dayOrDate: document.getElementById('ah-day').value.trim(),
-        time: document.getElementById('ah-time').value.trim(), location: document.getElementById('ah-location').value.trim(),
-        coach: document.getElementById('ah-coach').value.trim(), note: document.getElementById('ah-note').value.trim()
+      const childEl = document.getElementById('ah-child');
+      const actEl = document.getElementById('ah-activity');
+      const dayEl = document.getElementById('ah-day');
+      const timeEl = document.getElementById('ah-time');
+      const locEl = document.getElementById('ah-location');
+      const coachEl = document.getElementById('ah-coach');
+      const noteEl = document.getElementById('ah-note');
+
+      if (!childEl.value) return markFieldError(childEl, 'Sila pilih profil anak.');
+      if (!dayEl.value.trim()) return markFieldError(dayEl, 'Sila isi hari atau tarikh kelas.');
+      if (!timeEl.value.trim()) return markFieldError(timeEl, 'Sila isi waktu kelas.');
+
+      const dup = appData.adhocClasses.find(a =>
+        a.childId === childEl.value &&
+        a.dayOrDate.toLowerCase() === dayEl.value.trim().toLowerCase() &&
+        a.time.toLowerCase() === timeEl.value.trim().toLowerCase()
+      );
+      if (dup) {
+        return markFieldError(timeEl, `Pertindihan kelas ad-hoc: "${dup.activityName}" sudah wujud pada ${dup.dayOrDate} (${dup.time}).`);
+      }
+
+      const item = {
+        id: 'ah_' + Date.now(), childId: childEl.value, activityName: actEl.value,
+        dayOrDate: dayEl.value.trim(), time: timeEl.value.trim(),
+        location: locEl.value.trim(), coach: coachEl.value.trim(),
+        note: noteEl.value.trim(), attendance: 'Terjadual'
+      };
+
+      requestConfirmation({
+        title: 'Sahkan Daftar Kelas Ad-hoc?',
+        message: 'Rekod kelas aktiviti luar ini akan disimpan.',
+        details: [`Anak: ${getChildName(item.childId)}`, `Aktiviti: ${item.activityName}`, `Jadual: ${item.dayOrDate} (${item.time})`],
+        okText: 'Ya, Simpan',
+        onConfirm: () => {
+          appData.adhocClasses.push(item);
+          e.target.reset(); saveLocalData(true); renderParentAdhoc(); showToast('Kelas ad-hoc disimpan!', 'success');
+        }
       });
-      e.target.reset(); saveLocalData(true); renderParentAdhoc(); showToast('Kelas ad-hoc disimpan!', 'success');
     }
-    function deleteAdhocClass(id) { appData.adhocClasses = appData.adhocClasses.filter(a => a.id !== id); saveLocalData(true); renderParentAdhoc(); }
+
+    function cycleAdhocAttendance(id) {
+      const item = appData.adhocClasses.find(a => a.id === id);
+      if (!item) return;
+      const order = ['Terjadual', 'Hadir', 'Tidak Hadir', 'Dibatalkan'];
+      const next = order[(order.indexOf(item.attendance || 'Terjadual') + 1) % order.length];
+      requestConfirmation({
+        title: 'Kemaskini Kehadiran Kelas?',
+        message: `Tukar status kehadiran "${item.activityName}" kepada "${next}"?`,
+        okText: 'Ya, Kemaskini',
+        onConfirm: () => {
+          item.attendance = next;
+          saveLocalData(true); renderParentAdhoc();
+          showToast(`Kehadiran dikemaskini: ${next}`, 'success');
+        }
+      });
+    }
+
+    function deleteAdhocClass(id) {
+      requestConfirmation({
+        title: 'Padam Kelas Ad-hoc?',
+        message: 'Rekod kelas ad-hoc dan status kehadirannya akan dipadam.',
+        okText: 'Ya, Padam',
+        danger: true,
+        onConfirm: () => { appData.adhocClasses = appData.adhocClasses.filter(a => a.id !== id); saveLocalData(true); renderParentAdhoc(); showToast('Kelas dipadam.', 'info'); }
+      });
+    }
     function renderParentAdhoc() {
       const fChild = document.getElementById('ops-child-filter').value;
       const list = appData.adhocClasses.filter(a => fChild === 'ALL' || a.childId === fChild);
       document.getElementById('p-adhoc-list').innerHTML = list.length === 0
         ? `<div class="col-span-2 bg-white p-6 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">Tiada kelas ad-hoc.</div>`
-        : list.map(a => `
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex justify-between items-start gap-3">
-            <div class="space-y-1">
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-50 text-sky-700">${getChildName(a.childId)}</span>
-              <h4 class="font-extrabold text-slate-800 text-sm">${a.activityName}</h4>
-              <p class="text-xs text-indigo-600 font-bold">🗓️ ${a.dayOrDate} • ⏰ ${a.time}</p>
-              ${a.location ? `<p class="text-xs text-slate-500">📍 ${a.location}</p>` : ''}
-              ${a.note ? `<p class="text-xs text-amber-700 bg-amber-50 px-2 py-1 rounded-lg mt-1">📝 ${a.note}</p>` : ''}
+        : list.map(a => {
+          const att = a.attendance || 'Terjadual';
+          const attCls = att === 'Hadir' ? 'bg-emerald-100 text-emerald-800' : (att === 'Tidak Hadir' ? 'bg-rose-100 text-rose-800' : (att === 'Dibatalkan' ? 'bg-slate-200 text-slate-700' : 'bg-sky-100 text-sky-800'));
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex justify-between items-start gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap gap-1.5 items-center">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-50 text-sky-700">${getChildName(a.childId)}</span>
+                  <button onclick="cycleAdhocAttendance('${a.id}')" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${attCls}">Kehadiran: ${att} ↻</button>
+                </div>
+                <h4 class="font-extrabold text-slate-800 text-sm">${a.activityName}</h4>
+                <p class="text-xs text-indigo-600 font-bold">🗓️ ${a.dayOrDate} • ⏰ ${a.time}</p>
+                ${a.location ? `<p class="text-xs text-slate-500">📍 ${a.location}</p>` : ''}
+                ${a.note ? `<p class="text-xs text-amber-700 bg-amber-50 px-2 py-1 rounded-lg mt-1">📝 ${a.note}</p>` : ''}
+              </div>
+              <button onclick="deleteAdhocClass('${a.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">Padam</button>
             </div>
-            <button onclick="deleteAdhocClass('${a.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">Padam</button>
-          </div>
-        `).join('');
+          `;
+        }).join('');
     }
 
     function addPajskRecord(e) {
       e.preventDefault();
-      appData.pajskRecords.unshift({
-        id: 'pj_' + Date.now(), childId: document.getElementById('pj-child').value,
-        category: document.getElementById('pj-category').value, activityName: document.getElementById('pj-activity').value.trim(),
-        roleOrAchievement: document.getElementById('pj-role').value.trim(), level: document.getElementById('pj-level').value,
-        date: document.getElementById('pj-date').value, note: document.getElementById('pj-note').value.trim()
+      const childEl = document.getElementById('pj-child');
+      const actEl = document.getElementById('pj-activity');
+      const roleEl = document.getElementById('pj-role');
+      const dateEl = document.getElementById('pj-date');
+
+      if (!childEl.value) return markFieldError(childEl, 'Sila pilih profil anak.');
+      if (!actEl.value.trim()) return markFieldError(actEl, 'Sila isi nama aktiviti PAJSK.');
+      if (!roleEl.value.trim()) return markFieldError(roleEl, 'Sila isi pencapaian atau jawatan.');
+      if (!dateEl.value) return markFieldError(dateEl, 'Sila pilih tarikh rekod.');
+
+      const rec = {
+        id: 'pj_' + Date.now(), childId: childEl.value,
+        category: document.getElementById('pj-category').value, activityName: actEl.value.trim(),
+        roleOrAchievement: roleEl.value.trim(), level: document.getElementById('pj-level').value,
+        date: dateEl.value, note: document.getElementById('pj-note').value.trim()
+      };
+
+      requestConfirmation({
+        title: 'Sahkan Rekod PAJSK?',
+        message: 'Pencapaian kokurikulum ini akan disimpan.',
+        details: [`Anak: ${getChildName(rec.childId)}`, `Aktiviti: ${rec.activityName}`, `Pencapaian: ${rec.roleOrAchievement} (${rec.level})`],
+        okText: 'Ya, Rekod',
+        onConfirm: () => {
+          appData.pajskRecords.unshift(rec);
+          e.target.reset(); dateEl.value = new Date().toISOString().slice(0, 10);
+          saveLocalData(true); renderParentPajsk(); showToast('Rekod PAJSK disimpan!', 'success');
+        }
       });
-      e.target.reset(); saveLocalData(true); renderParentPajsk(); showToast('Rekod PAJSK disimpan!', 'success');
     }
-    function deletePajskRecord(id) { appData.pajskRecords = appData.pajskRecords.filter(p => p.id !== id); saveLocalData(true); renderParentPajsk(); }
+    function deletePajskRecord(id) {
+      requestConfirmation({
+        title: 'Padam Rekod PAJSK?',
+        message: 'Rekod pencapaian PAJSK ini akan dipadam.',
+        okText: 'Ya, Padam',
+        danger: true,
+        onConfirm: () => { appData.pajskRecords = appData.pajskRecords.filter(p => p.id !== id); saveLocalData(true); renderParentPajsk(); showToast('Rekod PAJSK dipadam.', 'info'); }
+      });
+    }
     function renderParentPajsk() {
       const fChild = document.getElementById('ops-child-filter').value;
       const list = appData.pajskRecords.filter(p => fChild === 'ALL' || p.childId === fChild);
@@ -1411,20 +1834,56 @@
     }
     function addExpenseRecord(e) {
       e.preventDefault();
-      appData.expenses.unshift({
-        id: 'ex_' + Date.now(), childId: document.getElementById('fin-child').value,
-        categoryName: document.getElementById('fin-cat').value, description: document.getElementById('fin-desc').value.trim(),
-        amount: parseFloat(document.getElementById('fin-amount').value || 0), dueDate: document.getElementById('fin-date').value,
+      const childEl = document.getElementById('fin-child');
+      const descEl = document.getElementById('fin-desc');
+      const amtEl = document.getElementById('fin-amount');
+      const dateEl = document.getElementById('fin-date');
+
+      if (!childEl.value) return markFieldError(childEl, 'Sila pilih profil anak.');
+      if (!descEl.value.trim()) return markFieldError(descEl, 'Sila isi butiran bayaran.');
+      const amt = parseFloat(amtEl.value);
+      if (isNaN(amt) || amt <= 0) return markFieldError(amtEl, 'Sila masukkan jumlah RM yang sah (lebih dari 0).');
+      if (!dateEl.value) return markFieldError(dateEl, 'Sila pilih tarikh.');
+
+      const ex = {
+        id: 'ex_' + Date.now(), childId: childEl.value,
+        categoryName: document.getElementById('fin-cat').value, description: descEl.value.trim(),
+        amount: amt, dueDate: dateEl.value,
         status: document.getElementById('fin-status').value, receiptRef: document.getElementById('fin-ref').value.trim()
+      };
+
+      requestConfirmation({
+        title: 'Sahkan Rekod Kewangan?',
+        message: 'Rekod yuran/perbelanjaan ini akan disimpan.',
+        details: [`Anak: ${getChildName(ex.childId)}`, `Butiran: ${ex.description}`, `Jumlah: RM ${ex.amount.toFixed(2)} (${ex.status})`],
+        okText: 'Ya, Simpan',
+        onConfirm: () => {
+          appData.expenses.unshift(ex);
+          e.target.reset(); dateEl.value = new Date().toISOString().slice(0, 10);
+          saveLocalData(true); renderFinanceSection(); showToast('Rekod kewangan disimpan!', 'success');
+        }
       });
-      e.target.reset(); document.getElementById('fin-date').value = new Date().toISOString().slice(0, 10);
-      saveLocalData(true); renderFinanceSection(); showToast('Rekod kewangan disimpan!', 'success');
     }
     function toggleExpenseStatus(id) {
       const ex = appData.expenses.find(x => x.id === id); if (!ex) return;
-      ex.status = ex.status === 'SUDAH' ? 'BELUM' : 'SUDAH'; saveLocalData(true); renderFinanceSection();
+      const next = ex.status === 'SUDAH' ? 'BELUM' : 'SUDAH';
+      requestConfirmation({
+        title: 'Tukar Status Bayaran?',
+        message: `Tukar status "${ex.description}" kepada ${next === 'SUDAH' ? 'SUDAH BAYAR' : 'BELUM BAYAR'}?`,
+        okText: 'Ya, Tukar',
+        onConfirm: () => { ex.status = next; saveLocalData(true); renderFinanceSection(); showToast('Status bayaran dikemaskini.', 'success'); }
+      });
     }
-    function deleteExpenseRecord(id) { appData.expenses = appData.expenses.filter(x => x.id !== id); saveLocalData(true); renderFinanceSection(); }
+    function deleteExpenseRecord(id) {
+      const ex = appData.expenses.find(x => x.id === id);
+      requestConfirmation({
+        title: 'Padam Rekod Kewangan?',
+        message: `Rekod "${ex?.description || ''}" akan dipadam secara kekal.`,
+        okText: 'Ya, Padam',
+        danger: true,
+        onConfirm: () => { appData.expenses = appData.expenses.filter(x => x.id !== id); saveLocalData(true); renderFinanceSection(); showToast('Rekod dipadam.', 'info'); }
+      });
+    }
     function renderFinanceSection() {
       const fChild = document.getElementById('fin-child-filter').value;
       const list = appData.expenses.filter(x => fChild === 'ALL' || x.childId === fChild);
@@ -1452,36 +1911,40 @@
       }).join('');
     }
 
-    // 8. CHILD PROFILES & MASTER MAINTENANCE
+    // 9. CHILD PROFILES (AGE MAPPING + OPTIONAL PIN + CONFIRMATION) & MASTER SETUP
     function renderParentChildrenProfiles() {
-      document.getElementById('parent-children-profiles-grid').innerHTML = appData.children.map(child => `
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
-          <div>
-            <div class="flex items-start justify-between">
-              <div class="flex items-center gap-3">
-                <div class="w-14 h-14 rounded-2xl bg-indigo-100 flex items-center justify-center text-3xl">${child.avatar}</div>
-                <div>
-                  <h3 class="font-extrabold text-slate-800 text-base">${child.fullName}</h3>
-                  <p class="text-xs text-indigo-600 font-bold">${child.nickname} • Umur ${calculateAge(child.dob)} Tahun</p>
+      document.getElementById('parent-children-profiles-grid').innerHTML = appData.children.map(child => {
+        const age = calculateAge(child.dob);
+        const hasPin = /^\d{4}$/.test(String(child.pin || ''));
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-start justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-14 h-14 rounded-2xl bg-indigo-100 flex items-center justify-center text-3xl">${child.avatar}</div>
+                  <div>
+                    <h3 class="font-extrabold text-slate-800 text-base">${child.fullName}</h3>
+                    <p class="text-xs text-indigo-600 font-bold">${child.nickname} • ${age} Tahun • <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${child.stage}</span></p>
+                  </div>
+                </div>
+                <div class="flex gap-1.5">
+                  <button onclick="openChildModal('${child.id}')" class="p-2 rounded-xl bg-slate-100 text-indigo-600 text-xs">✏️</button>
+                  <button onclick="deleteChildProfile('${child.id}')" class="p-2 rounded-xl bg-slate-100 text-rose-600 text-xs">🗑️</button>
                 </div>
               </div>
-              <div class="flex gap-1.5">
-                <button onclick="openChildModal('${child.id}')" class="p-2 rounded-xl bg-slate-100 text-indigo-600 text-xs">✏️</button>
-                <button onclick="deleteChildProfile('${child.id}')" class="p-2 rounded-xl bg-slate-100 text-rose-600 text-xs">🗑️</button>
+              <div class="mt-4 grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <div><span class="text-slate-400 block">Institusi:</span> <strong>${child.schoolName || '-'}</strong></div>
+                <div><span class="text-slate-400 block">Darjah/Tingkatan:</span> <strong>${child.grade}</strong></div>
+                <div><span class="text-slate-400 block">Akses PIN:</span> <strong>${hasPin ? '🔐 PIN Aktif' : '🔓 Tanpa PIN'}</strong></div>
+                <div><span class="text-slate-400 block">Had Skrin:</span> <strong>${child.baseScreenTimeMinutes}m (${child.stageMode || 'AUTO'})</strong></div>
               </div>
             </div>
-            <div class="mt-4 grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100">
-              <div><span class="text-slate-400 block">Sekolah:</span> <strong>${child.schoolName || '-'}</strong></div>
-              <div><span class="text-slate-400 block">Tahap:</span> <strong>${child.grade}</strong></div>
-              <div><span class="text-slate-400 block">KAFA:</span> <strong>${child.kafaName || '-'}</strong></div>
-              <div><span class="text-slate-400 block">Had Skrin:</span> <strong>${child.baseScreenTimeMinutes}m</strong></div>
+            <div class="flex justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
+              <span>📚 ${child.subjects?.length || 0} Subjek</span><span>🪙 ${child.coins || 0} Coins</span><span>${child.status === 'TIDAK_AKTIF' ? '⏸️ Tidak Aktif' : '🟢 Aktif'}</span>
             </div>
           </div>
-          <div class="flex justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
-            <span>📚 ${child.subjects?.length || 0} Subjek</span><span>🪙 ${child.coins || 0} Coins</span>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function openChildModal(childId = null) {
@@ -1490,15 +1953,19 @@
       document.getElementById('edit-child-id').value = child ? child.id : '';
       document.getElementById('c-fullname').value = child ? child.fullName : '';
       document.getElementById('c-nickname').value = child ? child.nickname : '';
-      document.getElementById('c-dob').value = child ? child.dob : '2017-01-01';
+      document.getElementById('c-dob').value = child ? child.dob : '2018-03-15';
       document.getElementById('c-avatar').value = child ? child.avatar : '👦';
-      document.getElementById('c-theme').value = child ? child.theme : 'indigo';
-      document.getElementById('c-school-cat').value = child ? child.schoolCategory : 'Sekolah Rendah';
+      document.getElementById('c-status').value = child ? (child.status || 'AKTIF') : 'AKTIF';
+      document.getElementById('c-stage-mode').value = child ? (child.stageMode || 'AUTO') : 'AUTO';
+      document.getElementById('c-stage').value = child ? child.stage : mapAgeToStage(calculateAge('2018-03-15')).stage;
       document.getElementById('c-grade').value = child ? child.grade : '';
       document.getElementById('c-school-name').value = child ? child.schoolName : '';
       document.getElementById('c-kafa-name').value = child ? child.kafaName : '';
+      document.getElementById('c-pin').value = child ? (child.pin || '') : '';
       document.getElementById('c-screentime').value = child ? child.baseScreenTimeMinutes : 60;
+      document.getElementById('c-theme').value = child ? child.theme : 'indigo';
       document.getElementById('c-health').value = child ? child.healthNotes : '';
+
       const sel = child ? (child.subjects || []) : [];
       document.getElementById('c-subjects-checkboxes').innerHTML = appData.masterLists.subjects.map(sub => `
         <label class="flex items-center gap-2 text-xs p-1.5 rounded hover:bg-white cursor-pointer">
@@ -1506,37 +1973,136 @@
           <span class="truncate">${sub.name}</span>
         </label>
       `).join('');
+
+      handleStageModeChange();
+      updateAgeDisplayBadge();
       document.getElementById('child-modal').classList.remove('hidden');
       document.getElementById('child-modal').classList.add('flex');
     }
-    function closeChildModal() { document.getElementById('child-modal').classList.add('hidden'); document.getElementById('child-modal').classList.remove('flex'); }
-    function autoSetScreenTimeByDob() { const a = calculateAge(document.getElementById('c-dob').value); document.getElementById('c-screentime').value = a <= 5 ? 45 : (a <= 12 ? 60 : 90); }
+
+    function closeChildModal() {
+      document.getElementById('child-modal').classList.add('hidden');
+      document.getElementById('child-modal').classList.remove('flex');
+    }
+
+    function updateAgeDisplayBadge() {
+      const dobVal = document.getElementById('c-dob').value;
+      const age = calculateAge(dobVal);
+      document.getElementById('c-age-badge').textContent = `Umur: ${age} tahun`;
+    }
+
+    function handleDobChange() {
+      updateAgeDisplayBadge();
+      const mode = document.getElementById('c-stage-mode').value;
+      if (mode === 'AUTO') {
+        const age = calculateAge(document.getElementById('c-dob').value);
+        const mapped = mapAgeToStage(age);
+        document.getElementById('c-stage').value = mapped.stage;
+        document.getElementById('c-screentime').value = mapped.defaultMinutes;
+      }
+    }
+
+    function handleStageModeChange() {
+      const mode = document.getElementById('c-stage-mode').value;
+      const stageSelect = document.getElementById('c-stage');
+      if (mode === 'AUTO') {
+        stageSelect.disabled = true;
+        stageSelect.classList.add('bg-slate-100');
+        handleDobChange();
+      } else {
+        stageSelect.disabled = false;
+        stageSelect.classList.remove('bg-slate-100');
+      }
+    }
+
     function saveChildProfile(e) {
       e.preventDefault();
       const id = document.getElementById('edit-child-id').value;
+      const fullEl = document.getElementById('c-fullname');
+      const nickEl = document.getElementById('c-nickname');
+      const dobEl = document.getElementById('c-dob');
+      const stageEl = document.getElementById('c-stage');
+      const gradeEl = document.getElementById('c-grade');
+      const pinEl = document.getElementById('c-pin');
+      const stEl = document.getElementById('c-screentime');
+
+      if (!fullEl.value.trim()) return markFieldError(fullEl, 'Sila isi Nama Penuh.');
+      if (!nickEl.value.trim()) return markFieldError(nickEl, 'Sila isi Nama Panggilan.');
+      if (!dobEl.value) return markFieldError(dobEl, 'Sila pilih Tarikh Lahir.');
+      if (!stageEl.value) return markFieldError(stageEl, 'Sila pilih Tahap Pendidikan.');
+      if (!gradeEl.value.trim()) return markFieldError(gradeEl, 'Sila isi Darjah / Tingkatan / Tahap.');
+
+      const cleanPin = pinEl.value.trim();
+      if (cleanPin !== '' && !/^\d{4}$/.test(cleanPin)) {
+        return markFieldError(pinEl, 'PIN anak mesti tepat 4 digit nombor (atau kosongkan jika tiada PIN).');
+      }
+
+      const mins = Number(stEl.value);
+      if (isNaN(mins) || mins < 0 || mins > 360) {
+        return markFieldError(stEl, 'Had masa skrin mestilah antara 0 hingga 360 minit.');
+      }
+
       const payload = {
-        fullName: document.getElementById('c-fullname').value.trim(), nickname: document.getElementById('c-nickname').value.trim(),
-        dob: document.getElementById('c-dob').value, avatar: document.getElementById('c-avatar').value,
-        theme: document.getElementById('c-theme').value, schoolCategory: document.getElementById('c-school-cat').value,
-        grade: document.getElementById('c-grade').value.trim(), schoolName: document.getElementById('c-school-name').value.trim(),
-        kafaName: document.getElementById('c-kafa-name').value.trim(), baseScreenTimeMinutes: Number(document.getElementById('c-screentime').value),
+        fullName: fullEl.value.trim(),
+        nickname: nickEl.value.trim(),
+        dob: dobEl.value,
+        avatar: document.getElementById('c-avatar').value,
+        status: document.getElementById('c-status').value,
+        stageMode: document.getElementById('c-stage-mode').value,
+        stage: stageEl.value,
+        grade: gradeEl.value.trim(),
+        schoolName: document.getElementById('c-school-name').value.trim(),
+        kafaName: document.getElementById('c-kafa-name').value.trim(),
+        pin: cleanPin,
+        baseScreenTimeMinutes: mins,
+        theme: document.getElementById('c-theme').value,
         healthNotes: document.getElementById('c-health').value.trim(),
         subjects: Array.from(document.querySelectorAll('input[name="child-subj"]:checked')).map(cb => cb.value)
       };
-      if (id) {
-        const idx = appData.children.findIndex(c => c.id === id);
-        if (idx !== -1) appData.children[idx] = { ...appData.children[idx], ...payload };
-      } else {
-        appData.children.push({
-          id: 'child_' + Date.now(), ...payload, usedMinutesToday: 0, bonusMinutesToday: 0,
-          lastUsageDate: new Date().toISOString().slice(0, 10), coins: 0,
-          remoteControl: { isLocked: false, lockType: 'NONE', lockScope: 'FULL_APP', customMessage: '' },
-          learning: DEFAULT_CHILD_LEARNING(), redeemedHistory: []
-        });
-      }
-      saveLocalData(true); closeChildModal(); renderParentChildrenProfiles(); showToast('Profil disimpan!', 'success');
+
+      requestConfirmation({
+        title: id ? 'Sahkan Kemaskini Profil Anak?' : 'Sahkan Tambah Profil Anak?',
+        message: 'Maklumat berikut akan disimpan ke dalam sistem:',
+        details: [
+          `Nama: ${payload.nickname} (${payload.fullName})`,
+          `Tahap: ${payload.stage} • ${payload.grade} (${payload.stageMode})`,
+          `PIN Anak: ${cleanPin ? '4-Digit Aktif' : 'Tiada PIN'}`,
+          `Had Skrin Asas: ${payload.baseScreenTimeMinutes} minit`
+        ],
+        okText: 'Ya, Simpan Profil',
+        onConfirm: () => {
+          if (id) {
+            const idx = appData.children.findIndex(c => c.id === id);
+            if (idx !== -1) appData.children[idx] = { ...appData.children[idx], ...payload };
+          } else {
+            appData.children.push({
+              id: 'child_' + Date.now(), ...payload, usedMinutesToday: 0, bonusMinutesToday: 0,
+              lastUsageDate: new Date().toISOString().slice(0, 10), coins: 0,
+              remoteControl: { isLocked: false, lockType: 'NONE', lockScope: 'FULL_APP', customMessage: '' },
+              learning: DEFAULT_CHILD_LEARNING(), redeemedHistory: []
+            });
+          }
+          saveLocalData(true);
+          closeChildModal();
+          renderParentChildrenProfiles();
+          showToast('Profil anak disimpan!', 'success');
+        }
+      });
     }
-    function deleteChildProfile(id) { if (!confirm('Padam profil anak ini?')) return; appData.children = appData.children.filter(c => c.id !== id); saveLocalData(true); renderParentChildrenProfiles(); }
+
+    function deleteChildProfile(id) {
+      const child = appData.children.find(c => c.id === id);
+      requestConfirmation({
+        title: 'Padam Profil Anak?',
+        message: `Profil "${child?.nickname || ''}" akan dipadam secara kekal.`,
+        okText: 'Ya, Padam',
+        danger: true,
+        onConfirm: () => {
+          appData.children = appData.children.filter(c => c.id !== id);
+          saveLocalData(true); renderParentChildrenProfiles(); showToast('Profil anak dipadam.', 'info');
+        }
+      });
+    }
 
     function setMaintSubTab(subName) {
       document.querySelectorAll('.maint-sub-btn').forEach(btn => {
@@ -1553,7 +2119,16 @@
       document.getElementById('holidays-list').innerHTML = appData.schoolHolidays.map(h => `
         <div class="py-2.5 flex justify-between text-xs sm:text-sm"><div><strong>${h.name}</strong><span class="block text-xs text-slate-500">${h.startDate} – ${h.endDate}</span></div><button onclick="deleteHoliday('${h.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">Padam</button></div>
       `).join('');
-      ['subjects', 'activities', 'expenses'].forEach(key => {
+      document.getElementById('list-subjects').innerHTML = (appData.masterLists.subjects || []).map(i => `
+        <div class="py-2.5 flex justify-between items-center gap-2 text-xs sm:text-sm">
+          <div>
+            <strong>${i.name}</strong> <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100">${i.category}</span>
+            ${i.resourceUrl ? `<span class="block text-[11px] text-indigo-600 truncate max-w-xs">🔗 ${i.resourceUrl}</span>` : ''}
+          </div>
+          <button onclick="deleteMasterItem('subjects','${i.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold shrink-0">Padam</button>
+        </div>
+      `).join('');
+      ['activities', 'expenses'].forEach(key => {
         document.getElementById(`list-${key}`).innerHTML = (appData.masterLists[key] || []).map(i => `
           <div class="py-2.5 flex justify-between text-xs sm:text-sm"><div><strong>${i.name}</strong> <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100">${i.category}</span></div><button onclick="deleteMasterItem('${key}','${i.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">Padam</button></div>
         `).join('');
@@ -1562,15 +2137,111 @@
         <div class="py-2.5 flex justify-between text-xs sm:text-sm"><div><strong>${r.title}</strong> <span class="text-xs font-extrabold text-amber-600 ml-2">🪙 ${r.cost}</span></div><button onclick="deleteRewardItem('${r.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">Padam</button></div>
       `).join('');
     }
-    function saveScreenTimeRules() { appData.screenTimeRules.weekendBonusMinutes = Number(document.getElementById('rule-weekend-bonus').value || 0); appData.screenTimeRules.holidayBonusMinutes = Number(document.getElementById('rule-holiday-bonus').value || 0); saveLocalData(true); showToast('Disimpan!', 'success'); }
-    function addSchoolHoliday(e) { e.preventDefault(); appData.schoolHolidays.push({ id: 'hol_' + Date.now(), name: document.getElementById('hol-name').value.trim(), startDate: document.getElementById('hol-start').value, endDate: document.getElementById('hol-end').value }); e.target.reset(); saveLocalData(true); renderMaintenanceAll(); }
-    function deleteHoliday(id) { appData.schoolHolidays = appData.schoolHolidays.filter(h => h.id !== id); saveLocalData(true); renderMaintenanceAll(); }
-    function addMasterItem(e, key) { e.preventDefault(); appData.masterLists[key].push({ id: `${key}_${Date.now()}`, name: document.getElementById(`input-${key}-name`).value.trim(), category: document.getElementById(`input-${key}-cat`).value }); e.target.reset(); saveLocalData(true); renderMaintenanceAll(); }
-    function deleteMasterItem(key, id) { appData.masterLists[key] = appData.masterLists[key].filter(i => i.id !== id); saveLocalData(true); renderMaintenanceAll(); }
-    function addRewardItem(e) { e.preventDefault(); appData.masterLists.rewards.push({ id: 'rew_' + Date.now(), title: document.getElementById('rew-title').value.trim(), cost: Number(document.getElementById('rew-cost').value) }); e.target.reset(); saveLocalData(true); renderMaintenanceAll(); }
-    function deleteRewardItem(id) { appData.masterLists.rewards = appData.masterLists.rewards.filter(r => r.id !== id); saveLocalData(true); renderMaintenanceAll(); }
+    function saveScreenTimeRules() {
+      const wEl = document.getElementById('rule-weekend-bonus');
+      const hEl = document.getElementById('rule-holiday-bonus');
+      const wVal = Number(wEl.value);
+      const hVal = Number(hEl.value);
+      if (isNaN(wVal) || wVal < 0) return markFieldError(wEl, 'Bonus hujung minggu tidak sah.');
+      if (isNaN(hVal) || hVal < 0) return markFieldError(hEl, 'Bonus cuti sekolah tidak sah.');
+      requestConfirmation({
+        title: 'Simpan Peraturan Masa Skrin?',
+        message: `Bonus Hujung Minggu: +${wVal} minit • Bonus Cuti Sekolah: +${hVal} minit.`,
+        okText: 'Ya, Simpan',
+        onConfirm: () => {
+          appData.screenTimeRules.weekendBonusMinutes = wVal;
+          appData.screenTimeRules.holidayBonusMinutes = hVal;
+          saveLocalData(true); showToast('Peraturan masa disimpan!', 'success');
+        }
+      });
+    }
+    function addSchoolHoliday(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById('hol-name');
+      const sEl = document.getElementById('hol-start');
+      const eEl = document.getElementById('hol-end');
+      if (!nameEl.value.trim()) return markFieldError(nameEl, 'Sila isi nama cuti.');
+      if (!sEl.value) return markFieldError(sEl, 'Sila pilih tarikh mula.');
+      if (!eEl.value) return markFieldError(eEl, 'Sila pilih tarikh tamat.');
+      if (eEl.value < sEl.value) return markFieldError(eEl, 'Tarikh tamat cuti tidak boleh sebelum tarikh mula.');
 
-    // 9. CHILD VIEW & TAB ROUTING
+      const hol = { id: 'hol_' + Date.now(), name: nameEl.value.trim(), startDate: sEl.value, endDate: eEl.value };
+      requestConfirmation({
+        title: 'Sahkan Tambah Cuti Sekolah?',
+        message: `${hol.name} (${hol.startDate} hingga ${hol.endDate})`,
+        okText: 'Ya, Tambah',
+        onConfirm: () => { appData.schoolHolidays.push(hol); e.target.reset(); saveLocalData(true); renderMaintenanceAll(); showToast('Cuti ditambah!', 'success'); }
+      });
+    }
+    function deleteHoliday(id) {
+      requestConfirmation({
+        title: 'Padam Cuti Sekolah?',
+        message: 'Rekod cuti sekolah ini akan dipadam.',
+        okText: 'Ya, Padam',
+        danger: true,
+        onConfirm: () => { appData.schoolHolidays = appData.schoolHolidays.filter(h => h.id !== id); saveLocalData(true); renderMaintenanceAll(); showToast('Cuti dipadam.', 'info'); }
+      });
+    }
+    function addMasterItem(e, key) {
+      e.preventDefault();
+      const nameEl = document.getElementById(`input-${key}-name`);
+      const catEl = document.getElementById(`input-${key}-cat`);
+      const urlEl = key === 'subjects' ? document.getElementById('input-subjects-url') : null;
+      if (!nameEl.value.trim()) return markFieldError(nameEl, 'Sila isi nama item.');
+
+      const item = {
+        id: `${key}_${Date.now()}`,
+        name: nameEl.value.trim(),
+        category: catEl.value
+      };
+      if (urlEl) item.resourceUrl = urlEl.value.trim();
+
+      requestConfirmation({
+        title: 'Sahkan Tambah Senarai?',
+        message: `Tambah "${item.name}" ke dalam ${key}?`,
+        okText: 'Ya, Tambah',
+        onConfirm: () => {
+          appData.masterLists[key].push(item);
+          e.target.reset(); saveLocalData(true); renderMaintenanceAll(); showToast('Item ditambah!', 'success');
+        }
+      });
+    }
+    function deleteMasterItem(key, id) {
+      requestConfirmation({
+        title: 'Padam Item Senarai?',
+        message: 'Item ini akan dipadam daripada senarai pilihan.',
+        okText: 'Ya, Padam',
+        danger: true,
+        onConfirm: () => { appData.masterLists[key] = appData.masterLists[key].filter(i => i.id !== id); saveLocalData(true); renderMaintenanceAll(); showToast('Item dipadam.', 'info'); }
+      });
+    }
+    function addRewardItem(e) {
+      e.preventDefault();
+      const titleEl = document.getElementById('rew-title');
+      const costEl = document.getElementById('rew-cost');
+      if (!titleEl.value.trim()) return markFieldError(titleEl, 'Sila isi tajuk ganjaran.');
+      const cost = Number(costEl.value);
+      if (isNaN(cost) || cost < 10) return markFieldError(costEl, 'Kos Coin minimum ialah 10.');
+
+      const rew = { id: 'rew_' + Date.now(), title: titleEl.value.trim(), cost };
+      requestConfirmation({
+        title: 'Sahkan Tambah Ganjaran?',
+        message: `${rew.title} (Kos: ${rew.cost} Coins)`,
+        okText: 'Ya, Tambah',
+        onConfirm: () => { appData.masterLists.rewards.push(rew); e.target.reset(); saveLocalData(true); renderMaintenanceAll(); showToast('Ganjaran ditambah!', 'success'); }
+      });
+    }
+    function deleteRewardItem(id) {
+      requestConfirmation({
+        title: 'Padam Ganjaran?',
+        message: 'Ganjaran ini akan dipadam daripada katalog.',
+        okText: 'Ya, Padam',
+        danger: true,
+        onConfirm: () => { appData.masterLists.rewards = appData.masterLists.rewards.filter(r => r.id !== id); saveLocalData(true); renderMaintenanceAll(); showToast('Ganjaran dipadam.', 'info'); }
+      });
+    }
+
+    // 10. CHILD VIEW & TAB ROUTING
     function selectChildProfile(childId) {
       const child = appData.children.find(c => c.id === childId); if (!child) return;
       currentSession = { role: 'CHILD', childId: child.id };
@@ -1620,7 +2291,7 @@
 
       document.getElementById('child-avatar-badge').textContent = child.avatar;
       document.getElementById('child-welcome-name').textContent = `Hai, ${child.nickname}!`;
-      document.getElementById('child-school-info').textContent = `${child.grade} • ${child.schoolName || 'Sekolah'}`;
+      document.getElementById('child-school-info').textContent = `${child.stage} • ${child.grade} • ${child.schoolName || 'Sekolah'}`;
       document.getElementById('child-coins-display').textContent = child.coins || 0;
 
       const st = getEffectiveScreenTime(child);
@@ -1648,7 +2319,10 @@
       document.getElementById('child-card-subjects-count').textContent = childSubjs.length;
       document.getElementById('child-subjects-chips').innerHTML = childSubjs.length === 0
         ? `<span class="text-xs text-slate-400">Tiada subjek ditetapkan.</span>`
-        : childSubjs.map(s => `<span class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100">${s.name}</span>`).join('');
+        : childSubjs.map(s => s.resourceUrl
+          ? `<a href="${s.resourceUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 inline-flex items-center gap-1">${s.name} <span>🔗</span></a>`
+          : `<span class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100">${s.name}</span>`
+        ).join('');
     }
 
     function renderChildSchedule(child) {
@@ -1660,6 +2334,7 @@
             <h4 class="font-extrabold text-slate-800 text-sm">${a.activityName}</h4>
             <p class="text-xs font-bold text-indigo-700">🗓️ ${a.dayOrDate} • ⏰ ${a.time}</p>
             ${a.location ? `<p class="text-xs text-slate-600">📍 ${a.location}</p>` : ''}
+            ${a.attendance ? `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-sky-200 text-slate-700">Status: ${a.attendance}</span>` : ''}
           </div>
         `).join('');
 
@@ -1714,7 +2389,7 @@
         `).join('');
     }
 
-    // 10. REMOTE LOCK & CLOUD SYNC
+    // 11. REMOTE LOCK, CLOUD SYNC, BACKUP & RESET
     function evaluateChildLockState(child) {
       const overlay = document.getElementById('remote-lock-overlay');
       const rc = child.remoteControl;
@@ -1751,17 +2426,24 @@
     function saveGistConfig() {
       const cleanToken = document.getElementById('cfg-github-token').value.trim();
       const cleanGistId = normalizeGistId(document.getElementById('cfg-github-gist-id').value);
-      deviceConfig.githubToken = cleanToken;
-      deviceConfig.gistId = cleanGistId;
-      document.getElementById('cfg-github-gist-id').value = cleanGistId;
-      localStorage.setItem(CONFIG_KEY, JSON.stringify(deviceConfig));
-      renderSyncSettings();
-      renderGateway();
-      showToast('Tetapan disimpan (Gist ID dibersihkan)!', 'success');
+      requestConfirmation({
+        title: 'Simpan Tetapan Gist Sync?',
+        message: 'Tetapan PAT dan Gist ID akan disimpan pada peranti ini.',
+        details: [`Gist ID: ${cleanGistId || '(Kosong)'}`],
+        okText: 'Ya, Simpan',
+        onConfirm: () => {
+          deviceConfig.githubToken = cleanToken;
+          deviceConfig.gistId = cleanGistId;
+          document.getElementById('cfg-github-gist-id').value = cleanGistId;
+          localStorage.setItem(CONFIG_KEY, JSON.stringify(deviceConfig));
+          renderSyncSettings(); renderGateway();
+          showToast('Tetapan Gist disimpan!', 'success');
+        }
+      });
     }
     async function autoCreateGist() {
       const token = document.getElementById('cfg-github-token').value.trim();
-      if (!token) { showToast('Masukkan Token dahulu!', 'error'); return; }
+      if (!token) return markFieldError(document.getElementById('cfg-github-token'), 'Masukkan GitHub PAT dahulu!');
       try {
         const res = await fetch('https://api.github.com/gists', {
           method: 'POST',
@@ -1835,14 +2517,21 @@
     }
 
     function changeParentPin() {
-      const p = document.getElementById('cfg-new-pin').value.trim();
-      if (!/^\d{4}$/.test(p)) { showToast('PIN mesti 4 digit!', 'error'); return; }
-      appData.parentPin = p; document.getElementById('cfg-new-pin').value = ''; saveLocalData(true); showToast('PIN dikemaskini!', 'success');
+      const pEl = document.getElementById('cfg-new-pin');
+      const p = pEl.value.trim();
+      if (!/^\d{4}$/.test(p)) return markFieldError(pEl, 'PIN Ibu Bapa mesti tepat 4 digit nombor!');
+      requestConfirmation({
+        title: 'Sahkan Tukar PIN Ibu Bapa?',
+        message: 'PIN baharu ini akan digunakan untuk membuka Panel Ibu Bapa dan override.',
+        okText: 'Ya, Kemaskini PIN',
+        onConfirm: () => { appData.parentPin = p; pEl.value = ''; saveLocalData(true); showToast('PIN dikemaskini!', 'success'); }
+      });
     }
     function exportJsonBackup() {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' }));
       a.download = `anakpro_backup_${new Date().toISOString().slice(0, 10)}.json`; a.click();
+      showToast('Sandaran JSON dimuat turun.', 'success');
     }
     function importJsonBackup(e) {
       const f = e.target.files[0]; if (!f) return;
@@ -1851,16 +2540,98 @@
         try {
           const imp = JSON.parse(ev.target.result);
           if (!imp.children || !imp.masterLists) throw new Error();
-          appData = ensureAllData(imp); saveLocalData(true); renderSyncSettings(); showToast('Diimport!', 'success');
+          requestConfirmation({
+            title: 'Sahkan Import Sandaran JSON?',
+            message: 'Data semasa akan digantikan dengan data daripada fail JSON ini.',
+            okText: 'Ya, Import',
+            danger: true,
+            onConfirm: () => { appData = ensureAllData(imp); saveLocalData(true); renderSyncSettings(); showToast('Data diimport!', 'success'); }
+          });
         } catch { showToast('Fail JSON tidak sah.', 'error'); }
       };
       r.readAsText(f);
+      e.target.value = '';
     }
     function resetDemoData() {
-      if (!confirm('Padam semua data contoh?')) return;
-      appData.children = []; appData.timetables = []; appData.adhocClasses = [];
-      appData.homeworks = []; appData.pajskRecords = []; appData.expenses = [];
-      saveLocalData(true); showToast('Data contoh dikosongkan.', 'info');
+      requestConfirmation({
+        title: 'Kosongkan Semua Rekod Operasi?',
+        message: 'Semua profil anak, jadual, kelas ad-hoc, homework, PAJSK, dan rekod kewangan akan dikosongkan.',
+        okText: 'Ya, Kosongkan',
+        danger: true,
+        onConfirm: () => {
+          appData.children = []; appData.timetables = []; appData.adhocClasses = [];
+          appData.homeworks = []; appData.pajskRecords = []; appData.expenses = [];
+          saveLocalData(true); renderParentChildrenProfiles(); showToast('Rekod dikosongkan.', 'info');
+        }
+      });
+    }
+    function factoryResetApp() {
+      requestConfirmation({
+        title: 'Factory Reset Penuh?',
+        message: 'Semua data termasuk PIN (kembali ke 1234), cuti sekolah, senarai master, dan rekod anak akan dikembalikan ke tetapan asal kilang.',
+        okText: 'Ya, Factory Reset',
+        danger: true,
+        onConfirm: () => {
+          localStorage.removeItem(STORAGE_KEY);
+          appData = structuredClone(DEFAULT_DATA);
+          saveLocalData(true);
+          renderMaintenanceAll();
+          renderParentChildrenProfiles();
+          showToast('Factory Reset selesai!', 'success');
+        }
+      });
+    }
+
+    // 12. PARENT GUIDE CHATBOT (LOCAL KNOWLEDGE BASE)
+    function generateGuideBotReply(qText) {
+      const q = qText.toLowerCase();
+      if (q.includes('gist') || q.includes('pat') || q.includes('id') || q.includes('sync') || q.includes('cloud')) {
+        return "Untuk setup GitHub Gist Sync:\n1. Jana Personal Access Token (PAT) di GitHub dengan skop 'gist'.\n2. Buka tab 'Sync & PIN', tampal PAT, dan tekan 'Auto-Cipta Secret Gist' (atau masukkan Gist ID sahaja—bukan URL penuh).\n3. Tekan 'Simpan Tetapan', kemudian 'Push Cloud' atau 'Pull Cloud'.";
+      }
+      if (q.includes('pin') || q.includes('password') || q.includes('adik') || q.includes('abang')) {
+        return "PIN Anak bersifat pilihan (optional) 4-digit. Biarkan kosong untuk anak kecil supaya terus masuk, atau tetapkan PIN 4-digit untuk anak lebih besar. PIN Ibu Bapa (lalai 1234) boleh digunakan untuk masuk ke Panel Ibu Bapa atau membuka profil anak.";
+      }
+      if (q.includes('umur') || q.includes('tahap') || q.includes('taska') || q.includes('tadika') || q.includes('universiti')) {
+        return "Pemetaan automatik ikut umur: 0–3 tahun (Taska), 4–6 tahun (Tadika), 7–9 tahun (Tahap 1), 10–12 tahun (Tahap 2), 13–15 tahun (Menengah Bawah), 16–17 tahun (Menengah Atas), 18–24 tahun (Universiti), dan lebih 25 tahun (Dewasa). Anda juga boleh pilih 'Pilihan Manual' dalam borang Profil Anak.";
+      }
+      if (q.includes('lock') || q.includes('kunci') || q.includes('cuti') || q.includes('masa') || q.includes('skrin')) {
+        return "Di tab 'Kawalan', anda boleh kunci semua atau seorang anak (Makan, Solat, Tidur, atau Stop Game sahaja) dan beri bonus masa (+15m/+30m/+1 Jam). Bonus Hujung Minggu dan Cuti Sekolah dihitung automatik berdasarkan takwim di Master Setup.";
+      }
+      if (q.includes('jadual') || q.includes('reset') || q.includes('padam') || q.includes('simpan')) {
+        return "Sistem menyemak pertindihan masa (conflict) semasa menambah jadual mingguan atau kelas ad-hoc, serta memaparkan dialog pengesahan sebelum menyimpan atau memadam data. Gunakan 'Kosongkan Rekod' atau 'Factory Reset' di tab 'Sync & PIN' untuk membersih data ujian.";
+      }
+      return "Saya boleh bantu terangkan mengenai: (1) Setup GitHub Gist & PAT/ID, (2) PIN Anak & PIN Ibu Bapa, (3) Pemetaan Umur ke Tahap Pendidikan, (4) Remote Lock & Bonus Cuti Sekolah, serta (5) Semakan Jadual & Reset Data. Sila nyatakan topik yang anda ingin tahu.";
+    }
+
+    function renderGuideBot() {
+      const box = document.getElementById('guidebot-messages');
+      if (!box) return;
+      box.innerHTML = guideBotHistory.map(m => {
+        const isBot = m.sender === 'bot';
+        return `
+          <div class="flex ${isBot ? 'justify-start' : 'justify-end'}">
+            <div class="max-w-lg rounded-2xl px-4 py-2.5 text-xs sm:text-sm whitespace-pre-line leading-relaxed ${isBot ? 'bg-white border border-slate-200 text-slate-800 shadow-sm' : 'bg-indigo-600 text-white font-semibold'}">
+              ${m.text}
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function askGuideBot(question) {
+      guideBotHistory.push({ sender: 'user', text: question });
+      guideBotHistory.push({ sender: 'bot', text: generateGuideBotReply(question) });
+      renderGuideBot();
+    }
+
+    function submitGuideBotForm(e) {
+      e.preventDefault();
+      const inp = document.getElementById('guidebot-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = '';
+      askGuideBot(txt);
     }
 
     window.addEventListener('DOMContentLoaded', () => {
