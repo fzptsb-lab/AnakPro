@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AnakPro" />
-  <title>AnakPro v4.4 — Pengurusan & Pembelajaran Keluarga</title>
+  <title>AnakPro v4.5 — Pengurusan & Pembelajaran Keluarga</title>
 
   <link rel="manifest" id="pwa-manifest" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -128,7 +128,7 @@
     </div>
 
     <div class="text-center text-xs text-slate-400">
-      AnakPro v4.4 • Sistem Lengkap (PWA + GitHub Gist + Pembelajaran + Zon Permainan & Portal Selamat)
+      AnakPro v4.5 • Sistem Lengkap (PWA + GitHub Gist + Pembelajaran + Zon Permainan & Portal Selamat)
     </div>
   </div>
 
@@ -889,7 +889,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT CORE ENGINE & MODULE BRIDGE (FAIL 1/3 - v4.4)              -->
+  <!-- JAVASCRIPT CORE ENGINE & MODULE BRIDGE (FAIL 1/3 - v4.5)              -->
   <!-- ===================================================================== -->
   <script>
     (function setupPWA() {
@@ -2581,23 +2581,43 @@
         const r = await res.json();
         const fc = r.files?.['family_data.json']?.content;
         if (fc) {
-          const remote = JSON.parse(fc);
+          const remote = ensureAllData(JSON.parse(fc));
           if (!remote || !Array.isArray(remote.children) || !remote.masterLists) return;
-          appData = ensureAllData(remote);
+
+          // Preserve higher local screen-time usage & coins for today so background sync never resets quota to 150m
+          const todayStr = new Date().toISOString().slice(0, 10);
+          remote.children.forEach(rcChild => {
+            const localChild = appData.children.find(lc => lc.id === rcChild.id);
+            if (localChild && localChild.lastUsageDate === todayStr && rcChild.lastUsageDate === todayStr) {
+              const maxSecs = Math.max(Number(localChild.usedSecondsToday || 0), Number(rcChild.usedSecondsToday || 0));
+              rcChild.usedSecondsToday = maxSecs;
+              rcChild.usedMinutesToday = Math.floor(maxSecs / 60);
+              rcChild.coins = Math.max(Number(localChild.coins || 0), Number(rcChild.coins || 0));
+            }
+          });
+
+          appData = remote;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-          deviceConfig.lastSync = new Date().toISOString(); localStorage.setItem(CONFIG_KEY, JSON.stringify(deviceConfig));
+          deviceConfig.lastSync = new Date().toISOString();
+          localStorage.setItem(CONFIG_KEY, JSON.stringify(deviceConfig));
+
           if (currentSession.role === 'CHILD') {
             const c = getActiveChild();
             if (c) {
-              renderChildDashboard(c);
               const isPlayingNow = window.AnakProGames && typeof window.AnakProGames.isPlaying === 'function' && window.AnakProGames.isPlaying();
-              if (!isPlayingNow || (c.remoteControl && c.remoteControl.isLocked)) {
+              if (c.remoteControl && c.remoteControl.isLocked) {
+                renderChildDashboard(c);
                 evaluateChildLockState(c);
+              } else if (!isPlayingNow) {
+                renderChildDashboard(c);
               }
             }
+          } else if (currentSession.role === 'PARENT') {
+            renderParentControlCards();
+            renderOpsActiveSubTab();
+          } else {
+            renderGateway();
           }
-          else if (currentSession.role === 'PARENT') { renderParentControlCards(); renderOpsActiveSubTab(); }
-          else renderGateway();
           if (notify) showToast('Data terkini dimuat turun!', 'success');
         }
       } catch (err) { if (notify) showToast(`Gagal Pull dari Gist (${err.message || 'Ralat'}).`, 'error'); }
@@ -2735,13 +2755,14 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('button:not([type])').forEach(b => b.setAttribute('type', 'button'));
       renderGateway();
       if (deviceConfig.githubToken && deviceConfig.gistId) pullFromGist(false);
     });
   </script>
 
   <!-- MODULAR EXTENSIONS (FAIL 2/3 & FAIL 3/3) -->
-  <script src="learn.js"></script>
-  <script src="games.js"></script>
+  <script src="learn.js?v=4.5"></script>
+  <script src="games.js?v=4.5"></script>
 </body>
 </html>

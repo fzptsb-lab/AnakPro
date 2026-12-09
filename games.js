@@ -1,5 +1,5 @@
 // =========================================================================
-// ANAKPRO — FAIL 3/3: ENJIN MASA SKRIN, GANJARAN & PERMAINAN MINDA (games.js v4.4)
+// ANAKPRO — FAIL 3/3: ENJIN MASA SKRIN, GANJARAN & PERMAINAN MINDA (games.js v4.5)
 // Merangkumi:
 // 1. Enjin Masa Skrin Stabil (tiada auto-refresh/timeout semasa bermain & tiada Access Denied)
 // 2. Kategori Lengkap: Education, Simulation, Mind & Puzzle, Arcade
@@ -176,12 +176,11 @@
         countdownEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
       }
 
-      if (state.unsavedSeconds >= 5) {
-        const crossedMinute = (c.usedSecondsToday % 60) < 5;
-        state.unsavedSeconds = 0;
-        flushSecondsToStorage(c, crossedMinute);
-        window.AnakPro.refreshChildHeader();
-      }
+      // Save to localStorage EVERY second so page refresh NEVER resets quota back to 150m
+      const shouldSyncCloud = state.unsavedSeconds >= 30;
+      if (shouldSyncCloud) state.unsavedSeconds = 0;
+      flushSecondsToStorage(c, shouldSyncCloud);
+      window.AnakPro.refreshChildHeader();
 
       if (newSt.remainingSeconds <= 0) {
         flushSecondsToStorage(c, true);
@@ -204,10 +203,7 @@
     }
   }
 
-  window.addEventListener('beforeunload', () => {
-    const c = window.AnakPro?.getActiveChild?.();
-    if (c) flushSecondsToStorage(c, false);
-  });
+
 
   function render(child) {
     const root = getRoot();
@@ -227,7 +223,7 @@
           <p class="text-purple-200 text-sm max-w-md mx-auto">
             Ibu/Bapa telah menghentikan akses permainan buat sementara waktu. Anda masih boleh menggunakan tab <strong>📖 Belajar & Mengaji</strong> atau semak <strong>📝 Kerja Sekolah</strong>.
           </p>
-          <button onclick="setChildTab('learn')" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-extrabold text-xs sm:text-sm">
+          <button type="button" onclick="setChildTab('learn')" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-extrabold text-xs sm:text-sm">
             📖 Pergi ke Belajar & Mengaji
           </button>
         </div>
@@ -259,10 +255,10 @@
       </div>
 
       <div class="flex flex-wrap gap-2 mt-4">
-        <button onclick="AnakProGames.setSubTab('arena')" class="px-4 py-2 rounded-xl text-xs font-extrabold transition ${state.subTab === 'arena' ? 'bg-purple-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}">
+        <button type="button" onclick="AnakProGames.setSubTab('arena')" class="px-4 py-2 rounded-xl text-xs font-extrabold transition ${state.subTab === 'arena' ? 'bg-purple-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}">
           🎮 Zon Permainan & Simulasi (14 Games)
         </button>
-        <button onclick="AnakProGames.setSubTab('shop')" class="px-4 py-2 rounded-xl text-xs font-extrabold transition ${state.subTab === 'shop' ? 'bg-amber-500 text-slate-900 shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}">
+        <button type="button" onclick="AnakProGames.setSubTab('shop')" class="px-4 py-2 rounded-xl text-xs font-extrabold transition ${state.subTab === 'shop' ? 'bg-amber-500 text-slate-900 shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}">
           🎁 Kedai Tebus Ganjaran Coin
         </button>
       </div>
@@ -308,10 +304,10 @@
           Anda telah menggunakan kesemua kuota masa permainan hari ini. Tebus masa tambahan menggunakan <strong>Coin</strong> di Kedai Ganjaran, atau teruskan ulangkaji di <strong>Belajar & Mengaji</strong> tanpa had masa!
         </p>
         <div class="flex flex-wrap justify-center gap-3 pt-2">
-          <button onclick="AnakProGames.setSubTab('shop')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 font-extrabold text-xs">
+          <button type="button" onclick="AnakProGames.setSubTab('shop')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 font-extrabold text-xs">
             🎁 Tebus Masa Guna Coin (${child.coins || 0} 🪙)
           </button>
-          <button onclick="setChildTab('learn')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">
+          <button type="button" onclick="setChildTab('learn')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">
             📖 Belajar & Mengaji (Bebas Masa)
           </button>
         </div>
@@ -346,7 +342,7 @@
                     <h4 class="font-extrabold text-slate-800 text-sm mt-2">${r.title}</h4>
                     <p class="text-xs font-extrabold text-amber-600 mt-1">Kos: 🪙 ${r.cost} Coins</p>
                   </div>
-                  <button onclick="AnakProGames.redeemReward('${r.id}')" ${canAfford ? '' : 'disabled'} class="w-full py-2 rounded-xl text-xs font-extrabold transition ${canAfford ? 'bg-amber-500 hover:bg-amber-600 text-slate-900 shadow-sm' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                  <button type="button" onclick="AnakProGames.redeemReward('${r.id}')" ${canAfford ? '' : 'disabled'} class="w-full py-2 rounded-xl text-xs font-extrabold transition ${canAfford ? 'bg-amber-500 hover:bg-amber-600 text-slate-900 shadow-sm' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
                     ${canAfford ? '✨ Tebus Sekarang' : 'Coin Tidak Cukup'}
                   </button>
                 </div>
@@ -433,7 +429,7 @@
       container.innerHTML = `
         <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <button onclick="AnakProGames.exitGame()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">
+            <button type="button" onclick="AnakProGames.exitGame()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">
               ⬅️ Menu Permainan
             </button>
             <div class="flex items-center gap-2">
@@ -470,7 +466,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
           <div class="flex flex-wrap gap-1.5">
             ${categories.map(cat => `
-              <button onclick="AnakProGames.setCategoryFilter('${cat}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${state.categoryFilter === cat ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+              <button type="button" onclick="AnakProGames.setCategoryFilter('${cat}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${state.categoryFilter === cat ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
                 ${cat === 'ALL' ? '🌟 Semua' : (cat === 'Simulation' ? '🔬 Simulation' : (cat === 'Education' ? '📚 Education' : (cat === 'Mind & Puzzle' ? '🧩 Mind & Puzzle' : '🕹️ Arcade')))}
               </button>
             `).join('')}
@@ -482,7 +478,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           ${filteredGames.map(g => `
-            <button onclick="AnakProGames.launchGame('${g.id}')" class="text-left bg-white hover:bg-purple-50/60 border border-slate-200 hover:border-purple-300 rounded-2xl p-4 shadow-sm transition transform hover:-translate-y-0.5 flex flex-col justify-between space-y-3">
+            <button type="button" onclick="AnakProGames.launchGame('${g.id}')" class="text-left bg-white hover:bg-purple-50/60 border border-slate-200 hover:border-purple-300 rounded-2xl p-4 shadow-sm transition transform hover:-translate-y-0.5 flex flex-col justify-between space-y-3">
               <div>
                 <div class="flex items-center justify-between gap-1">
                   <span class="text-3xl">${g.icon}</span>
@@ -571,14 +567,14 @@
           <p class="text-xs font-bold text-indigo-800">Kira jumlah harga barang, kemudian susun wang baki yang perlu dipulangkan:</p>
           <div class="text-3xl font-black text-slate-900">Baki Dipilih: RM ${s.changeGiven}.00</div>
           <div class="flex flex-wrap justify-center gap-2">
-            <button onclick="AnakProGames.addShopNote(1)" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-extrabold">+ RM 1</button>
-            <button onclick="AnakProGames.addShopNote(5)" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">+ RM 5</button>
-            <button onclick="AnakProGames.addShopNote(10)" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold">+ RM 10</button>
-            <button onclick="AnakProGames.addShopNote(20)" class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-900 text-xs font-extrabold">+ RM 20</button>
+            <button type="button" onclick="AnakProGames.addShopNote(1)" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-extrabold">+ RM 1</button>
+            <button type="button" onclick="AnakProGames.addShopNote(5)" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">+ RM 5</button>
+            <button type="button" onclick="AnakProGames.addShopNote(10)" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold">+ RM 10</button>
+            <button type="button" onclick="AnakProGames.addShopNote(20)" class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-900 text-xs font-extrabold">+ RM 20</button>
           </div>
           <div class="flex justify-center gap-2 pt-2">
-            <button onclick="AnakProGames.resetShopChange()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold">🔄 Kosongkan</button>
-            <button onclick="AnakProGames.submitShopChange()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">✅ Serah Baki</button>
+            <button type="button" onclick="AnakProGames.resetShopChange()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold">🔄 Kosongkan</button>
+            <button type="button" onclick="AnakProGames.submitShopChange()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">✅ Serah Baki</button>
           </div>
         </div>
       </div>
@@ -645,10 +641,10 @@
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-          <button onclick="AnakProGames.actGarden('WATER')" class="py-2.5 px-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">💧 Siram Air</button>
-          <button onclick="AnakProGames.actGarden('SUN')" class="py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs font-extrabold">☀️ Buka Teduh</button>
-          <button onclick="AnakProGames.actGarden('FERT')" class="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">🧪 Tabur Baja</button>
-          <button onclick="AnakProGames.actGarden('NEXT')" class="py-2.5 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">⏭️ Hari Esok</button>
+          <button type="button" onclick="AnakProGames.actGarden('WATER')" class="py-2.5 px-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">💧 Siram Air</button>
+          <button type="button" onclick="AnakProGames.actGarden('SUN')" class="py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs font-extrabold">☀️ Buka Teduh</button>
+          <button type="button" onclick="AnakProGames.actGarden('FERT')" class="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">🧪 Tabur Baja</button>
+          <button type="button" onclick="AnakProGames.actGarden('NEXT')" class="py-2.5 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">⏭️ Hari Esok</button>
         </div>
       </div>
     `;
@@ -713,19 +709,19 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <button onclick="AnakProGames.toggleCircuit('battery')" class="p-3 rounded-2xl border-2 text-xs font-extrabold ${c.battery ? 'bg-emerald-50 border-emerald-500 text-emerald-800' : 'bg-white border-slate-200'}">
+          <button type="button" onclick="AnakProGames.toggleCircuit('battery')" class="p-3 rounded-2xl border-2 text-xs font-extrabold ${c.battery ? 'bg-emerald-50 border-emerald-500 text-emerald-800' : 'bg-white border-slate-200'}">
             🔋 ${c.battery ? 'Bateri Dipasang' : 'Pasang Bateri'}
           </button>
-          <button onclick="AnakProGames.toggleCircuit('wire')" class="p-3 rounded-2xl border-2 text-xs font-extrabold ${c.wire ? 'bg-emerald-50 border-emerald-500 text-emerald-800' : 'bg-white border-slate-200'}">
+          <button type="button" onclick="AnakProGames.toggleCircuit('wire')" class="p-3 rounded-2xl border-2 text-xs font-extrabold ${c.wire ? 'bg-emerald-50 border-emerald-500 text-emerald-800' : 'bg-white border-slate-200'}">
             〰️ ${c.wire ? 'Wayar Disambung' : 'Sambung Wayar'}
           </button>
-          <button onclick="AnakProGames.toggleCircuit('switchOn')" class="p-3 rounded-2xl border-2 text-xs font-extrabold ${c.switchOn ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200'}">
+          <button type="button" onclick="AnakProGames.toggleCircuit('switchOn')" class="p-3 rounded-2xl border-2 text-xs font-extrabold ${c.switchOn ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200'}">
             🎚️ ${c.switchOn ? 'Suis: TUTUP (ON)' : 'Suis: BUKA (OFF)'}
           </button>
         </div>
 
         ${isLit ? `
-          <button onclick="AnakProGames.completeCircuitSim()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">
+          <button type="button" onclick="AnakProGames.completeCircuitSim()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">
             🎉 Sahkan Litar & Tuntut Ganjaran (+15 🪙)
           </button>
         ` : ''}
@@ -774,13 +770,13 @@
         <p class="text-xs font-bold text-slate-700 bg-slate-100 p-3 rounded-2xl">${c.msg}</p>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <button onclick="AnakProGames.actCity('SOLAR')" class="p-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+          <button type="button" onclick="AnakProGames.actCity('SOLAR')" class="p-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
             ☀️ Panel Solar<span class="block text-[10px] font-normal opacity-90">-30 Bajet • +20 Eco</span>
           </button>
-          <button onclick="AnakProGames.actCity('PARK')" class="p-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">
+          <button type="button" onclick="AnakProGames.actCity('PARK')" class="p-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">
             🏞️ Taman Rekreasi<span class="block text-[10px] font-normal opacity-90">-25 Bajet • +10 Eco • +20 Gembira</span>
           </button>
-          <button onclick="AnakProGames.actCity('MARKET')" class="p-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs font-extrabold">
+          <button type="button" onclick="AnakProGames.actCity('MARKET')" class="p-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs font-extrabold">
             🏪 Pasar Komuniti<span class="block text-[10px] font-normal opacity-90">+35 Bajet • -10 Eco • +10 Gembira</span>
           </button>
         </div>
@@ -831,7 +827,7 @@
         <h3 class="text-base sm:text-lg font-extrabold text-slate-800">${qObj.q}</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           ${qObj.opts.map((opt, idx) => `
-            <button onclick="AnakProGames.ansQuiz(${idx}, ${qObj.ans})" class="p-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 text-left text-xs sm:text-sm font-bold transition">
+            <button type="button" onclick="AnakProGames.ansQuiz(${idx}, ${qObj.ans})" class="p-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 text-left text-xs sm:text-sm font-bold transition">
               ${String.fromCharCode(65 + idx)}. ${opt}
             </button>
           `).join('')}
@@ -866,14 +862,14 @@
         </div>
         <div class="flex flex-wrap justify-center gap-2">
           ${state.sentencePool.map(p => `
-            <button onclick="AnakProGames.pickSentenceWord(${p.id})" ${p.used ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl border-2 text-xs font-extrabold transition ${p.used ? 'bg-slate-100 border-slate-200 text-slate-300' : 'bg-white border-slate-300 hover:border-indigo-500 text-slate-800'}">
+            <button type="button" onclick="AnakProGames.pickSentenceWord(${p.id})" ${p.used ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl border-2 text-xs font-extrabold transition ${p.used ? 'bg-slate-100 border-slate-200 text-slate-300' : 'bg-white border-slate-300 hover:border-indigo-500 text-slate-800'}">
               ${p.word}
             </button>
           `).join('')}
         </div>
         <div class="flex justify-center gap-2 pt-2">
-          <button onclick="AnakProGames.resetSentence()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">🔄 Reset</button>
-          <button onclick="AnakProGames.checkSentence()" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">✅ Semak Ayat</button>
+          <button type="button" onclick="AnakProGames.resetSentence()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">🔄 Reset</button>
+          <button type="button" onclick="AnakProGames.checkSentence()" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">✅ Semak Ayat</button>
         </div>
       </div>
     `;
@@ -897,7 +893,7 @@
         <div class="py-6 bg-slate-50 border border-slate-200 rounded-2xl text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-wide">${pObj.seq}</div>
         <div class="grid grid-cols-2 gap-3">
           ${pObj.opts.map((opt, idx) => `
-            <button onclick="AnakProGames.ansPattern(${idx}, ${pObj.ans})" class="py-3.5 rounded-2xl bg-white border-2 border-slate-200 hover:border-indigo-500 text-lg font-extrabold text-slate-800 transition">
+            <button type="button" onclick="AnakProGames.ansPattern(${idx}, ${pObj.ans})" class="py-3.5 rounded-2xl bg-white border-2 border-slate-200 hover:border-indigo-500 text-lg font-extrabold text-slate-800 transition">
               ${opt}
             </button>
           `).join('')}
@@ -931,14 +927,14 @@
         </div>
         <div class="flex flex-wrap justify-center gap-2.5 pt-2" dir="rtl">
           ${state.jawiPool.map(tile => `
-            <button onclick="AnakProGames.pickJawiTile(${tile.id})" ${tile.used ? 'disabled' : ''} class="font-arabic text-3xl font-bold w-14 h-14 rounded-2xl border-2 transition ${tile.used ? 'bg-slate-100 border-slate-200 text-slate-300' : 'bg-white border-indigo-300 hover:bg-indigo-50 text-slate-800 shadow-sm'}">
+            <button type="button" onclick="AnakProGames.pickJawiTile(${tile.id})" ${tile.used ? 'disabled' : ''} class="font-arabic text-3xl font-bold w-14 h-14 rounded-2xl border-2 transition ${tile.used ? 'bg-slate-100 border-slate-200 text-slate-300' : 'bg-white border-indigo-300 hover:bg-indigo-50 text-slate-800 shadow-sm'}">
               ${tile.ch}
             </button>
           `).join('')}
         </div>
         <div class="flex justify-center gap-2 pt-3">
-          <button onclick="AnakProGames.resetJawi()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">🔄 Padam</button>
-          <button onclick="AnakProGames.checkJawi()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">✅ Semak Ejaan</button>
+          <button type="button" onclick="AnakProGames.resetJawi()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">🔄 Padam</button>
+          <button type="button" onclick="AnakProGames.checkJawi()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">✅ Semak Ejaan</button>
         </div>
       </div>
     `;
@@ -968,11 +964,11 @@
         </div>
         <div class="py-4 bg-slate-50 rounded-2xl border border-slate-200">
           <p class="font-arabic text-4xl sm:text-5xl font-bold text-slate-900">${target.ar}</p>
-          <button onclick="AnakPro.speak('${target.ar}', 'ar-SA')" class="mt-2 text-xs font-bold text-indigo-600 hover:underline">🔊 Dengar Sebutan</button>
+          <button type="button" onclick="AnakPro.speak('${target.ar}', 'ar-SA')" class="mt-2 text-xs font-bold text-indigo-600 hover:underline">🔊 Dengar Sebutan</button>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           ${options.map(opt => `
-            <button onclick="AnakProGames.ansArabic('${opt.my}')" class="p-3.5 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 font-extrabold text-sm text-slate-800 transition">
+            <button type="button" onclick="AnakProGames.ansArabic('${opt.my}')" class="p-3.5 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 font-extrabold text-sm text-slate-800 transition">
               ${opt.my}
             </button>
           `).join('')}
@@ -998,7 +994,7 @@
         <h3 class="text-base font-extrabold text-slate-800">${qObj.q}</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           ${qObj.opts.map((opt, idx) => `
-            <button onclick="AnakProGames.ansQawaid(${idx}, ${qObj.ans})" class="p-3.5 rounded-2xl border-2 border-slate-200 hover:border-purple-500 hover:bg-purple-50 text-center font-arabic text-2xl font-bold text-slate-800 transition">
+            <button type="button" onclick="AnakProGames.ansQawaid(${idx}, ${qObj.ans})" class="p-3.5 rounded-2xl border-2 border-slate-200 hover:border-purple-500 hover:bg-purple-50 text-center font-arabic text-2xl font-bold text-slate-800 transition">
               ${opt}
             </button>
           `).join('')}
@@ -1035,7 +1031,7 @@
         <div class="py-6 bg-sky-50 border border-sky-200 rounded-2xl text-4xl font-extrabold text-slate-800">${expr}</div>
         <div class="grid grid-cols-2 gap-3">
           ${options.map(num => `
-            <button onclick="AnakProGames.ansMath(${num})" class="py-3.5 rounded-2xl bg-white border-2 border-slate-200 hover:border-sky-500 hover:bg-sky-50 text-xl font-extrabold text-slate-800 transition">
+            <button type="button" onclick="AnakProGames.ansMath(${num})" class="py-3.5 rounded-2xl bg-white border-2 border-slate-200 hover:border-sky-500 hover:bg-sky-50 text-xl font-extrabold text-slate-800 transition">
               ${num}
             </button>
           `).join('')}
@@ -1068,7 +1064,7 @@
           ${state.memoryCards.map(card => {
             const isOpen = state.memoryFlipped.includes(card.id) || state.memoryMatched.includes(card.id);
             return `
-              <button onclick="AnakProGames.flipCard(${card.id})" class="h-16 sm:h-20 rounded-2xl text-2xl sm:text-3xl font-bold flex items-center justify-center border-2 transition ${isOpen ? 'bg-white border-amber-400 shadow-sm' : 'bg-indigo-600 border-indigo-700 text-white hover:bg-indigo-500'}">
+              <button type="button" onclick="AnakProGames.flipCard(${card.id})" class="h-16 sm:h-20 rounded-2xl text-2xl sm:text-3xl font-bold flex items-center justify-center border-2 transition ${isOpen ? 'bg-white border-amber-400 shadow-sm' : 'bg-indigo-600 border-indigo-700 text-white hover:bg-indigo-500'}">
                 ${isOpen ? card.icon : '❓'}
               </button>
             `;
@@ -1115,7 +1111,7 @@
         <div class="py-6 bg-slate-100 rounded-2xl text-4xl sm:text-5xl font-black tracking-wider" style="color: ${inkHex}">${word}</div>
         <div class="flex flex-wrap justify-center gap-2">
           ${STROOP_COLORS.map(c => `
-            <button onclick="AnakProGames.ansStroop('${c.name}')" class="px-4 py-2.5 rounded-xl bg-white border-2 border-slate-200 hover:border-slate-800 text-xs font-extrabold text-slate-800">
+            <button type="button" onclick="AnakProGames.ansStroop('${c.name}')" class="px-4 py-2.5 rounded-xl bg-white border-2 border-slate-200 hover:border-slate-800 text-xs font-extrabold text-slate-800">
               ${c.name}
             </button>
           `).join('')}

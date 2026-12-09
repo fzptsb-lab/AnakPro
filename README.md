@@ -1,8 +1,8 @@
-# AnakPro v4.4 — Pengurusan & Pembelajaran Keluarga
+# AnakPro v4.5 — Pengurusan & Pembelajaran Keluarga
 
 Pakej modular 3 fail (`index.html`, `learn.js`, `games.js`) sedia untuk dimuat naik ke repositori GitHub Pages.
 
-## Kemaskini v4.4
-- **Fix Timeout & Access Denied Permainan:** Menggantikan *iframe* luaran yang sering mengalami sekatan (`X-Frame-Options` / `Access Denied`) dengan 14 permainan dan simulasi interaktif 100% tempatan serta menghalang *auto-sync* latar belakang daripada me-reset skrin semasa anak sedang bermain.
-- **Kategori Baharu `Simulation` (4 Simulasi Fokus):** Ditambah *Simulasi Juruwang & Kedai*, *Simulasi Kebun & Fotosintesis*, *Simulasi Litar Elektrik*, dan *Simulasi Bandar Hijau*.
-- **Sokongan Keyboard pada Modal PIN:** Kini boleh menaip nombor `0–9`, `Backspace` untuk padam, dan `Esc` untuk tutup terus menggunakan papan kekunci komputer/laptop selain klik kursor.
+## Kemaskini v4.5 (Hotfix Penuh Quota Masa Skrin & Anti-Refresh)
+- **Fix Mutlak Quota Reset ke 150 Minit:** Baki saat kini disimpan terus ke `localStorage` setiap **1 saat** (`usedSecondsToday`), dan proses *background sync* (`pullFromGist`) menggunakan nilai maksimum (`Math.max`) supaya data awan lama tidak lagi memulangkan masa yang sudah digunakan.
+- **Anti-Refresh Semasa Bermain:** Semua butang permainan kini ditetapkan `type="button"` secara eksplisit dan *background polling* tidak akan menyegarkan semula skrin semasa anak sedang bermain.
+- **Cache-Busting (`?v=4.5`):** Memastikan pelayar memuatkan versi baharu `learn.js` dan `games.js` serta-merta selepas *deploy* ke GitHub Pages.
