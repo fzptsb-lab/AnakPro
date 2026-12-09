@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AnakPro" />
+  <title>AnakPro — Pengurusan & Pembelajaran Keluarga</title>
+
+  <link rel="manifest" id="pwa-manifest" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
+    input, select, textarea { user-select: text; }
+    .font-arabic { font-family: 'Amiri', serif; direction: rtl; line-height: 2.1; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- FULL SCREEN REMOTE LOCK OVERLAY (FAMILY LINK STYLE) -->
+  <div id="remote-lock-overlay" class="fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-md text-white hidden flex-col items-center justify-center p-6 text-center">
+    <div id="lock-icon" class="text-7xl mb-4 animate-bounce">🍽️</div>
+    <h1 id="lock-title" class="text-2xl sm:text-3xl font-extrabold mb-2">Waktu Makan Keluarga!</h1>
+    <p id="lock-message" class="text-slate-300 max-w-md text-base sm:text-lg mb-6">
+      Akses aplikasi sedang dikunci sementara oleh Ibu/Bapa. Sila letakkan peranti dan berkumpul bersama keluarga.
+    </p>
+    <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 max-w-sm w-full mb-6">
+      <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold mb-1">Status Sekatan</p>
+      <p id="lock-scope-badge" class="text-sm font-bold text-amber-400">Sekatan Penuh Aplikasi</p>
+      <p id="lock-sync-status" class="text-xs text-slate-400 mt-2">Menyemak status dari awan secara automatik...</p>
+    </div>
+    <div class="flex flex-wrap gap-3 justify-center">
+      <button onclick="manualCheckRemoteLock()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-semibold text-sm transition">
+        🔄 Semak Semula Sekarang
+      </button>
+      <button onclick="openPinModal('UNLOCK_OVERRIDE')" class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 font-semibold text-sm transition">
+        🔑 Buka Guna PIN Parent
+      </button>
+    </div>
+  </div>
+
+  <!-- PARENTAL PIN MODAL -->
+  <div id="pin-modal" class="fixed inset-0 z-[60] bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl text-center">
+      <div class="w-14 h-14 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl">🔒</div>
+      <h3 class="text-lg font-extrabold text-slate-800">Pengesahan Ibu Bapa</h3>
+      <p id="pin-modal-subtitle" class="text-xs text-slate-500 mt-1 mb-4">Masukkan PIN 4-digit untuk meneruskan</p>
+
+      <div class="flex justify-center gap-3 mb-5">
+        <div id="pin-dot-0" class="w-4 h-4 rounded-full border-2 border-indigo-600 bg-transparent transition"></div>
+        <div id="pin-dot-1" class="w-4 h-4 rounded-full border-2 border-indigo-600 bg-transparent transition"></div>
+        <div id="pin-dot-2" class="w-4 h-4 rounded-full border-2 border-indigo-600 bg-transparent transition"></div>
+        <div id="pin-dot-3" class="w-4 h-4 rounded-full border-2 border-indigo-600 bg-transparent transition"></div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5 mb-4">
+        <button onclick="pressPinKey('1')" class="py-3 rounded-xl bg-slate-100 hover:bg-indigo-50 active:bg-indigo-100 font-bold text-lg">1</button>
+        <button onclick="pressPinKey('2')" class="py-3 rounded-xl bg-slate-100 hover:bg-indigo-50 active:bg-indigo-100 font-bold text-lg">2</button>
+        <button onclick="pressPinKey('3')" class="py-3 rounded-xl bg-slate-100 hover:bg-indigo-50 active:bg-indigo-100 font-bold text-lg">3</button>
+        <button onclick="pressPinKey('4')" class="py-3 rounded-xl bg-slate-100 hover:bg-indigo-50 active:bg-indigo-100 font-bold text-lg">4</button>
+        <button onclick="pressPinKey('5')" class="py-3 rounded-xl bg-slate-100 hover:bg-indigo-50 active:bg-indigo-100 font-bold text-lg">5</button>
+        <button onclick="pressPinKey('6')" class="py-3 rounded-xl bg-slate-100 hover:bg-indigo-50 active:bg-indigo-100 font-bold text-lg">6</button>
+        <button onclick="pressPinKey('7')" class="py-3 rounded-xl bg-slate-100 hover:bg-indigo-50 active:bg-indigo-100 font-bold text-lg">7</button>
+        <button onclick="pressPinKey('8')" class="py-3 rounded-xl bg-slate-100 hover:bg-indigo-50 active:bg-indigo-100 font-bold text-lg">8</button>
+        <button onclick="pressPinKey('9')" class="py-3 rounded-xl bg-slate-100 hover:bg-indigo-50 active:bg-indigo-100 font-bold text-lg">9</button>
+        <button onclick="closePinModal()" class="py-3 rounded-xl bg-rose-50 text-rose-600 font-semibold text-sm">Batal</button>
+        <button onclick="pressPinKey('0')" class="py-3 rounded-xl bg-slate-100 hover:bg-indigo-50 active:bg-indigo-100 font-bold text-lg">0</button>
+        <button onclick="clearPinKey()" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold text-sm">⌫</button>
+      </div>
+      <p class="text-[11px] text-slate-400">PIN lalai: <span class="font-mono font-bold">1234</span></p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: PROFILE GATEWAY ("SIAPA GUNA?")                               -->
+  <!-- ===================================================================== -->
+  <div id="view-gateway" class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-indigo-900 via-slate-900 to-purple-950 text-white p-6">
+    <div class="flex justify-between items-center max-w-4xl mx-auto w-full">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-indigo-500 flex items-center justify-center text-xl shadow-lg">🎓</div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight">AnakPro</span>
+          <span class="block text-[11px] text-indigo-300">Sistem Keluarga & Pembelajaran</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="gateway-sync-badge" class="text-xs px-3 py-1.5 rounded-full bg-white/10 text-slate-300 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span> Lokal
+        </span>
+        <button onclick="pullFromGist(true)" title="Muat Turun Data Terkini dari Cloud" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition text-sm">🔄</button>
+      </div>
+    </div>
+
+    <div class="max-w-3xl mx-auto w-full my-auto py-8 text-center">
+      <div id="gateway-holiday-banner" class="hidden mb-6 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-semibold">
+        🎉 Hari Ini Cuti Sekolah! Masa Skrin Tambahan Aktif.
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold mb-2">Siapa yang menggunakan aplikasi?</h1>
+      <p class="text-slate-300 text-sm sm:text-base mb-8">Pilih profil anda untuk meneruskan</p>
+      <div id="gateway-profiles-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6 max-w-2xl mx-auto"></div>
+    </div>
+
+    <div class="text-center text-xs text-slate-400">
+      AnakPro v4.0 • Sistem Lengkap (PWA + GitHub Gist + Pembelajaran + Permainan Minda)
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: PARENT ADMIN SHELL                                            -->
+  <!-- ===================================================================== -->
+  <div id="view-parent" class="hidden flex-col min-h-screen pb-20 sm:pb-6">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg">🛡️</div>
+          <div>
+            <h1 class="font-extrabold text-slate-800 text-base leading-tight">Panel Ibu Bapa</h1>
+            <p id="parent-date-display" class="text-[11px] text-slate-500"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="pullFromGist(true)" title="Tarik Data Cloud" class="px-2.5 py-1.5 rounded-xl bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 text-xs font-bold transition">
+            ⬇️ <span class="hidden sm:inline">Pull</span>
+          </button>
+          <button onclick="pushToGist(true)" id="btn-parent-sync" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold flex items-center gap-1 transition">
+            <span>☁️</span> <span class="hidden sm:inline">Sync</span>
+          </button>
+          <button onclick="switchProfile()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 transition">
+            <span>🚪</span> Tukar
+          </button>
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto hide-scrollbar border-t border-slate-100">
+        <button onclick="setParentTab('control')" data-ptab="control" class="parent-tab px-3.5 py-3 text-xs sm:text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 whitespace-nowrap">🎛️ Kawalan</button>
+        <button onclick="setParentTab('ops')" data-ptab="ops" class="parent-tab px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">📅 Jadual, HW & PAJSK</button>
+        <button onclick="setParentTab('finance')" data-ptab="finance" class="parent-tab px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">💳 Kewangan</button>
+        <button onclick="setParentTab('children')" data-ptab="children" class="parent-tab px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">👨‍👧‍👦 Profil Anak</button>
+        <button onclick="setParentTab('maintenance')" data-ptab="maintenance" class="parent-tab px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">⚙️ Master Setup</button>
+        <button onclick="setParentTab('sync')" data-ptab="sync" class="parent-tab px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">☁️ Sync & PIN</button>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1">
+      <!-- PARENT TAB A: KAWALAN -->
+      <section id="ptab-control" class="space-y-6">
+        <div class="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-5 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-extrabold text-lg">Kawalan Ad-Hoc Keluarga (Family Link)</h2>
+            <p class="text-indigo-100 text-xs sm:text-sm mt-0.5">Pantau bacaan Iqra'/Quran, solat harian, kunci akses serta-merta, atau beri masa tambahan.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="triggerGlobalLock('DINNER')" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold backdrop-blur-sm transition">🍽️ Kunci Semua: Makan</button>
+            <button onclick="triggerGlobalLock('PRAYER')" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold backdrop-blur-sm transition">🕌 Kunci Semua: Solat</button>
+            <button onclick="triggerGlobalLock('BEDTIME')" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold backdrop-blur-sm transition">😴 Kunci Semua: Tidur</button>
+            <button onclick="unlockAllChildren()" class="px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-900 hover:bg-emerald-300 text-xs font-extrabold transition">🔓 Buka Semua</button>
+          </div>
+        </div>
+        <div id="parent-children-control-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </section>
+
+      <!-- PARENT TAB B: OPERASI HARIAN -->
+      <section id="ptab-ops" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-800">Jadual, Kerja Sekolah & Kokurikulum</h2>
+            <p class="text-xs text-slate-500">Urus jadual mingguan, kelas luar, tugasan homework, dan rekod pencapaian PAJSK.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-bold text-slate-600">Pilih Anak:</label>
+            <select id="ops-child-filter" onchange="renderOpsActiveSubTab()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-bold text-slate-800"></select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setOpsSubTab('homework')" data-osub="homework" class="ops-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">📝 Kerja Sekolah</button>
+          <button onclick="setOpsSubTab('timetable')" data-osub="timetable" class="ops-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">📅 Jadual Sekolah & KAFA</button>
+          <button onclick="setOpsSubTab('adhoc')" data-osub="adhoc" class="ops-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">🏊 Kelas Ad-hoc</button>
+          <button onclick="setOpsSubTab('pajsk')" data-osub="pajsk" class="ops-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">🏆 Rekod PAJSK</button>
+        </div>
+
+        <!-- HOMEWORK -->
+        <div id="osub-homework" class="space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="font-bold text-slate-800 text-sm mb-3">➕ Tambah Kerja Sekolah / Projek</h3>
+            <form onsubmit="addHomework(event, 'PARENT')" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
+              <select id="p-hw-child" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
+              <select id="p-hw-subject" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
+              <input type="text" id="p-hw-title" required placeholder="Tugasan (cth: Buku Aktiviti ms 45)" class="md:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+              <input type="date" id="p-hw-due" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+              <input type="text" id="p-hw-note" placeholder="Nota tambahan (pilihan)" class="sm:col-span-2 md:col-span-4 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+              <button type="submit" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 px-4">+ Simpan Tugasan</button>
+            </form>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-slate-800 text-sm">📋 Senarai Kerja Sekolah</h3>
+              <select id="p-hw-status-filter" onchange="renderParentHomeworks()" class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold">
+                <option value="ALL">Semua Status</option>
+                <option value="BELUM">Belum Siap Sahaja</option>
+                <option value="SIAP">Sudah Siap</option>
+              </select>
+            </div>
+            <div id="p-hw-list" class="divide-y divide-slate-100"></div>
+          </div>
+        </div>
+
+        <!-- TIMETABLE -->
+        <div id="osub-timetable" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="font-bold text-slate-800 text-sm mb-3">➕ Tambah Slot Jadual Mingguan</h3>
+            <form onsubmit="addTimetableSlot(event)" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3">
+              <select id="tt-child" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
+              <select id="tt-day" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm">
+                <option value="Isnin">Isnin</option><option value="Selasa">Selasa</option><option value="Rabu">Rabu</option>
+                <option value="Khamis">Khamis</option><option value="Jumaat">Jumaat</option><option value="Sabtu">Sabtu</option><option value="Ahad">Ahad</option>
+              </select>
+              <select id="tt-type" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm">
+                <option value="SEKOLAH">Sekolah Keb/Men</option>
+                <option value="KAFA">Sekolah Agama / KAFA</option>
+              </select>
+              <select id="tt-subject" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
+              <div class="flex gap-1.5 items-center">
+                <input type="time" id="tt-start" required value="07:40" class="w-full rounded-xl border border-slate-300 px-2 py-2 text-xs" />
+                <span class="text-xs text-slate-400">-</span>
+                <input type="time" id="tt-end" required value="08:40" class="w-full rounded-xl border border-slate-300 px-2 py-2 text-xs" />
+              </div>
+              <button type="submit" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 px-4">+ Tambah Slot</button>
+            </form>
+          </div>
+          <div id="p-timetable-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- ADHOC -->
+        <div id="osub-adhoc" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="font-bold text-slate-800 text-sm mb-3">➕ Daftar Kelas Ad-hoc / Kemahiran Luar</h3>
+            <form onsubmit="addAdhocClass(event)" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+              <select id="ah-child" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
+              <select id="ah-activity" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
+              <input type="text" id="ah-day" required placeholder="Hari/Tarikh (cth: Setiap Sabtu)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+              <input type="text" id="ah-time" required placeholder="Masa (cth: 9:00 PG - 10:30 PG)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+              <input type="text" id="ah-location" placeholder="Lokasi" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+              <input type="text" id="ah-coach" placeholder="Jurulatih / Guru" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+              <input type="text" id="ah-note" placeholder="Nota (cth: Bawa goggle)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+              <button type="submit" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 px-4">+ Simpan Kelas</button>
+            </form>
+          </div>
+          <div id="p-adhoc-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- PAJSK -->
+        <div id="osub-pajsk" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="font-bold text-slate-800 text-sm mb-3">➕ Rekod Pencapaian PAJSK / Kokurikulum / Jawatan</h3>
+            <form onsubmit="addPajskRecord(event)" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+              <select id="pj-child" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
+              <select id="pj-category" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm">
+                <option value="Sukan & Permainan">Sukan & Permainan</option>
+                <option value="Kelab & Persatuan">Kelab & Persatuan</option>
+                <option value="Badan Beruniform">Badan Beruniform</option>
+                <option value="Jawatan Sekolah">Jawatan Sekolah</option>
+                <option value="Pertandingan Akademik / Agama">Pertandingan Akademik / Agama</option>
+              </select>
+              <input type="text" id="pj-activity" required placeholder="Aktiviti (cth: Bola Sepak)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+              <input type="text" id="pj-role" required placeholder="Pencapaian / Jawatan" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+              <select id="pj-level" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm">
+                <option value="Sekolah">Peringkat Sekolah</option>
+                <option value="Zon / Daerah">Peringkat Zon / Daerah</option>
+                <option value="Negeri">Peringkat Negeri</option>
+                <option value="Kebangsaan">Peringkat Kebangsaan</option>
+                <option value="Antarabangsa">Peringkat Antarabangsa</option>
+              </select>
+              <input type="date" id="pj-date" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+              <input type="text" id="pj-note" placeholder="No. Sijil / Catatan" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+              <button type="submit" class="rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs py-2.5 px-4">+ Rekod PAJSK</button>
+            </form>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="font-bold text-slate-800 text-sm mb-3">🏅 Senarai Rekod PAJSK & Sijil</h3>
+            <div id="p-pajsk-list" class="divide-y divide-slate-100"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PARENT TAB C: KEWANGAN -->
+      <section id="ptab-finance" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-800">Kewangan, Yuran & Perbelanjaan Anak</h2>
+            <p class="text-xs text-slate-500">Rekod yuran sekolah, KAFA, PIBG, kelas ad-hoc, dan pembelian peralatan.</p>
+          </div>
+          <select id="fin-child-filter" onchange="renderFinanceSection()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 self-start"></select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs text-slate-400 font-semibold">Jumlah Sudah Dibayar</p>
+            <p id="fin-sum-paid" class="text-2xl font-extrabold text-emerald-600 mt-1">RM 0.00</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs text-slate-400 font-semibold">Tunggakan / Belum Bayar</p>
+            <p id="fin-sum-unpaid" class="text-2xl font-extrabold text-rose-600 mt-1">RM 0.00</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs text-slate-400 font-semibold">Jumlah Keseluruhan Rekod</p>
+            <p id="fin-sum-total" class="text-2xl font-extrabold text-slate-800 mt-1">RM 0.00</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="font-bold text-slate-800 text-sm mb-3">➕ Rekod Yuran / Perbelanjaan Baharu</h3>
+          <form onsubmit="addExpenseRecord(event)" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+            <select id="fin-child" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
+            <select id="fin-cat" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
+            <input type="text" id="fin-desc" required placeholder="Butiran (cth: Yuran KAFA Nov)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+            <input type="number" step="0.01" min="0" id="fin-amount" required placeholder="Jumlah RM" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+            <input type="date" id="fin-date" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+            <select id="fin-status" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm">
+              <option value="BELUM">Belum Bayar</option>
+              <option value="SUDAH">Sudah Bayar</option>
+            </select>
+            <input type="text" id="fin-ref" placeholder="No. Resit / Nota (pilihan)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+            <button type="submit" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 px-4">+ Simpan Rekod</button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="font-bold text-slate-800 text-sm mb-3">📑 Sejarah Bayaran & Yuran</h3>
+          <div id="fin-list" class="divide-y divide-slate-100"></div>
+        </div>
+      </section>
+
+      <!-- PARENT TAB D: PROFIL ANAK -->
+      <section id="ptab-children" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-800">Senarai Profil Anak</h2>
+            <p class="text-xs text-slate-500">Urus butiran peribadi, persekolahan (Kebangsaan & KAFA), kesihatan, dan subjek diambil.</p>
+          </div>
+          <button onclick="openChildModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition self-start">
+            + Tambah Profil Anak
+          </button>
+        </div>
+        <div id="parent-children-profiles-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </section>
+
+      <!-- PARENT TAB E: MASTER SETUP -->
+      <section id="ptab-maintenance" class="hidden space-y-6">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-800">Master Setup & Penyelenggaraan Senarai</h2>
+          <p class="text-xs text-slate-500">Semua senarai pilihan dalam sistem boleh ditambah atau dipadam di sini.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setMaintSubTab('holidays')" data-msub="holidays" class="maint-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">🗓️ Cuti Sekolah & Had Masa</button>
+          <button onclick="setMaintSubTab('subjects')" data-msub="subjects" class="maint-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">📚 Subjek & Silibus</button>
+          <button onclick="setMaintSubTab('activities')" data-msub="activities" class="maint-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">🏊 Aktiviti Ad-hoc</button>
+          <button onclick="setMaintSubTab('expenses')" data-msub="expenses" class="maint-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">💳 Kategori Yuran</button>
+          <button onclick="setMaintSubTab('rewards')" data-msub="rewards" class="maint-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">🎁 Katalog Ganjaran</button>
+        </div>
+
+        <div id="msub-holidays" class="space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="font-bold text-slate-800 text-sm mb-3">⏱️ Peraturan Tambahan Masa Skrin Automatik</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Bonus Hujung Minggu (Sabtu & Ahad) - Minit</label>
+                <input type="number" id="rule-weekend-bonus" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" min="0" max="300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Bonus Musim Cuti Sekolah - Minit</label>
+                <input type="number" id="rule-holiday-bonus" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" min="0" max="360" />
+              </div>
+            </div>
+            <button onclick="saveScreenTimeRules()" class="mt-4 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Simpan Peraturan Masa</button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="font-bold text-slate-800 text-sm mb-3">🗓️ Takwim Cuti Sekolah Tahunan</h3>
+            <form onsubmit="addSchoolHoliday(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4">
+              <input type="text" id="hol-name" placeholder="Nama Cuti (cth: Cuti Penggal 1)" required class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              <input type="date" id="hol-start" required class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              <input type="date" id="hol-end" required class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              <button type="submit" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 px-4">+ Tambah Cuti</button>
+            </form>
+            <div id="holidays-list" class="divide-y divide-slate-100"></div>
+          </div>
+        </div>
+
+        <div id="msub-subjects" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="font-bold text-slate-800 text-sm mb-3">📚 Penyelenggaraan Senarai Subjek</h3>
+          <form onsubmit="addMasterItem(event, 'subjects')" class="flex flex-col sm:flex-row gap-3 mb-4">
+            <input type="text" id="input-subjects-name" placeholder="Nama Subjek" required class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <select id="input-subjects-cat" class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
+              <option value="KSSR (Sekolah Rendah)">KSSR (Sekolah Rendah)</option>
+              <option value="KSSM (Sekolah Menengah)">KSSM (Sekolah Menengah)</option>
+              <option value="KAFA / UPKK">KAFA / UPKK</option>
+              <option value="Bahasa Arab">Bahasa Arab</option>
+              <option value="Prasekolah">Prasekolah</option>
+            </select>
+            <button type="submit" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 px-5">+ Tambah</button>
+          </form>
+          <div id="list-subjects" class="divide-y divide-slate-100"></div>
+        </div>
+
+        <div id="msub-activities" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="font-bold text-slate-800 text-sm mb-3">🏊 Kategori Aktiviti Ad-hoc & Kokurikulum</h3>
+          <form onsubmit="addMasterItem(event, 'activities')" class="flex flex-col sm:flex-row gap-3 mb-4">
+            <input type="text" id="input-activities-name" placeholder="Nama Aktiviti" required class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <select id="input-activities-cat" class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
+              <option value="Sukan & Permainan">Sukan & Permainan</option>
+              <option value="Kelab & Persatuan">Kelab & Persatuan</option>
+              <option value="Badan Beruniform">Badan Beruniform</option>
+              <option value="Kelas Kemahiran Luar">Kelas Kemahiran Luar</option>
+            </select>
+            <button type="submit" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 px-5">+ Tambah</button>
+          </form>
+          <div id="list-activities" class="divide-y divide-slate-100"></div>
+        </div>
+
+        <div id="msub-expenses" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="font-bold text-slate-800 text-sm mb-3">💳 Kategori Yuran & Perbelanjaan Anak</h3>
+          <form onsubmit="addMasterItem(event, 'expenses')" class="flex flex-col sm:flex-row gap-3 mb-4">
+            <input type="text" id="input-expenses-name" placeholder="Jenis Bayaran" required class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <select id="input-expenses-cat" class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
+              <option value="Bulanan">Bulanan</option>
+              <option value="Tahunan">Tahunan</option>
+              <option value="Ad-hoc / Peralatan">Ad-hoc / Peralatan</option>
+            </select>
+            <button type="submit" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 px-5">+ Tambah</button>
+          </form>
+          <div id="list-expenses" class="divide-y divide-slate-100"></div>
+        </div>
+
+        <div id="msub-rewards" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="font-bold text-slate-800 text-sm mb-3">🎁 Katalog Ganjaran Coin</h3>
+          <form onsubmit="addRewardItem(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4">
+            <input type="text" id="rew-title" placeholder="Ganjaran (cth: Tambah 30m Gajet)" required class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <input type="number" id="rew-cost" placeholder="Kos Coin" required min="10" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <button type="submit" class="rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs py-2.5 px-4">+ Tambah Ganjaran</button>
+          </form>
+          <div id="list-rewards" class="divide-y divide-slate-100"></div>
+        </div>
+      </section>
+
+      <!-- PARENT TAB F: SYNC & PIN -->
+      <section id="ptab-sync" class="hidden space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-slate-800 text-base">☁️ Tetapan GitHub Gist Sync</h3>
+              <span id="gist-connection-pill" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-semibold">Belum Dipautkan</span>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">GitHub Personal Access Token (PAT)</label>
+              <input type="password" id="cfg-github-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Gist ID (Fail: family_data.json)</label>
+              <input type="text" id="cfg-github-gist-id" placeholder="Contoh: 8f4a9b2c3d1e5f6a7b8c9d0e" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button onclick="saveGistConfig()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">💾 Simpan Tetapan</button>
+              <button onclick="autoCreateGist()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">✨ Auto-Cipta Secret Gist</button>
+            </div>
+            <div class="border-t border-slate-100 pt-4 flex flex-wrap gap-2">
+              <button onclick="pushToGist(true)" class="flex-1 py-2 px-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold">⬆️ Push Cloud</button>
+              <button onclick="pullFromGist(true)" class="flex-1 py-2 px-3 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 text-xs font-bold">⬇️ Pull Cloud</button>
+            </div>
+            <p id="last-sync-time" class="text-[11px] text-slate-400">Terakhir diselaraskan: Belum pernah</p>
+          </div>
+
+          <div class="space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <h3 class="font-extrabold text-slate-800 text-base">🔐 Tukar PIN Keselamatan Ibu Bapa</h3>
+              <div class="flex gap-3">
+                <input type="password" id="cfg-new-pin" maxlength="4" pattern="\d{4}" placeholder="PIN Baharu (4 digit)" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono tracking-widest" />
+                <button onclick="changeParentPin()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Kemaskini PIN</button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+              <h3 class="font-extrabold text-slate-800 text-base">📦 Sandaran Manual (JSON)</h3>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button onclick="exportJsonBackup()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">📥 Eksport JSON</button>
+                <label class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">
+                  📤 Import JSON
+                  <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
+                </label>
+                <button onclick="resetDemoData()" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold ml-auto">🗑️ Kosongkan Contoh</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: CHILD RESTRICTED DASHBOARD SHELL                              -->
+  <!-- ===================================================================== -->
+  <div id="view-child" class="hidden flex-col min-h-screen pb-20 sm:pb-6">
+    <header id="child-header" class="bg-indigo-600 text-white sticky top-0 z-30 shadow-md">
+      <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div id="child-avatar-badge" class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shadow-inner">👦</div>
+          <div>
+            <h1 id="child-welcome-name" class="font-extrabold text-base sm:text-lg leading-tight">Hai!</h1>
+            <p id="child-school-info" class="text-xs text-white/80"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="px-3 py-1.5 rounded-full bg-amber-400 text-slate-900 font-extrabold text-xs flex items-center gap-1 shadow-sm">
+            <span>🪙</span> <span id="child-coins-display">0</span>
+          </div>
+          <button onclick="switchProfile()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">
+            Tukar Profil
+          </button>
+        </div>
+      </div>
+
+      <!-- Screen Time Bar -->
+      <div class="bg-black/15 px-4 py-2">
+        <div class="max-w-5xl mx-auto flex items-center justify-between text-xs">
+          <span id="child-screentime-label" class="font-medium">⏱️ Baki Masa Game Hari Ini: 60 minit</span>
+          <span id="child-day-type-badge" class="px-2 py-0.5 rounded bg-white/20 text-[10px] font-bold">Hari Sekolah</span>
+        </div>
+      </div>
+
+      <!-- Child Navigation Tabs -->
+      <div class="bg-white text-slate-700 border-b border-slate-200">
+        <div class="max-w-5xl mx-auto px-4 flex gap-1 overflow-x-auto hide-scrollbar">
+          <button onclick="setChildTab('home')" data-ctab="home" class="child-tab px-3.5 py-3 text-xs sm:text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 whitespace-nowrap">
+            🏠 Utama
+          </button>
+          <button onclick="setChildTab('learn')" data-ctab="learn" class="child-tab px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 whitespace-nowrap">
+            📖 Belajar & Mengaji
+          </button>
+          <button onclick="setChildTab('games')" data-ctab="games" class="child-tab px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 whitespace-nowrap">
+            🎮 Permainan & Ganjaran
+          </button>
+          <button onclick="setChildTab('schedule')" data-ctab="schedule" class="child-tab px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 whitespace-nowrap">
+            📅 Jadual Saya
+          </button>
+          <button onclick="setChildTab('homework')" data-ctab="homework" class="child-tab px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 whitespace-nowrap">
+            📝 Kerja Sekolah <span id="child-hw-badge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-100 text-rose-600 hidden">0</span>
+          </button>
+          <button onclick="setChildTab('pajsk')" data-ctab="pajsk" class="child-tab px-3.5 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 whitespace-nowrap">
+            🏆 PAJSK
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto w-full px-4 py-6 flex-1 space-y-6">
+      <!-- CHILD TAB 1: UTAMA -->
+      <div id="ctab-home" class="space-y-5">
+        <div id="child-holiday-alert" class="hidden bg-gradient-to-r from-amber-400 to-orange-400 text-slate-900 rounded-2xl p-4 shadow-sm flex items-center gap-3">
+          <span class="text-3xl">🎉</span>
+          <div>
+            <p class="font-extrabold text-sm sm:text-base">Selamat Bercuti Sekolah!</p>
+            <p class="text-xs font-medium opacity-90">Jadual sekolah direhatkan. Semak kelas aktiviti luar atau ulangkaji santai hari ini.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p class="text-xs text-slate-400 font-semibold">Kerja Sekolah Belum Siap</p>
+            <p id="child-stat-hw" class="text-2xl font-extrabold text-rose-600 mt-1">0 Tugasan</p>
+            <button onclick="setChildTab('homework')" class="text-xs text-indigo-600 font-bold mt-1 hover:underline">Lihat Senarai →</button>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p class="text-xs text-slate-400 font-semibold">Solat Hari Ini & Mengaji</p>
+            <p id="child-stat-solat" class="text-2xl font-extrabold text-emerald-600 mt-1">0 / 5 Waktu</p>
+            <p id="child-stat-iqra" class="text-[11px] text-slate-500 mt-0.5">Iqra' 1 • M/S 1</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p class="text-xs text-slate-400 font-semibold">Kuota Masa Permainan</p>
+            <p id="child-card-quota" class="text-2xl font-extrabold text-indigo-600 mt-1">60 Minit</p>
+            <p id="child-card-bonus" class="text-[11px] text-slate-500 mt-0.5"></p>
+          </div>
+        </div>
+
+        <!-- Quick Launch Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <button onclick="setChildTab('learn')" class="text-left bg-gradient-to-br from-emerald-50 to-teal-50 hover:from-emerald-100 hover:to-teal-100 border border-emerald-200 rounded-2xl p-4 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-2xl">📖</span>
+              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">BEBAS MASA • BUKA</span>
+            </div>
+            <h4 class="font-extrabold text-slate-800 text-sm mt-2">Iqra', Al-Quran, Fonik, KAFA & Bahasa Arab</h4>
+            <p class="text-xs text-slate-600 mt-1">Masa belajar tidak ditolak daripada kuota game. Kumpul Coins setiap latihan!</p>
+          </button>
+
+          <button onclick="setChildTab('games')" class="text-left bg-gradient-to-br from-purple-50 to-fuchsia-50 hover:from-purple-100 hover:to-fuchsia-100 border border-purple-200 rounded-2xl p-4 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-2xl">🎮</span>
+              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-purple-600 text-white">ZON MINDA • BUKA</span>
+            </div>
+            <h4 class="font-extrabold text-slate-800 text-sm mt-2">Permainan Minda DELIMa & Tebus Ganjaran</h4>
+            <p class="text-xs text-slate-600 mt-1">Kuiz KSSR/KSSM, Jawi Builder, Arabic Blitz, Math Run, Stroop Test & kedai ganjaran!</p>
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <h3 class="font-extrabold text-slate-800 text-sm mb-3">📚 Senarai Subjek Saya (<span id="child-card-subjects-count">0</span>)</h3>
+          <div id="child-subjects-chips" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- CHILD TAB 2: BELAJAR & MENGAJI (MOUNTED BY learn.js) -->
+      <div id="ctab-learn" class="hidden space-y-5">
+        <div id="learn-module-root">
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-center text-xs text-amber-800 font-semibold">
+            ⏳ Memuatkan modul pembelajaran... Pastikan fail <code>learn.js</code> berada dalam folder yang sama dengan <code>index.html</code>.
+          </div>
+        </div>
+      </div>
+
+      <!-- CHILD TAB 3: PERMAINAN & GANJARAN (MOUNTED BY games.js) -->
+      <div id="ctab-games" class="hidden space-y-5">
+        <div id="games-module-root">
+          <div class="bg-purple-50 border border-purple-200 rounded-2xl p-6 text-center text-xs text-purple-800 font-semibold">
+            ⏳ Memuatkan zon permainan minda... Pastikan fail <code>games.js</code> berada dalam folder yang sama dengan <code>index.html</code>.
+          </div>
+        </div>
+      </div>
+
+      <!-- CHILD TAB 4: JADUAL SAYA -->
+      <div id="ctab-schedule" class="hidden space-y-5">
+        <div id="child-schedule-holiday-note" class="hidden bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl p-4 text-xs sm:text-sm font-semibold">
+          🎉 Sekarang musim cuti sekolah! Jadual sekolah/KAFA direhatkan, tetapi anda masih boleh rujuk jadual biasa dan kelas ad-hoc di bawah.
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="font-extrabold text-slate-800 text-sm mb-3">🏊 Kelas Ad-hoc & Aktiviti Luar Saya</h3>
+          <div id="child-adhoc-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="font-extrabold text-slate-800 text-sm">📅 Jadual Waktu Sekolah & KAFA</h3>
+            <div id="child-day-pills" class="flex gap-1.5 overflow-x-auto hide-scrollbar"></div>
+          </div>
+          <div id="child-day-timetable-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- CHILD TAB 5: KERJA SEKOLAH -->
+      <div id="ctab-homework" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="font-extrabold text-slate-800 text-sm mb-3">➕ Catat Kerja Sekolah Baharu</h3>
+          <form onsubmit="addHomework(event, 'CHILD')" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <select id="c-hw-subject" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm"></select>
+            <input type="text" id="c-hw-title" required placeholder="Apa kerja sekolah cikgu beri?" class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+            <input type="date" id="c-hw-due" required class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+            <input type="text" id="c-hw-note" placeholder="Nota tambahan (pilihan)" class="sm:col-span-3 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+            <button type="submit" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 px-4">+ Tambah Tugasan</button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-extrabold text-slate-800 text-sm">📝 Senarai Kerja Sekolah Saya</h3>
+            <span class="text-[11px] font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full">🪙 +10 Coins setiap tugasan siap!</span>
+          </div>
+          <div id="child-hw-list" class="divide-y divide-slate-100"></div>
+        </div>
+      </div>
+
+      <!-- CHILD TAB 6: PAJSK -->
+      <div id="ctab-pajsk" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="font-extrabold text-slate-800 text-sm mb-1">🏆 Rekod Kokurikulum & Sijil Pencapaian Saya</h3>
+          <p class="text-xs text-slate-500 mb-4">Semua pencapaian sukan, kelab, badan beruniform, dan jawatan sekolah anda.</p>
+          <div id="child-pajsk-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: ADD / EDIT CHILD PROFILE -->
+  <div id="child-modal" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl my-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="child-modal-title" class="text-lg font-extrabold text-slate-800">Tambah Profil Anak</h3>
+        <button onclick="closeChildModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">✕</button>
+      </div>
+
+      <form onsubmit="saveChildProfile(event)" class="space-y-4">
+        <input type="hidden" id="edit-child-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Penuh</label>
+            <input type="text" id="c-fullname" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Panggilan</label>
+            <input type="text" id="c-nickname" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tarikh Lahir</label>
+            <input type="date" id="c-dob" required onchange="autoSetScreenTimeByDob()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Avatar</label>
+            <select id="c-avatar" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+              <option value="👦">👦 Budak Lelaki</option><option value="👧">👧 Budak Perempuan</option>
+              <option value="🧒">🧒 Kanak-kanak</option><option value="🧕">🧕 Perempuan Bertudung</option>
+              <option value="🧑">🧑 Remaja</option><option value="🦁">🦁 Singa Comel</option><option value="🦄">🦄 Unicorn</option>
+            </select>
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Warna Tema</label>
+            <select id="c-theme" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+              <option value="indigo">Biru Indigo</option><option value="emerald">Hijau Zamrud</option>
+              <option value="rose">Merah Jambu</option><option value="amber">Jingga Amber</option><option value="purple">Ungu</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Sekolah</label>
+            <select id="c-school-cat" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+              <option value="Prasekolah">Prasekolah / Tadika</option>
+              <option value="Sekolah Rendah">Sekolah Rendah (KSSR)</option>
+              <option value="Sekolah Menengah">Sekolah Menengah (KSSM)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Darjah / Tingkatan</label>
+            <input type="text" id="c-grade" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Sekolah Kebangsaan / Menengah</label>
+            <input type="text" id="c-school-name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Sekolah Agama / KAFA</label>
+            <input type="text" id="c-kafa-name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Had Masa Skrin Asas (Minit/Hari)</label>
+            <input type="number" id="c-screentime" required min="15" max="300" value="60" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nota Kesihatan / Alahan</label>
+            <input type="text" id="c-health" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Subjek Diambil:</label>
+          <div id="c-subjects-checkboxes" class="max-h-32 overflow-y-auto border border-slate-200 rounded-xl p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-slate-50"></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeChildModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Simpan Profil</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT CORE ENGINE & MODULE BRIDGE (FAIL 1/3)                     -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. PWA MANIFEST
+    (function setupPWA() {
+      const manifest = {
+        name: "AnakPro - Pengurusan Keluarga & Pembelajaran",
+        short_name: "AnakPro",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#0f172a",
+        theme_color: "#4f46e5",
+        icons: [{
+          src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%234f46e5'/><text x='50' y='68' font-size='55' text-anchor='middle'>🎓</text></svg>",
+          sizes: "192x192", type: "image/svg+xml"
+        }]
+      };
+      document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' })));
+    })();
+
+    // 2. DATA INITIALIZATION & SAFE MIGRATION
+    const STORAGE_KEY = 'anakpro_family_data_v1';
+    const CONFIG_KEY = 'anakpro_device_config_v1';
+    const DAYS_ORDER = ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu', 'Ahad'];
+
+    const DEFAULT_CHILD_LEARNING = () => ({
+      iqraBook: 1, iqraPage: 1, iqraStatus: 'Lancar',
+      quranSurah: 1, quranSurahName: 'Al-Fatihah', quranAyah: 1,
+      phonicsBMBook: 1, phonicsBIBook: 1,
+      solatLogs: {}, hafazanStatus: {}, amaliSolatDone: []
+    });
+
+    const DEFAULT_DATA = {
+      parentPin: "1234",
+      lastUpdated: new Date().toISOString(),
+      screenTimeRules: { weekendBonusMinutes: 45, holidayBonusMinutes: 90 },
+      schoolHolidays: [
+        { id: "hol_1", name: "Cuti Penggal 1", startDate: "2026-05-23", endDate: "2026-05-31" },
+        { id: "hol_2", name: "Cuti Akhir Tahun", startDate: "2026-11-21", endDate: "2026-12-31" }
+      ],
+      masterLists: {
+        subjects: [
+          { id: "sub_1", name: "Bahasa Melayu", category: "KSSR (Sekolah Rendah)" },
+          { id: "sub_2", name: "Bahasa Inggeris", category: "KSSR (Sekolah Rendah)" },
+          { id: "sub_3", name: "Matematik", category: "KSSR (Sekolah Rendah)" },
+          { id: "sub_4", name: "Sains", category: "KSSR (Sekolah Rendah)" },
+          { id: "sub_5", name: "Bahasa Arab (KSSR/KSSM)", category: "Bahasa Arab" },
+          { id: "sub_6", name: "KAFA - Akidah & Ibadah", category: "KAFA / UPKK" },
+          { id: "sub_7", name: "KAFA - Sirah & Adab", category: "KAFA / UPKK" },
+          { id: "sub_8", name: "KAFA - Jawi & Khat", category: "KAFA / UPKK" },
+          { id: "sub_9", name: "KAFA - Tajwid & Tilawah", category: "KAFA / UPKK" }
+        ],
+        activities: [
+          { id: "act_1", name: "Kelas Renang", category: "Kelas Kemahiran Luar" },
+          { id: "act_2", name: "Latihan Bola Sepak", category: "Sukan & Permainan" },
+          { id: "act_3", name: "Taekwondo", category: "Badan Beruniform" }
+        ],
+        expenses: [
+          { id: "exp_1", name: "Yuran Bulanan KAFA", category: "Bulanan" },
+          { id: "exp_2", name: "Yuran PIBG Sekolah", category: "Tahunan" },
+          { id: "exp_3", name: "Yuran Kelas Renang", category: "Bulanan" },
+          { id: "exp_4", name: "Buku Tulis & Alat Tulis", category: "Ad-hoc / Peralatan" }
+        ],
+        rewards: [
+          { id: "rew_1", title: "Tambah 30 Minit Masa Gajet", cost: 100 },
+          { id: "rew_2", title: "Pilih Menu Makan Malam Hujung Minggu", cost: 200 },
+          { id: "rew_3", title: "Beli Buku Cerita / Komik Pilihan", cost: 400 }
+        ]
+      },
+      children: [
+        {
+          id: "child_demo_1", fullName: "Ahmad Rayyan (Contoh)", nickname: "Abang", dob: "2016-04-12",
+          avatar: "👦", theme: "indigo", schoolCategory: "Sekolah Rendah", grade: "Tahun 4",
+          schoolName: "SK Seksyen 7", kafaName: "KAFA Integrasi Al-Ikhlas",
+          baseScreenTimeMinutes: 60, usedMinutesToday: 0, bonusMinutesToday: 0,
+          lastUsageDate: new Date().toISOString().slice(0, 10), coins: 120, healthNotes: "Tiada alahan",
+          subjects: ["sub_1", "sub_2", "sub_3", "sub_4", "sub_5", "sub_6", "sub_8"],
+          remoteControl: { isLocked: false, lockType: "NONE", lockScope: "FULL_APP", customMessage: "" },
+          learning: DEFAULT_CHILD_LEARNING(), redeemedHistory: []
+        },
+        {
+          id: "child_demo_2", fullName: "Nur Aisyah (Contoh)", nickname: "Adik", dob: "2019-08-20",
+          avatar: "👧", theme: "rose", schoolCategory: "Sekolah Rendah", grade: "Tahun 1",
+          schoolName: "SK Seksyen 7", kafaName: "KAFA Integrasi Al-Ikhlas",
+          baseScreenTimeMinutes: 45, usedMinutesToday: 0, bonusMinutesToday: 0,
+          lastUsageDate: new Date().toISOString().slice(0, 10), coins: 85, healthNotes: "Alahan makanan laut ringan",
+          subjects: ["sub_1", "sub_2", "sub_3", "sub_5", "sub_8"],
+          remoteControl: { isLocked: false, lockType: "NONE", lockScope: "FULL_APP", customMessage: "" },
+          learning: DEFAULT_CHILD_LEARNING(), redeemedHistory: []
+        }
+      ],
+      timetables: [
+        { id: "tt_demo_1", childId: "child_demo_1", day: "Isnin", type: "SEKOLAH", subjectName: "Matematik", startTime: "07:40", endTime: "08:40" },
+        { id: "tt_demo_2", childId: "child_demo_1", day: "Isnin", type: "KAFA", subjectName: "KAFA - Jawi & Khat", startTime: "14:30", endTime: "15:30" }
+      ],
+      adhocClasses: [
+        { id: "ah_demo_1", childId: "child_demo_1", activityName: "Kelas Renang", dayOrDate: "Setiap Sabtu", time: "09:00 PG - 10:30 PG", location: "Kolam Renang Seksyen 7", coach: "Coach Azman", note: "Bawa goggle" }
+      ],
+      homeworks: [
+        { id: "hw_demo_1", childId: "child_demo_1", subjectName: "Matematik", title: "Buku Aktiviti m/s 42-43 (Pecahan)", dueDate: new Date(Date.now() + 86400000).toISOString().slice(0, 10), note: "Tunjuk jalan kerja", status: "BELUM", rewarded: false, createdBy: "PARENT" }
+      ],
+      pajskRecords: [
+        { id: "pj_demo_1", childId: "child_demo_1", category: "Sukan & Permainan", activityName: "Bola Sepak", roleOrAchievement: "Naib Johan", level: "Zon / Daerah", date: "2026-07-15", note: "Sijil dalam fail biru" }
+      ],
+      expenses: [
+        { id: "ex_demo_1", childId: "child_demo_1", categoryName: "Yuran Bulanan KAFA", description: "Yuran KAFA Bulan Semasa", amount: 40, dueDate: new Date().toISOString().slice(0, 10), status: "SUDAH", receiptRef: "RES-001" }
+      ]
+    };
+
+    function ensureAllData(data) {
+      if (!Array.isArray(data.timetables)) data.timetables = [];
+      if (!Array.isArray(data.adhocClasses)) data.adhocClasses = [];
+      if (!Array.isArray(data.homeworks)) data.homeworks = [];
+      if (!Array.isArray(data.pajskRecords)) data.pajskRecords = [];
+      if (!Array.isArray(data.expenses)) data.expenses = [];
+      if (Array.isArray(data.children)) {
+        data.children.forEach(c => {
+          if (!c.learning) c.learning = DEFAULT_CHILD_LEARNING();
+          else c.learning = { ...DEFAULT_CHILD_LEARNING(), ...c.learning };
+          if (!Array.isArray(c.redeemedHistory)) c.redeemedHistory = [];
+        });
+      }
+      return data;
+    }
+
+    let appData = ensureAllData(JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(DEFAULT_DATA));
+    let deviceConfig = JSON.parse(localStorage.getItem(CONFIG_KEY)) || { githubToken: "", gistId: "", lastSync: null };
+
+    let currentSession = { role: null, childId: null };
+    let activeOpsSubTab = 'homework';
+    let activeChildDay = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'][new Date().getDay()];
+    let pinBuffer = "";
+    let pinActionTarget = null;
+    let pollingInterval = null;
+
+    function saveLocalData(triggerAutoSync = true) {
+      appData.lastUpdated = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      if (triggerAutoSync && deviceConfig.githubToken && deviceConfig.gistId) pushToGist(false);
+    }
+
+    function getActiveChild() {
+      return appData.children.find(c => c.id === currentSession.childId);
+    }
+
+    function getChildName(childId) {
+      const c = appData.children.find(x => x.id === childId);
+      return c ? `${c.avatar} ${c.nickname}` : 'Tidak Diketahui';
+    }
+
+    function awardCoinsToActiveChild(amount, reason) {
+      const child = getActiveChild();
+      if (!child) return;
+      child.coins = Number(child.coins || 0) + amount;
+      const el = document.getElementById('child-coins-display');
+      if (el) el.textContent = child.coins;
+      saveLocalData(true);
+      showToast(`${reason} (+${amount} 🪙)`, 'success');
+    }
+
+    // 3. DATE, AGE & HOLIDAY ENGINE
+    function calculateAge(dobString) {
+      if (!dobString) return 7;
+      return Math.max(1, Math.floor((Date.now() - new Date(dobString).getTime()) / (1000 * 60 * 60 * 24 * 365.25)));
+    }
+
+    function getTodayContext() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const dayOfWeek = new Date().getDay();
+      const activeHoliday = appData.schoolHolidays.find(h => todayStr >= h.startDate && todayStr <= h.endDate);
+      if (activeHoliday) return { type: 'HOLIDAY', label: `Cuti Sekolah (${activeHoliday.name})`, bonusMinutes: Number(appData.screenTimeRules.holidayBonusMinutes || 0) };
+      if (dayOfWeek === 0 || dayOfWeek === 6) return { type: 'WEEKEND', label: 'Hujung Minggu', bonusMinutes: Number(appData.screenTimeRules.weekendBonusMinutes || 0) };
+      return { type: 'SCHOOL_DAY', label: 'Hari Persekolahan', bonusMinutes: 0 };
+    }
+
+    function getEffectiveScreenTime(child) {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      if (child.lastUsageDate !== todayStr) {
+        child.usedMinutesToday = 0; child.bonusMinutesToday = 0; child.lastUsageDate = todayStr;
+      }
+      const ctx = getTodayContext();
+      const totalAllowed = Number(child.baseScreenTimeMinutes) + ctx.bonusMinutes + Number(child.bonusMinutesToday || 0);
+      return { totalAllowed, remaining: Math.max(0, totalAllowed - Number(child.usedMinutesToday || 0)), context: ctx };
+    }
+
+    // 4. TOAST & SPEECH HELPERS
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = { info: 'bg-slate-800 text-white', success: 'bg-emerald-600 text-white', warning: 'bg-amber-500 text-slate-900', error: 'bg-rose-600 text-white' };
+      const el = document.createElement('div');
+      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold flex items-center justify-between transition-all`;
+      el.innerHTML = `<span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
+    }
+
+    function speakText(text, lang) {
+      if (!('speechSynthesis' in window)) { showToast('Pelayar tidak menyokong suara TTS.', 'warning'); return; }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang; utter.rate = 0.85;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // SHARED BRIDGE FOR learn.js & games.js
+    window.AnakPro = {
+      getData: () => appData,
+      getActiveChild,
+      save: (sync = true) => saveLocalData(sync),
+      toast: showToast,
+      awardCoins: awardCoinsToActiveChild,
+      getScreenTime: getEffectiveScreenTime,
+      refreshChildHeader: () => { const c = getActiveChild(); if (c) renderChildDashboard(c); },
+      speak: speakText
+    };
+
+    // 5. GATEWAY & PIN
+    function renderGateway() {
+      const grid = document.getElementById('gateway-profiles-grid');
+      const ctx = getTodayContext();
+      const holBanner = document.getElementById('gateway-holiday-banner');
+      if (ctx.type === 'HOLIDAY') {
+        holBanner.textContent = `🎉 ${ctx.label} • +${ctx.bonusMinutes} Minit Masa Skrin Ekstra!`;
+        holBanner.classList.remove('hidden');
+      } else holBanner.classList.add('hidden');
+
+      document.getElementById('gateway-sync-badge').innerHTML = (deviceConfig.githubToken && deviceConfig.gistId)
+        ? `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Cloud Aktif`
+        : `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Mod Lokal`;
+
+      let html = '';
+      appData.children.forEach(child => {
+        const lockIcon = child.remoteControl?.isLocked ? `<span class="absolute top-2 right-2 text-xs bg-rose-500 text-white px-2 py-0.5 rounded-full font-bold">🔒 Dikunci</span>` : '';
+        html += `
+          <button onclick="selectChildProfile('${child.id}')" class="group relative bg-white/10 hover:bg-white/20 border border-white/15 rounded-3xl p-6 flex flex-col items-center transition transform hover:-translate-y-1">
+            ${lockIcon}
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-4xl shadow-lg mb-3 group-hover:scale-105 transition">${child.avatar}</div>
+            <span class="font-extrabold text-base sm:text-lg text-white">${child.nickname}</span>
+            <span class="text-xs text-indigo-200 mt-0.5">${child.grade}</span>
+          </button>
+        `;
+      });
+
+      html += `
+        <button onclick="openPinModal('ENTER_PARENT')" class="group bg-slate-800/80 hover:bg-slate-800 border-2 border-dashed border-indigo-400/50 rounded-3xl p-6 flex flex-col items-center transition transform hover:-translate-y-1">
+          <div class="w-20 h-20 rounded-2xl bg-indigo-600/30 text-indigo-300 flex items-center justify-center text-4xl mb-3 group-hover:scale-105 transition">🛡️</div>
+          <span class="font-extrabold text-base sm:text-lg text-white">Ibu / Bapa</span>
+          <span class="text-xs text-amber-300 mt-0.5 flex items-center gap-1">🔒 Perlukan PIN</span>
+        </button>
+      `;
+      grid.innerHTML = html;
+    }
+
+    function switchProfile() {
+      stopPolling();
+      if (window.AnakProGames && typeof window.AnakProGames.stopTimer === 'function') window.AnakProGames.stopTimer();
+      currentSession = { role: null, childId: null };
+      document.getElementById('view-parent').classList.add('hidden');
+      document.getElementById('view-child').classList.add('hidden');
+      document.getElementById('remote-lock-overlay').classList.add('hidden');
+      document.getElementById('remote-lock-overlay').classList.remove('flex');
+      document.getElementById('view-gateway').classList.remove('hidden');
+      renderGateway();
+    }
+
+    function openPinModal(target) {
+      pinActionTarget = target; pinBuffer = ""; updatePinDots();
+      document.getElementById('pin-modal').classList.remove('hidden');
+      document.getElementById('pin-modal').classList.add('flex');
+    }
+    function closePinModal() {
+      document.getElementById('pin-modal').classList.add('hidden');
+      document.getElementById('pin-modal').classList.remove('flex');
+      pinBuffer = "";
+    }
+    function pressPinKey(digit) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += digit; updatePinDots();
+      if (pinBuffer.length === 4) setTimeout(verifyPin, 150);
+    }
+    function clearPinKey() { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); }
+    function updatePinDots() {
+      for (let i = 0; i < 4; i++) {
+        const dot = document.getElementById(`pin-dot-${i}`);
+        dot.classList.toggle('bg-indigo-600', i < pinBuffer.length);
+        dot.classList.toggle('bg-transparent', i >= pinBuffer.length);
+      }
+    }
+    function verifyPin() {
+      if (pinBuffer === String(appData.parentPin)) {
+        closePinModal();
+        if (pinActionTarget === 'ENTER_PARENT') enterParentDashboard();
+        else if (pinActionTarget === 'UNLOCK_OVERRIDE') {
+          const child = getActiveChild();
+          if (child) {
+            child.remoteControl.isLocked = false; child.remoteControl.lockType = 'NONE';
+            saveLocalData(true); evaluateChildLockState(child);
+            showToast('Sekatan dibuka menggunakan PIN Ibu Bapa.', 'success');
+          }
+        }
+      } else { showToast('PIN salah!', 'error'); pinBuffer = ""; updatePinDots(); }
+    }
+
+    // 6. PARENT DASHBOARD
+    function enterParentDashboard() {
+      currentSession = { role: 'PARENT', childId: null };
+      document.getElementById('view-gateway').classList.add('hidden');
+      document.getElementById('view-child').classList.add('hidden');
+      document.getElementById('view-parent').classList.remove('hidden');
+      document.getElementById('view-parent').classList.add('flex');
+      document.getElementById('parent-date-display').textContent = new Date().toLocaleDateString('ms-MY', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
+      setParentTab('control');
+    }
+
+    function setParentTab(tabName) {
+      document.querySelectorAll('.parent-tab').forEach(btn => {
+        const isActive = btn.dataset.ptab === tabName;
+        btn.classList.toggle('border-indigo-600', isActive);
+        btn.classList.toggle('text-indigo-600', isActive);
+        btn.classList.toggle('font-bold', isActive);
+        btn.classList.toggle('border-transparent', !isActive);
+        btn.classList.toggle('text-slate-500', !isActive);
+      });
+      ['control', 'ops', 'finance', 'children', 'maintenance', 'sync'].forEach(t => {
+        document.getElementById(`ptab-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+      if (tabName === 'control') renderParentControlCards();
+      if (tabName === 'ops') initOpsSection();
+      if (tabName === 'finance') initFinanceSection();
+      if (tabName === 'children') renderParentChildrenProfiles();
+      if (tabName === 'maintenance') renderMaintenanceAll();
+      if (tabName === 'sync') renderSyncSettings();
+    }
+
+    function renderParentControlCards() {
+      const container = document.getElementById('parent-children-control-list');
+      if (appData.children.length === 0) {
+        container.innerHTML = `<div class="col-span-2 bg-white p-8 rounded-2xl border border-slate-200 text-center text-sm text-slate-500">Tiada profil anak lagi. Sila tambah di tab <strong>Profil Anak</strong>.</div>`;
+        return;
+      }
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      container.innerHTML = appData.children.map(child => {
+        const st = getEffectiveScreenTime(child);
+        const isLocked = child.remoteControl?.isLocked;
+        const pendingHw = appData.homeworks.filter(h => h.childId === child.id && h.status === 'BELUM').length;
+        const solatCount = (child.learning?.solatLogs?.[todayStr] || []).length;
+        const iqraInfo = `Iqra' ${child.learning?.iqraBook || 1} (m/s ${child.learning?.iqraPage || 1})`;
+
+        return `
+          <div class="bg-white rounded-2xl border ${isLocked ? 'border-rose-300 ring-2 ring-rose-100' : 'border-slate-200'} p-5 shadow-sm space-y-4">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-2xl">${child.avatar}</div>
+                <div>
+                  <h3 class="font-extrabold text-slate-800 text-base">${child.nickname} <span class="text-xs font-normal text-slate-400">(${child.grade})</span></h3>
+                  <p class="text-xs text-slate-500">Baki Game: <strong>${st.remaining}/${st.totalAllowed}m</strong> • HW Belum: <strong class="${pendingHw > 0 ? 'text-rose-600' : 'text-emerald-600'}">${pendingHw}</strong></p>
+                </div>
+              </div>
+              <span class="text-[11px] px-2.5 py-1 rounded-full font-extrabold ${isLocked ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+                ${isLocked ? `🔒 DIKUNCI (${child.remoteControl.lockScope === 'GAMES_ONLY' ? 'Game' : 'Penuh'})` : '🟢 AKTIF'}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-[11px] bg-emerald-50/70 border border-emerald-100 rounded-xl p-2.5">
+              <div>🕌 Solat Hari Ini: <strong class="text-emerald-700">${solatCount}/5 Waktu</strong></div>
+              <div>📖 Mengaji: <strong class="text-indigo-700">${iqraInfo}</strong></div>
+            </div>
+
+            <div>
+              <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Kunci Ad-Hoc (Remote Lock)</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button onclick="setChildLock('${child.id}', true, 'DINNER', 'FULL_APP')" class="py-2 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold">🍽️ Makan</button>
+                <button onclick="setChildLock('${child.id}', true, 'PRAYER', 'FULL_APP')" class="py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">🕌 Solat</button>
+                <button onclick="setChildLock('${child.id}', true, 'BEDTIME', 'FULL_APP')" class="py-2 px-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold">😴 Tidur</button>
+                <button onclick="setChildLock('${child.id}', true, 'GAMES_STOP', 'GAMES_ONLY')" class="py-2 px-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 text-xs font-bold">🎮 Stop Game</button>
+              </div>
+              ${isLocked ? `<button onclick="setChildLock('${child.id}', false, 'NONE', 'FULL_APP')" class="mt-2 w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">🔓 Buka Kunci ${child.nickname}</button>` : ''}
+            </div>
+
+            <div class="border-t border-slate-100 pt-3 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-600">⏱️ Tambah Masa:</span>
+              <div class="flex gap-1.5">
+                <button onclick="grantBonusTime('${child.id}', 15)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-xs font-bold">+15m</button>
+                <button onclick="grantBonusTime('${child.id}', 30)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-xs font-bold">+30m</button>
+                <button onclick="grantBonusTime('${child.id}', 60)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-xs font-bold">+1 Jam</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setChildLock(childId, isLocked, lockType, lockScope) {
+      const child = appData.children.find(c => c.id === childId);
+      if (!child) return;
+      child.remoteControl = { isLocked, lockType, lockScope, customMessage: "", updatedAt: new Date().toISOString() };
+      saveLocalData(true); renderParentControlCards();
+      showToast(isLocked ? `Peranti ${child.nickname} dikunci.` : `Akses ${child.nickname} dibuka.`, isLocked ? 'warning' : 'success');
+    }
+    function triggerGlobalLock(lockType) {
+      appData.children.forEach(c => { c.remoteControl = { isLocked: true, lockType, lockScope: 'FULL_APP', customMessage: "", updatedAt: new Date().toISOString() }; });
+      saveLocalData(true); renderParentControlCards(); showToast(`Semua peranti anak dikunci (${lockType})!`, 'warning');
+    }
+    function unlockAllChildren() {
+      appData.children.forEach(c => { c.remoteControl = { isLocked: false, lockType: 'NONE', lockScope: 'FULL_APP', customMessage: "", updatedAt: new Date().toISOString() }; });
+      saveLocalData(true); renderParentControlCards(); showToast('Semua sekatan dibuka.', 'success');
+    }
+    function grantBonusTime(childId, minutes) {
+      const child = appData.children.find(c => c.id === childId);
+      if (!child) return;
+      child.bonusMinutesToday = Number(child.bonusMinutesToday || 0) + minutes;
+      saveLocalData(true); renderParentControlCards(); showToast(`+${minutes} minit diberikan kepada ${child.nickname}!`, 'success');
+    }
+
+    // 7. OPS & FINANCE CRUD
+    function populateChildDropdown(selectId, includeAll = false) {
+      const el = document.getElementById(selectId); if (!el) return;
+      const prev = el.value;
+      let opts = includeAll ? `<option value="ALL">Semua Anak</option>` : '';
+      opts += appData.children.map(c => `<option value="${c.id}">${c.avatar} ${c.nickname} (${c.grade})</option>`).join('');
+      el.innerHTML = opts || `<option value="">Tiada Anak</option>`;
+      if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev;
+    }
+    function populateSubjectDropdown(selectId) {
+      const el = document.getElementById(selectId); if (!el) return;
+      el.innerHTML = appData.masterLists.subjects.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+    }
+    function populateActivityDropdown(selectId) {
+      const el = document.getElementById(selectId); if (!el) return;
+      el.innerHTML = appData.masterLists.activities.map(a => `<option value="${a.name}">${a.name} (${a.category})</option>`).join('');
+    }
+
+    function initOpsSection() {
+      populateChildDropdown('ops-child-filter', true);
+      ['p-hw-child', 'tt-child', 'ah-child', 'pj-child'].forEach(id => populateChildDropdown(id, false));
+      ['p-hw-subject', 'tt-subject'].forEach(id => populateSubjectDropdown(id));
+      populateActivityDropdown('ah-activity');
+      const today = new Date().toISOString().slice(0, 10);
+      if (!document.getElementById('p-hw-due').value) document.getElementById('p-hw-due').value = today;
+      if (!document.getElementById('pj-date').value) document.getElementById('pj-date').value = today;
+      setOpsSubTab(activeOpsSubTab);
+    }
+
+    function setOpsSubTab(subName) {
+      activeOpsSubTab = subName;
+      document.querySelectorAll('.ops-sub-btn').forEach(btn => {
+        const isActive = btn.dataset.osub === subName;
+        btn.classList.toggle('bg-indigo-600', isActive); btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('bg-white', !isActive); btn.classList.toggle('text-slate-600', !isActive);
+        btn.classList.toggle('border', !isActive); btn.classList.toggle('border-slate-200', !isActive);
+      });
+      ['homework', 'timetable', 'adhoc', 'pajsk'].forEach(s => document.getElementById(`osub-${s}`).classList.toggle('hidden', s !== subName));
+      renderOpsActiveSubTab();
+    }
+
+    function renderOpsActiveSubTab() {
+      if (activeOpsSubTab === 'homework') renderParentHomeworks();
+      if (activeOpsSubTab === 'timetable') renderParentTimetable();
+      if (activeOpsSubTab === 'adhoc') renderParentAdhoc();
+      if (activeOpsSubTab === 'pajsk') renderParentPajsk();
+    }
+
+    function addHomework(e, source) {
+      e.preventDefault();
+      const childId = source === 'PARENT' ? document.getElementById('p-hw-child').value : currentSession.childId;
+      if (!childId) { showToast('Tiada profil anak.', 'error'); return; }
+      appData.homeworks.unshift({
+        id: 'hw_' + Date.now(), childId,
+        subjectName: document.getElementById(source === 'PARENT' ? 'p-hw-subject' : 'c-hw-subject').value,
+        title: document.getElementById(source === 'PARENT' ? 'p-hw-title' : 'c-hw-title').value.trim(),
+        dueDate: document.getElementById(source === 'PARENT' ? 'p-hw-due' : 'c-hw-due').value,
+        note: document.getElementById(source === 'PARENT' ? 'p-hw-note' : 'c-hw-note').value.trim(),
+        status: 'BELUM', rewarded: false, createdBy: source
+      });
+      e.target.reset(); saveLocalData(true);
+      if (source === 'PARENT') renderParentHomeworks();
+      else { const c = getActiveChild(); renderChildHomeworks(c); renderChildDashboard(c); }
+      showToast('Kerja sekolah disimpan!', 'success');
+    }
+
+    function toggleHomeworkStatus(hwId) {
+      const hw = appData.homeworks.find(h => h.id === hwId); if (!hw) return;
+      hw.status = hw.status === 'SIAP' ? 'BELUM' : 'SIAP';
+      if (hw.status === 'SIAP' && !hw.rewarded) {
+        const child = appData.children.find(c => c.id === hw.childId);
+        if (child) { child.coins = Number(child.coins || 0) + 10; hw.rewarded = true; showToast(`Tugasan siap (+10 🪙 untuk ${child.nickname})!`, 'success'); }
+      }
+      saveLocalData(true);
+      if (currentSession.role === 'PARENT') renderParentHomeworks();
+      else { const c = getActiveChild(); renderChildHomeworks(c); renderChildDashboard(c); }
+    }
+
+    function deleteHomework(id) { appData.homeworks = appData.homeworks.filter(h => h.id !== id); saveLocalData(true); renderParentHomeworks(); }
+
+    function renderParentHomeworks() {
+      const fChild = document.getElementById('ops-child-filter').value;
+      const fStat = document.getElementById('p-hw-status-filter').value;
+      const list = appData.homeworks.filter(h => (fChild === 'ALL' || h.childId === fChild) && (fStat === 'ALL' || h.status === fStat));
+      document.getElementById('p-hw-list').innerHTML = list.length === 0
+        ? `<p class="text-xs text-slate-400 py-4 text-center">Tiada rekod kerja sekolah.</p>`
+        : list.map(hw => {
+          const isDone = hw.status === 'SIAP';
+          return `
+            <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-start gap-3">
+                <button onclick="toggleHomeworkStatus('${hw.id}')" class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-bold ${isDone ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300'}">${isDone ? '✓' : ''}</button>
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${getChildName(hw.childId)}</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">${hw.subjectName}</span>
+                    <span class="text-[11px] text-slate-400">Hantar: ${hw.dueDate}</span>
+                  </div>
+                  <p class="text-sm font-bold mt-1 ${isDone ? 'line-through text-slate-400' : 'text-slate-800'}">${hw.title}</p>
+                  ${hw.note ? `<p class="text-xs text-slate-500">${hw.note}</p>` : ''}
+                </div>
+              </div>
+              <button onclick="deleteHomework('${hw.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold self-end sm:self-center">Padam</button>
+            </div>
+          `;
+        }).join('');
+    }
+
+    function addTimetableSlot(e) {
+      e.preventDefault();
+      appData.timetables.push({
+        id: 'tt_' + Date.now(), childId: document.getElementById('tt-child').value,
+        day: document.getElementById('tt-day').value, type: document.getElementById('tt-type').value,
+        subjectName: document.getElementById('tt-subject').value,
+        startTime: document.getElementById('tt-start').value, endTime: document.getElementById('tt-end').value
+      });
+      saveLocalData(true); renderParentTimetable(); showToast('Slot jadual ditambah!', 'success');
+    }
+    function deleteTimetableSlot(id) { appData.timetables = appData.timetables.filter(t => t.id !== id); saveLocalData(true); renderParentTimetable(); }
+    function renderParentTimetable() {
+      const fChild = document.getElementById('ops-child-filter').value;
+      const slots = appData.timetables.filter(t => fChild === 'ALL' || t.childId === fChild);
+      document.getElementById('p-timetable-grid').innerHTML = DAYS_ORDER.map(day => {
+        const ds = slots.filter(s => s.day === day).sort((a, b) => a.startTime.localeCompare(b.startTime));
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <h4 class="font-extrabold text-slate-800 text-sm border-b border-slate-100 pb-2 mb-3 flex justify-between"><span>${day}</span><span class="text-xs text-slate-400">${ds.length} slot</span></h4>
+            ${ds.length === 0 ? `<p class="text-xs text-slate-400 italic">Tiada kelas.</p>` : `<div class="space-y-2">${ds.map(s => `
+              <div class="p-2.5 rounded-xl border ${s.type === 'KAFA' ? 'bg-emerald-50/70 border-emerald-200' : 'bg-indigo-50/60 border-indigo-200'} flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${s.type === 'KAFA' ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white'}">${s.type}</span>
+                  <span class="text-[11px] font-bold text-slate-600 ml-1">${s.startTime}-${s.endTime}</span>
+                  <p class="text-xs font-extrabold text-slate-800 mt-1">${s.subjectName}</p>
+                </div>
+                <button onclick="deleteTimetableSlot('${s.id}')" class="text-rose-500 text-xs font-bold">✕</button>
+              </div>
+            `).join('')}</div>`}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addAdhocClass(e) {
+      e.preventDefault();
+      appData.adhocClasses.push({
+        id: 'ah_' + Date.now(), childId: document.getElementById('ah-child').value,
+        activityName: document.getElementById('ah-activity').value, dayOrDate: document.getElementById('ah-day').value.trim(),
+        time: document.getElementById('ah-time').value.trim(), location: document.getElementById('ah-location').value.trim(),
+        coach: document.getElementById('ah-coach').value.trim(), note: document.getElementById('ah-note').value.trim()
+      });
+      e.target.reset(); saveLocalData(true); renderParentAdhoc(); showToast('Kelas ad-hoc disimpan!', 'success');
+    }
+    function deleteAdhocClass(id) { appData.adhocClasses = appData.adhocClasses.filter(a => a.id !== id); saveLocalData(true); renderParentAdhoc(); }
+    function renderParentAdhoc() {
+      const fChild = document.getElementById('ops-child-filter').value;
+      const list = appData.adhocClasses.filter(a => fChild === 'ALL' || a.childId === fChild);
+      document.getElementById('p-adhoc-list').innerHTML = list.length === 0
+        ? `<div class="col-span-2 bg-white p-6 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">Tiada kelas ad-hoc.</div>`
+        : list.map(a => `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex justify-between items-start gap-3">
+            <div class="space-y-1">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-50 text-sky-700">${getChildName(a.childId)}</span>
+              <h4 class="font-extrabold text-slate-800 text-sm">${a.activityName}</h4>
+              <p class="text-xs text-indigo-600 font-bold">🗓️ ${a.dayOrDate} • ⏰ ${a.time}</p>
+              ${a.location ? `<p class="text-xs text-slate-500">📍 ${a.location}</p>` : ''}
+              ${a.note ? `<p class="text-xs text-amber-700 bg-amber-50 px-2 py-1 rounded-lg mt-1">📝 ${a.note}</p>` : ''}
+            </div>
+            <button onclick="deleteAdhocClass('${a.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">Padam</button>
+          </div>
+        `).join('');
+    }
+
+    function addPajskRecord(e) {
+      e.preventDefault();
+      appData.pajskRecords.unshift({
+        id: 'pj_' + Date.now(), childId: document.getElementById('pj-child').value,
+        category: document.getElementById('pj-category').value, activityName: document.getElementById('pj-activity').value.trim(),
+        roleOrAchievement: document.getElementById('pj-role').value.trim(), level: document.getElementById('pj-level').value,
+        date: document.getElementById('pj-date').value, note: document.getElementById('pj-note').value.trim()
+      });
+      e.target.reset(); saveLocalData(true); renderParentPajsk(); showToast('Rekod PAJSK disimpan!', 'success');
+    }
+    function deletePajskRecord(id) { appData.pajskRecords = appData.pajskRecords.filter(p => p.id !== id); saveLocalData(true); renderParentPajsk(); }
+    function renderParentPajsk() {
+      const fChild = document.getElementById('ops-child-filter').value;
+      const list = appData.pajskRecords.filter(p => fChild === 'ALL' || p.childId === fChild);
+      document.getElementById('p-pajsk-list').innerHTML = list.length === 0
+        ? `<p class="text-xs text-slate-400 py-4 text-center">Tiada rekod PAJSK.</p>`
+        : list.map(p => `
+          <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100">${getChildName(p.childId)}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 ml-1">${p.level}</span>
+              <p class="text-sm font-extrabold text-slate-800 mt-1">${p.activityName} — <span class="text-indigo-600">${p.roleOrAchievement}</span></p>
+            </div>
+            <button onclick="deletePajskRecord('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold self-end sm:self-center">Padam</button>
+          </div>
+        `).join('');
+    }
+
+    function initFinanceSection() {
+      populateChildDropdown('fin-child-filter', true); populateChildDropdown('fin-child', false);
+      document.getElementById('fin-cat').innerHTML = appData.masterLists.expenses.map(ex => `<option value="${ex.name}">${ex.name} (${ex.category})</option>`).join('');
+      if (!document.getElementById('fin-date').value) document.getElementById('fin-date').value = new Date().toISOString().slice(0, 10);
+      renderFinanceSection();
+    }
+    function addExpenseRecord(e) {
+      e.preventDefault();
+      appData.expenses.unshift({
+        id: 'ex_' + Date.now(), childId: document.getElementById('fin-child').value,
+        categoryName: document.getElementById('fin-cat').value, description: document.getElementById('fin-desc').value.trim(),
+        amount: parseFloat(document.getElementById('fin-amount').value || 0), dueDate: document.getElementById('fin-date').value,
+        status: document.getElementById('fin-status').value, receiptRef: document.getElementById('fin-ref').value.trim()
+      });
+      e.target.reset(); document.getElementById('fin-date').value = new Date().toISOString().slice(0, 10);
+      saveLocalData(true); renderFinanceSection(); showToast('Rekod kewangan disimpan!', 'success');
+    }
+    function toggleExpenseStatus(id) {
+      const ex = appData.expenses.find(x => x.id === id); if (!ex) return;
+      ex.status = ex.status === 'SUDAH' ? 'BELUM' : 'SUDAH'; saveLocalData(true); renderFinanceSection();
+    }
+    function deleteExpenseRecord(id) { appData.expenses = appData.expenses.filter(x => x.id !== id); saveLocalData(true); renderFinanceSection(); }
+    function renderFinanceSection() {
+      const fChild = document.getElementById('fin-child-filter').value;
+      const list = appData.expenses.filter(x => fChild === 'ALL' || x.childId === fChild);
+      const sumPaid = list.filter(x => x.status === 'SUDAH').reduce((a, x) => a + Number(x.amount || 0), 0);
+      const sumUnpaid = list.filter(x => x.status === 'BELUM').reduce((a, x) => a + Number(x.amount || 0), 0);
+      document.getElementById('fin-sum-paid').textContent = `RM ${sumPaid.toFixed(2)}`;
+      document.getElementById('fin-sum-unpaid').textContent = `RM ${sumUnpaid.toFixed(2)}`;
+      document.getElementById('fin-sum-total').textContent = `RM ${(sumPaid + sumUnpaid).toFixed(2)}`;
+      document.getElementById('fin-list').innerHTML = list.length === 0 ? `<p class="text-xs text-slate-400 py-4 text-center">Tiada rekod.</p>` : list.map(ex => {
+        const isPaid = ex.status === 'SUDAH';
+        return `
+          <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100">${getChildName(ex.childId)}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 ml-1">${ex.categoryName}</span>
+              <p class="text-sm font-bold text-slate-800 mt-1">${ex.description}</p>
+            </div>
+            <div class="flex items-center gap-2 self-end sm:self-center">
+              <span class="font-extrabold text-sm">RM ${Number(ex.amount).toFixed(2)}</span>
+              <button onclick="toggleExpenseStatus('${ex.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${isPaid ? '✓ Sudah' : '⏳ Belum'}</button>
+              <button onclick="deleteExpenseRecord('${ex.id}')" class="px-2 py-1 rounded-lg bg-slate-100 text-rose-600 text-xs">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 8. CHILD PROFILES & MASTER MAINTENANCE
+    function renderParentChildrenProfiles() {
+      document.getElementById('parent-children-profiles-grid').innerHTML = appData.children.map(child => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-14 h-14 rounded-2xl bg-indigo-100 flex items-center justify-center text-3xl">${child.avatar}</div>
+                <div>
+                  <h3 class="font-extrabold text-slate-800 text-base">${child.fullName}</h3>
+                  <p class="text-xs text-indigo-600 font-bold">${child.nickname} • Umur ${calculateAge(child.dob)} Tahun</p>
+                </div>
+              </div>
+              <div class="flex gap-1.5">
+                <button onclick="openChildModal('${child.id}')" class="p-2 rounded-xl bg-slate-100 text-indigo-600 text-xs">✏️</button>
+                <button onclick="deleteChildProfile('${child.id}')" class="p-2 rounded-xl bg-slate-100 text-rose-600 text-xs">🗑️</button>
+              </div>
+            </div>
+            <div class="mt-4 grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <div><span class="text-slate-400 block">Sekolah:</span> <strong>${child.schoolName || '-'}</strong></div>
+              <div><span class="text-slate-400 block">Tahap:</span> <strong>${child.grade}</strong></div>
+              <div><span class="text-slate-400 block">KAFA:</span> <strong>${child.kafaName || '-'}</strong></div>
+              <div><span class="text-slate-400 block">Had Skrin:</span> <strong>${child.baseScreenTimeMinutes}m</strong></div>
+            </div>
+          </div>
+          <div class="flex justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
+            <span>📚 ${child.subjects?.length || 0} Subjek</span><span>🪙 ${child.coins || 0} Coins</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openChildModal(childId = null) {
+      const child = childId ? appData.children.find(c => c.id === childId) : null;
+      document.getElementById('child-modal-title').textContent = child ? 'Kemaskini Profil Anak' : 'Tambah Profil Anak Baharu';
+      document.getElementById('edit-child-id').value = child ? child.id : '';
+      document.getElementById('c-fullname').value = child ? child.fullName : '';
+      document.getElementById('c-nickname').value = child ? child.nickname : '';
+      document.getElementById('c-dob').value = child ? child.dob : '2017-01-01';
+      document.getElementById('c-avatar').value = child ? child.avatar : '👦';
+      document.getElementById('c-theme').value = child ? child.theme : 'indigo';
+      document.getElementById('c-school-cat').value = child ? child.schoolCategory : 'Sekolah Rendah';
+      document.getElementById('c-grade').value = child ? child.grade : '';
+      document.getElementById('c-school-name').value = child ? child.schoolName : '';
+      document.getElementById('c-kafa-name').value = child ? child.kafaName : '';
+      document.getElementById('c-screentime').value = child ? child.baseScreenTimeMinutes : 60;
+      document.getElementById('c-health').value = child ? child.healthNotes : '';
+      const sel = child ? (child.subjects || []) : [];
+      document.getElementById('c-subjects-checkboxes').innerHTML = appData.masterLists.subjects.map(sub => `
+        <label class="flex items-center gap-2 text-xs p-1.5 rounded hover:bg-white cursor-pointer">
+          <input type="checkbox" name="child-subj" value="${sub.id}" ${sel.includes(sub.id) ? 'checked' : ''} class="rounded text-indigo-600" />
+          <span class="truncate">${sub.name}</span>
+        </label>
+      `).join('');
+      document.getElementById('child-modal').classList.remove('hidden');
+      document.getElementById('child-modal').classList.add('flex');
+    }
+    function closeChildModal() { document.getElementById('child-modal').classList.add('hidden'); document.getElementById('child-modal').classList.remove('flex'); }
+    function autoSetScreenTimeByDob() { const a = calculateAge(document.getElementById('c-dob').value); document.getElementById('c-screentime').value = a <= 5 ? 45 : (a <= 12 ? 60 : 90); }
+    function saveChildProfile(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-child-id').value;
+      const payload = {
+        fullName: document.getElementById('c-fullname').value.trim(), nickname: document.getElementById('c-nickname').value.trim(),
+        dob: document.getElementById('c-dob').value, avatar: document.getElementById('c-avatar').value,
+        theme: document.getElementById('c-theme').value, schoolCategory: document.getElementById('c-school-cat').value,
+        grade: document.getElementById('c-grade').value.trim(), schoolName: document.getElementById('c-school-name').value.trim(),
+        kafaName: document.getElementById('c-kafa-name').value.trim(), baseScreenTimeMinutes: Number(document.getElementById('c-screentime').value),
+        healthNotes: document.getElementById('c-health').value.trim(),
+        subjects: Array.from(document.querySelectorAll('input[name="child-subj"]:checked')).map(cb => cb.value)
+      };
+      if (id) {
+        const idx = appData.children.findIndex(c => c.id === id);
+        if (idx !== -1) appData.children[idx] = { ...appData.children[idx], ...payload };
+      } else {
+        appData.children.push({
+          id: 'child_' + Date.now(), ...payload, usedMinutesToday: 0, bonusMinutesToday: 0,
+          lastUsageDate: new Date().toISOString().slice(0, 10), coins: 0,
+          remoteControl: { isLocked: false, lockType: 'NONE', lockScope: 'FULL_APP', customMessage: '' },
+          learning: DEFAULT_CHILD_LEARNING(), redeemedHistory: []
+        });
+      }
+      saveLocalData(true); closeChildModal(); renderParentChildrenProfiles(); showToast('Profil disimpan!', 'success');
+    }
+    function deleteChildProfile(id) { if (!confirm('Padam profil anak ini?')) return; appData.children = appData.children.filter(c => c.id !== id); saveLocalData(true); renderParentChildrenProfiles(); }
+
+    function setMaintSubTab(subName) {
+      document.querySelectorAll('.maint-sub-btn').forEach(btn => {
+        const isA = btn.dataset.msub === subName;
+        btn.classList.toggle('bg-indigo-600', isA); btn.classList.toggle('text-white', isA);
+        btn.classList.toggle('bg-white', !isA); btn.classList.toggle('text-slate-600', !isA);
+        btn.classList.toggle('border', !isA); btn.classList.toggle('border-slate-200', !isA);
+      });
+      ['holidays', 'subjects', 'activities', 'expenses', 'rewards'].forEach(s => document.getElementById(`msub-${s}`).classList.toggle('hidden', s !== subName));
+    }
+    function renderMaintenanceAll() {
+      document.getElementById('rule-weekend-bonus').value = appData.screenTimeRules.weekendBonusMinutes;
+      document.getElementById('rule-holiday-bonus').value = appData.screenTimeRules.holidayBonusMinutes;
+      document.getElementById('holidays-list').innerHTML = appData.schoolHolidays.map(h => `
+        <div class="py-2.5 flex justify-between text-xs sm:text-sm"><div><strong>${h.name}</strong><span class="block text-xs text-slate-500">${h.startDate} – ${h.endDate}</span></div><button onclick="deleteHoliday('${h.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">Padam</button></div>
+      `).join('');
+      ['subjects', 'activities', 'expenses'].forEach(key => {
+        document.getElementById(`list-${key}`).innerHTML = (appData.masterLists[key] || []).map(i => `
+          <div class="py-2.5 flex justify-between text-xs sm:text-sm"><div><strong>${i.name}</strong> <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100">${i.category}</span></div><button onclick="deleteMasterItem('${key}','${i.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">Padam</button></div>
+        `).join('');
+      });
+      document.getElementById('list-rewards').innerHTML = appData.masterLists.rewards.map(r => `
+        <div class="py-2.5 flex justify-between text-xs sm:text-sm"><div><strong>${r.title}</strong> <span class="text-xs font-extrabold text-amber-600 ml-2">🪙 ${r.cost}</span></div><button onclick="deleteRewardItem('${r.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">Padam</button></div>
+      `).join('');
+    }
+    function saveScreenTimeRules() { appData.screenTimeRules.weekendBonusMinutes = Number(document.getElementById('rule-weekend-bonus').value || 0); appData.screenTimeRules.holidayBonusMinutes = Number(document.getElementById('rule-holiday-bonus').value || 0); saveLocalData(true); showToast('Disimpan!', 'success'); }
+    function addSchoolHoliday(e) { e.preventDefault(); appData.schoolHolidays.push({ id: 'hol_' + Date.now(), name: document.getElementById('hol-name').value.trim(), startDate: document.getElementById('hol-start').value, endDate: document.getElementById('hol-end').value }); e.target.reset(); saveLocalData(true); renderMaintenanceAll(); }
+    function deleteHoliday(id) { appData.schoolHolidays = appData.schoolHolidays.filter(h => h.id !== id); saveLocalData(true); renderMaintenanceAll(); }
+    function addMasterItem(e, key) { e.preventDefault(); appData.masterLists[key].push({ id: `${key}_${Date.now()}`, name: document.getElementById(`input-${key}-name`).value.trim(), category: document.getElementById(`input-${key}-cat`).value }); e.target.reset(); saveLocalData(true); renderMaintenanceAll(); }
+    function deleteMasterItem(key, id) { appData.masterLists[key] = appData.masterLists[key].filter(i => i.id !== id); saveLocalData(true); renderMaintenanceAll(); }
+    function addRewardItem(e) { e.preventDefault(); appData.masterLists.rewards.push({ id: 'rew_' + Date.now(), title: document.getElementById('rew-title').value.trim(), cost: Number(document.getElementById('rew-cost').value) }); e.target.reset(); saveLocalData(true); renderMaintenanceAll(); }
+    function deleteRewardItem(id) { appData.masterLists.rewards = appData.masterLists.rewards.filter(r => r.id !== id); saveLocalData(true); renderMaintenanceAll(); }
+
+    // 9. CHILD VIEW & TAB ROUTING
+    function selectChildProfile(childId) {
+      const child = appData.children.find(c => c.id === childId); if (!child) return;
+      currentSession = { role: 'CHILD', childId: child.id };
+      document.getElementById('view-gateway').classList.add('hidden');
+      document.getElementById('view-parent').classList.add('hidden');
+      document.getElementById('view-child').classList.remove('hidden');
+      document.getElementById('view-child').classList.add('flex');
+
+      populateSubjectDropdown('c-hw-subject');
+      document.getElementById('c-hw-due').value = new Date().toISOString().slice(0, 10);
+
+      renderChildDashboard(child);
+      setChildTab('home');
+      evaluateChildLockState(child);
+      startPolling(child.id);
+    }
+
+    function setChildTab(tabName) {
+      // Stop active game screen-time timer when leaving games tab
+      if (tabName !== 'games' && window.AnakProGames && typeof window.AnakProGames.stopTimer === 'function') {
+        window.AnakProGames.stopTimer();
+      }
+
+      document.querySelectorAll('.child-tab').forEach(btn => {
+        const isActive = btn.dataset.ctab === tabName;
+        btn.classList.toggle('border-indigo-600', isActive);
+        btn.classList.toggle('text-indigo-600', isActive);
+        btn.classList.toggle('font-bold', isActive);
+        btn.classList.toggle('border-transparent', !isActive);
+        btn.classList.toggle('text-slate-500', !isActive);
+      });
+      ['home', 'learn', 'games', 'schedule', 'homework', 'pajsk'].forEach(t => {
+        document.getElementById(`ctab-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+
+      const child = getActiveChild(); if (!child) return;
+      if (tabName === 'home') renderChildDashboard(child);
+      if (tabName === 'learn' && window.AnakProLearn) window.AnakProLearn.render(child);
+      if (tabName === 'games' && window.AnakProGames) window.AnakProGames.render(child);
+      if (tabName === 'schedule') renderChildSchedule(child);
+      if (tabName === 'homework') renderChildHomeworks(child);
+      if (tabName === 'pajsk') renderChildPajsk(child);
+    }
+
+    function renderChildDashboard(child) {
+      const themeMap = { indigo: 'bg-indigo-600', emerald: 'bg-emerald-600', rose: 'bg-rose-600', amber: 'bg-amber-600', purple: 'bg-purple-600' };
+      document.getElementById('child-header').className = `${themeMap[child.theme] || 'bg-indigo-600'} text-white sticky top-0 z-30 shadow-md`;
+
+      document.getElementById('child-avatar-badge').textContent = child.avatar;
+      document.getElementById('child-welcome-name').textContent = `Hai, ${child.nickname}!`;
+      document.getElementById('child-school-info').textContent = `${child.grade} • ${child.schoolName || 'Sekolah'}`;
+      document.getElementById('child-coins-display').textContent = child.coins || 0;
+
+      const st = getEffectiveScreenTime(child);
+      document.getElementById('child-screentime-label').textContent = `⏱️ Baki Masa Game Hari Ini: ${st.remaining} / ${st.totalAllowed} minit`;
+      document.getElementById('child-day-type-badge').textContent = st.context.label;
+
+      const isHoliday = st.context.type === 'HOLIDAY';
+      document.getElementById('child-holiday-alert').classList.toggle('hidden', !isHoliday);
+      document.getElementById('child-schedule-holiday-note').classList.toggle('hidden', !isHoliday);
+
+      const pendingHw = appData.homeworks.filter(h => h.childId === child.id && h.status === 'BELUM').length;
+      document.getElementById('child-stat-hw').textContent = `${pendingHw} Tugasan`;
+      const hwBadge = document.getElementById('child-hw-badge');
+      hwBadge.textContent = pendingHw; hwBadge.classList.toggle('hidden', pendingHw === 0);
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const solatCount = (child.learning?.solatLogs?.[todayStr] || []).length;
+      document.getElementById('child-stat-solat').textContent = `${solatCount} / 5 Waktu`;
+      document.getElementById('child-stat-iqra').textContent = `Iqra' ${child.learning?.iqraBook || 1} (m/s ${child.learning?.iqraPage || 1}) • ${child.learning?.quranSurahName || 'Al-Fatihah'}`;
+
+      document.getElementById('child-card-quota').textContent = `${st.totalAllowed} Minit`;
+      document.getElementById('child-card-bonus').textContent = `Asas ${child.baseScreenTimeMinutes}m + Cuti ${st.context.bonusMinutes}m + Bonus ${child.bonusMinutesToday || 0}m`;
+
+      const childSubjs = appData.masterLists.subjects.filter(s => (child.subjects || []).includes(s.id));
+      document.getElementById('child-card-subjects-count').textContent = childSubjs.length;
+      document.getElementById('child-subjects-chips').innerHTML = childSubjs.length === 0
+        ? `<span class="text-xs text-slate-400">Tiada subjek ditetapkan.</span>`
+        : childSubjs.map(s => `<span class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100">${s.name}</span>`).join('');
+    }
+
+    function renderChildSchedule(child) {
+      const adhoc = appData.adhocClasses.filter(a => a.childId === child.id);
+      document.getElementById('child-adhoc-list').innerHTML = adhoc.length === 0
+        ? `<p class="text-xs text-slate-400 col-span-2">Tiada kelas ad-hoc didaftarkan.</p>`
+        : adhoc.map(a => `
+          <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 space-y-1">
+            <h4 class="font-extrabold text-slate-800 text-sm">${a.activityName}</h4>
+            <p class="text-xs font-bold text-indigo-700">🗓️ ${a.dayOrDate} • ⏰ ${a.time}</p>
+            ${a.location ? `<p class="text-xs text-slate-600">📍 ${a.location}</p>` : ''}
+          </div>
+        `).join('');
+
+      document.getElementById('child-day-pills').innerHTML = DAYS_ORDER.map(day => `
+        <button onclick="selectChildScheduleDay('${day}')" class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ${activeChildDay === day ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">${day}</button>
+      `).join('');
+
+      const slots = appData.timetables.filter(t => t.childId === child.id && t.day === activeChildDay).sort((a, b) => a.startTime.localeCompare(b.startTime));
+      document.getElementById('child-day-timetable-list').innerHTML = slots.length === 0
+        ? `<p class="text-xs text-slate-400 py-4 text-center">Tiada kelas pada hari ${activeChildDay}.</p>`
+        : slots.map(s => `
+          <div class="p-3.5 rounded-xl border ${s.type === 'KAFA' ? 'bg-emerald-50/60 border-emerald-200' : 'bg-indigo-50/50 border-indigo-200'} flex items-center justify-between">
+            <div><span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${s.type === 'KAFA' ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white'}">${s.type}</span><p class="font-extrabold text-slate-800 text-sm mt-1">${s.subjectName}</p></div>
+            <span class="text-xs font-bold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200">${s.startTime} - ${s.endTime}</span>
+          </div>
+        `).join('');
+    }
+    function selectChildScheduleDay(day) { activeChildDay = day; const c = getActiveChild(); if (c) renderChildSchedule(c); }
+
+    function renderChildHomeworks(child) {
+      const list = appData.homeworks.filter(h => h.childId === child.id);
+      document.getElementById('child-hw-list').innerHTML = list.length === 0
+        ? `<p class="text-xs text-slate-400 py-6 text-center">Tiada kerja sekolah buat masa ini.</p>`
+        : list.map(hw => {
+          const isDone = hw.status === 'SIAP';
+          return `
+            <div class="py-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <button onclick="toggleHomeworkStatus('${hw.id}')" class="mt-0.5 w-7 h-7 rounded-xl border-2 flex items-center justify-center text-sm font-bold ${isDone ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300'}">${isDone ? '✓' : ''}</button>
+                <div>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">${hw.subjectName}</span>
+                  <span class="text-[11px] text-slate-400 ml-1">Hantar: ${hw.dueDate}</span>
+                  <p class="text-sm font-bold mt-1 ${isDone ? 'line-through text-slate-400' : 'text-slate-800'}">${hw.title}</p>
+                </div>
+              </div>
+              <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${isDone ? 'Siap ✓' : 'Belum'}</span>
+            </div>
+          `;
+        }).join('');
+    }
+
+    function renderChildPajsk(child) {
+      const list = appData.pajskRecords.filter(p => p.childId === child.id);
+      document.getElementById('child-pajsk-list').innerHTML = list.length === 0
+        ? `<p class="text-xs text-slate-400 col-span-2 py-4 text-center">Tiada rekod PAJSK.</p>`
+        : list.map(p => `
+          <div class="p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 space-y-1">
+            <div class="flex justify-between"><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500 text-white">${p.level}</span><span class="text-[11px] text-slate-500">${p.date}</span></div>
+            <h4 class="font-extrabold text-slate-800 text-sm pt-1">${p.activityName}</h4>
+            <p class="text-xs font-bold text-indigo-700">🏅 ${p.roleOrAchievement}</p>
+          </div>
+        `).join('');
+    }
+
+    // 10. REMOTE LOCK & CLOUD SYNC
+    function evaluateChildLockState(child) {
+      const overlay = document.getElementById('remote-lock-overlay');
+      const rc = child.remoteControl;
+      if (rc && rc.isLocked && rc.lockScope === 'FULL_APP') {
+        if (window.AnakProGames && typeof window.AnakProGames.stopTimer === 'function') window.AnakProGames.stopTimer();
+        const presets = {
+          DINNER: { icon: '🍽️', title: 'Waktu Makan Keluarga!', msg: 'Masa untuk makan bersama keluarga! Sila letakkan gajet di meja.' },
+          PRAYER: { icon: '🕌', title: 'Waktu Solat & Mengaji', msg: 'Jom solat dan mengaji dahulu. Akses peranti dihentikan sementara.' },
+          BEDTIME: { icon: '😴', title: 'Waktu Tidur Malam', msg: 'Sudah lewat malam. Masa untuk tidur supaya esok segar ke sekolah!' },
+          GAMES_STOP: { icon: '⏸️', title: 'Masa Rehat', msg: 'Ibu/Bapa telah menghentikan akses peranti buat sementara waktu.' }
+        };
+        const info = presets[rc.lockType] || presets.GAMES_STOP;
+        document.getElementById('lock-icon').textContent = info.icon;
+        document.getElementById('lock-title').textContent = info.title;
+        document.getElementById('lock-message').textContent = rc.customMessage || info.msg;
+        overlay.classList.remove('hidden'); overlay.classList.add('flex');
+      } else {
+        overlay.classList.add('hidden'); overlay.classList.remove('flex');
+        if (!document.getElementById('ctab-games').classList.contains('hidden') && window.AnakProGames) {
+          window.AnakProGames.render(child);
+        }
+      }
+    }
+
+    function renderSyncSettings() {
+      document.getElementById('cfg-github-token').value = deviceConfig.githubToken || '';
+      document.getElementById('cfg-github-gist-id').value = deviceConfig.gistId || '';
+      const pill = document.getElementById('gist-connection-pill');
+      pill.textContent = (deviceConfig.githubToken && deviceConfig.gistId) ? '🟢 Bersambung ke GitHub' : 'Belum Dipautkan';
+      pill.className = (deviceConfig.githubToken && deviceConfig.gistId) ? 'text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold' : 'text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-semibold';
+      document.getElementById('last-sync-time').textContent = deviceConfig.lastSync ? `Terakhir diselaraskan: ${new Date(deviceConfig.lastSync).toLocaleString('ms-MY')}` : 'Belum pernah';
+    }
+    function saveGistConfig() {
+      deviceConfig.githubToken = document.getElementById('cfg-github-token').value.trim();
+      deviceConfig.gistId = document.getElementById('cfg-github-gist-id').value.trim();
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(deviceConfig)); renderSyncSettings(); showToast('Tetapan disimpan!', 'success');
+    }
+    async function autoCreateGist() {
+      const token = document.getElementById('cfg-github-token').value.trim();
+      if (!token) { showToast('Masukkan Token dahulu!', 'error'); return; }
+      try {
+        const res = await fetch('https://api.github.com/gists', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ description: 'AnakPro Family Education Database', public: false, files: { 'family_data.json': { content: JSON.stringify(appData, null, 2) } } })
+        });
+        if (!res.ok) throw new Error();
+        const r = await res.json();
+        deviceConfig = { githubToken: token, gistId: r.id, lastSync: new Date().toISOString() };
+        localStorage.setItem(CONFIG_KEY, JSON.stringify(deviceConfig)); renderSyncSettings(); showToast('Secret Gist dicipta!', 'success');
+      } catch { showToast('Gagal mencipta Gist.', 'error'); }
+    }
+    async function pushToGist(notify = false) {
+      if (!deviceConfig.githubToken || !deviceConfig.gistId) { if (notify) showToast('Tetapkan Cloud Sync dahulu.', 'warning'); return; }
+      try {
+        const res = await fetch(`https://api.github.com/gists/${deviceConfig.gistId}`, {
+          method: 'PATCH',
+          headers: { 'Authorization': `Bearer ${deviceConfig.githubToken}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ files: { 'family_data.json': { content: JSON.stringify(appData, null, 2) } } })
+        });
+        if (!res.ok) throw new Error();
+        deviceConfig.lastSync = new Date().toISOString(); localStorage.setItem(CONFIG_KEY, JSON.stringify(deviceConfig));
+        if (!document.getElementById('ptab-sync').classList.contains('hidden')) renderSyncSettings();
+        if (notify) showToast('Data dihantar ke Cloud!', 'success');
+      } catch { if (notify) showToast('Gagal Push ke Gist.', 'error'); }
+    }
+    async function pullFromGist(notify = false) {
+      if (!deviceConfig.githubToken || !deviceConfig.gistId) { if (notify) showToast('Cloud Sync belum ditetapkan.', 'warning'); return; }
+      try {
+        const res = await fetch(`https://api.github.com/gists/${deviceConfig.gistId}?t=${Date.now()}`, {
+          headers: { 'Authorization': `Bearer ${deviceConfig.githubToken}`, 'Accept': 'application/vnd.github+json' }
+        });
+        if (!res.ok) throw new Error();
+        const r = await res.json();
+        const fc = r.files['family_data.json']?.content;
+        if (fc) {
+          const remote = JSON.parse(fc);
+          if (!remote || !Array.isArray(remote.children) || !remote.masterLists) return;
+          appData = ensureAllData(remote);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+          deviceConfig.lastSync = new Date().toISOString(); localStorage.setItem(CONFIG_KEY, JSON.stringify(deviceConfig));
+          if (currentSession.role === 'CHILD') { const c = getActiveChild(); if (c) { renderChildDashboard(c); evaluateChildLockState(c); } }
+          else if (currentSession.role === 'PARENT') { renderParentControlCards(); renderOpsActiveSubTab(); }
+          else renderGateway();
+          if (notify) showToast('Data terkini dimuat turun!', 'success');
+        }
+      } catch { if (notify) showToast('Gagal Pull dari Gist.', 'error'); }
+    }
+
+    function startPolling() { stopPolling(); if (!deviceConfig.githubToken || !deviceConfig.gistId) return; pollingInterval = setInterval(() => pullFromGist(false), 25000); }
+    function stopPolling() { if (pollingInterval) { clearInterval(pollingInterval); pollingInterval = null; } }
+    async function manualCheckRemoteLock() {
+      const el = document.getElementById('lock-sync-status'); el.textContent = 'Menyemak status...';
+      if (deviceConfig.githubToken && deviceConfig.gistId) await pullFromGist(true);
+      else {
+        const l = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (l && Array.isArray(l.children)) { appData = ensureAllData(l); const c = getActiveChild(); if (c) { renderChildDashboard(c); evaluateChildLockState(c); } }
+        showToast('Semakan lokal selesai.', 'info');
+      }
+      el.textContent = `Disemak pada ${new Date().toLocaleTimeString('ms-MY')} — Masih dikunci.`;
+    }
+
+    function changeParentPin() {
+      const p = document.getElementById('cfg-new-pin').value.trim();
+      if (!/^\d{4}$/.test(p)) { showToast('PIN mesti 4 digit!', 'error'); return; }
+      appData.parentPin = p; document.getElementById('cfg-new-pin').value = ''; saveLocalData(true); showToast('PIN dikemaskini!', 'success');
+    }
+    function exportJsonBackup() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' }));
+      a.download = `anakpro_backup_${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    }
+    function importJsonBackup(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const imp = JSON.parse(ev.target.result);
+          if (!imp.children || !imp.masterLists) throw new Error();
+          appData = ensureAllData(imp); saveLocalData(true); renderSyncSettings(); showToast('Diimport!', 'success');
+        } catch { showToast('Fail JSON tidak sah.', 'error'); }
+      };
+      r.readAsText(f);
+    }
+    function resetDemoData() {
+      if (!confirm('Padam semua data contoh?')) return;
+      appData.children = []; appData.timetables = []; appData.adhocClasses = [];
+      appData.homeworks = []; appData.pajskRecords = []; appData.expenses = [];
+      saveLocalData(true); showToast('Data contoh dikosongkan.', 'info');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderGateway();
+      if (deviceConfig.githubToken && deviceConfig.gistId) pullFromGist(false);
+    });
+  </script>
+
+  <!-- MODULAR EXTENSIONS (FAIL 2/3 & FAIL 3/3) -->
+  <script src="learn.js"></script>
+  <script src="games.js"></script>
+</body>
+</html>
