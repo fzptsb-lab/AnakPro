@@ -110,7 +110,7 @@
     </div>
 
     <div class="text-center text-xs text-slate-400">
-      AnakPro v4.0 • Sistem Lengkap (PWA + GitHub Gist + Pembelajaran + Permainan Minda)
+      AnakPro v4.1 • Sistem Lengkap (PWA + GitHub Gist + Pembelajaran + Permainan Minda)
     </div>
   </div>
 
@@ -467,7 +467,7 @@
               <input type="password" id="cfg-github-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Gist ID (Fail: family_data.json)</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Gist ID sahaja (bukan URL penuh, fail: family_data.json)</label>
               <input type="text" id="cfg-github-gist-id" placeholder="Contoh: 8f4a9b2c3d1e5f6a7b8c9d0e" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
             </div>
             <div class="flex flex-wrap gap-2 pt-2">
@@ -779,7 +779,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT CORE ENGINE & MODULE BRIDGE (FAIL 1/3)                     -->
+  <!-- JAVASCRIPT CORE ENGINE & MODULE BRIDGE (FAIL 1/3 - v4.1)              -->
   <!-- ===================================================================== -->
   <script>
     // 1. PWA MANIFEST
@@ -904,8 +904,17 @@
       return data;
     }
 
+    function normalizeGistId(rawInput) {
+      if (!rawInput) return "";
+      const trimmed = String(rawInput).trim();
+      const withoutQuery = trimmed.split(/[?#]/)[0];
+      const parts = withoutQuery.split('/').filter(Boolean);
+      return parts.length > 0 ? parts[parts.length - 1] : trimmed;
+    }
+
     let appData = ensureAllData(JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(DEFAULT_DATA));
     let deviceConfig = JSON.parse(localStorage.getItem(CONFIG_KEY)) || { githubToken: "", gistId: "", lastSync: null };
+    deviceConfig.gistId = normalizeGistId(deviceConfig.gistId);
 
     let currentSession = { role: null, childId: null };
     let activeOpsSubTab = 'homework';
@@ -972,7 +981,7 @@
       el.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold flex items-center justify-between transition-all`;
       el.innerHTML = `<span>${message}</span>`;
       container.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
     }
 
     function speakText(text, lang) {
@@ -1436,7 +1445,7 @@
             <div class="flex items-center gap-2 self-end sm:self-center">
               <span class="font-extrabold text-sm">RM ${Number(ex.amount).toFixed(2)}</span>
               <button onclick="toggleExpenseStatus('${ex.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${isPaid ? '✓ Sudah' : '⏳ Belum'}</button>
-              <button onclick="deleteExpenseRecord('${ex.id}')" class="px-2 py-1 rounded-lg bg-slate-100 text-rose-600 text-xs">🗑️</button>
+              <button onclick="deleteExpenseRecord('${ex.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-rose-600 text-xs">🗑️</button>
             </div>
           </div>
         `;
@@ -1580,7 +1589,6 @@
     }
 
     function setChildTab(tabName) {
-      // Stop active game screen-time timer when leaving games tab
       if (tabName !== 'games' && window.AnakProGames && typeof window.AnakProGames.stopTimer === 'function') {
         window.AnakProGames.stopTimer();
       }
@@ -1732,6 +1740,7 @@
     }
 
     function renderSyncSettings() {
+      deviceConfig.gistId = normalizeGistId(deviceConfig.gistId);
       document.getElementById('cfg-github-token').value = deviceConfig.githubToken || '';
       document.getElementById('cfg-github-gist-id').value = deviceConfig.gistId || '';
       const pill = document.getElementById('gist-connection-pill');
@@ -1740,9 +1749,15 @@
       document.getElementById('last-sync-time').textContent = deviceConfig.lastSync ? `Terakhir diselaraskan: ${new Date(deviceConfig.lastSync).toLocaleString('ms-MY')}` : 'Belum pernah';
     }
     function saveGistConfig() {
-      deviceConfig.githubToken = document.getElementById('cfg-github-token').value.trim();
-      deviceConfig.gistId = document.getElementById('cfg-github-gist-id').value.trim();
-      localStorage.setItem(CONFIG_KEY, JSON.stringify(deviceConfig)); renderSyncSettings(); showToast('Tetapan disimpan!', 'success');
+      const cleanToken = document.getElementById('cfg-github-token').value.trim();
+      const cleanGistId = normalizeGistId(document.getElementById('cfg-github-gist-id').value);
+      deviceConfig.githubToken = cleanToken;
+      deviceConfig.gistId = cleanGistId;
+      document.getElementById('cfg-github-gist-id').value = cleanGistId;
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(deviceConfig));
+      renderSyncSettings();
+      renderGateway();
+      showToast('Tetapan disimpan (Gist ID dibersihkan)!', 'success');
     }
     async function autoCreateGist() {
       const token = document.getElementById('cfg-github-token').value.trim();
@@ -1753,35 +1768,45 @@
           headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
           body: JSON.stringify({ description: 'AnakPro Family Education Database', public: false, files: { 'family_data.json': { content: JSON.stringify(appData, null, 2) } } })
         });
-        if (!res.ok) throw new Error();
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const r = await res.json();
-        deviceConfig = { githubToken: token, gistId: r.id, lastSync: new Date().toISOString() };
-        localStorage.setItem(CONFIG_KEY, JSON.stringify(deviceConfig)); renderSyncSettings(); showToast('Secret Gist dicipta!', 'success');
-      } catch { showToast('Gagal mencipta Gist.', 'error'); }
+        deviceConfig = { githubToken: token, gistId: normalizeGistId(r.id), lastSync: new Date().toISOString() };
+        localStorage.setItem(CONFIG_KEY, JSON.stringify(deviceConfig)); renderSyncSettings(); renderGateway(); showToast('Secret Gist dicipta!', 'success');
+      } catch (err) { showToast(`Gagal mencipta Gist (${err.message || 'Ralat'}).`, 'error'); }
     }
     async function pushToGist(notify = false) {
-      if (!deviceConfig.githubToken || !deviceConfig.gistId) { if (notify) showToast('Tetapkan Cloud Sync dahulu.', 'warning'); return; }
+      const cleanGistId = normalizeGistId(deviceConfig.gistId);
+      if (cleanGistId !== deviceConfig.gistId) {
+        deviceConfig.gistId = cleanGistId;
+        localStorage.setItem(CONFIG_KEY, JSON.stringify(deviceConfig));
+      }
+      if (!deviceConfig.githubToken || !cleanGistId) { if (notify) showToast('Tetapkan Cloud Sync dahulu.', 'warning'); return; }
       try {
-        const res = await fetch(`https://api.github.com/gists/${deviceConfig.gistId}`, {
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cleanGistId)}`, {
           method: 'PATCH',
           headers: { 'Authorization': `Bearer ${deviceConfig.githubToken}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
           body: JSON.stringify({ files: { 'family_data.json': { content: JSON.stringify(appData, null, 2) } } })
         });
-        if (!res.ok) throw new Error();
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         deviceConfig.lastSync = new Date().toISOString(); localStorage.setItem(CONFIG_KEY, JSON.stringify(deviceConfig));
         if (!document.getElementById('ptab-sync').classList.contains('hidden')) renderSyncSettings();
         if (notify) showToast('Data dihantar ke Cloud!', 'success');
-      } catch { if (notify) showToast('Gagal Push ke Gist.', 'error'); }
+      } catch (err) { if (notify) showToast(`Gagal Push ke Gist (${err.message || 'Ralat'}).`, 'error'); }
     }
     async function pullFromGist(notify = false) {
-      if (!deviceConfig.githubToken || !deviceConfig.gistId) { if (notify) showToast('Cloud Sync belum ditetapkan.', 'warning'); return; }
+      const cleanGistId = normalizeGistId(deviceConfig.gistId);
+      if (cleanGistId !== deviceConfig.gistId) {
+        deviceConfig.gistId = cleanGistId;
+        localStorage.setItem(CONFIG_KEY, JSON.stringify(deviceConfig));
+      }
+      if (!deviceConfig.githubToken || !cleanGistId) { if (notify) showToast('Cloud Sync belum ditetapkan.', 'warning'); return; }
       try {
-        const res = await fetch(`https://api.github.com/gists/${deviceConfig.gistId}?t=${Date.now()}`, {
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cleanGistId)}?t=${Date.now()}`, {
           headers: { 'Authorization': `Bearer ${deviceConfig.githubToken}`, 'Accept': 'application/vnd.github+json' }
         });
-        if (!res.ok) throw new Error();
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const r = await res.json();
-        const fc = r.files['family_data.json']?.content;
+        const fc = r.files?.['family_data.json']?.content;
         if (fc) {
           const remote = JSON.parse(fc);
           if (!remote || !Array.isArray(remote.children) || !remote.masterLists) return;
@@ -1793,7 +1818,7 @@
           else renderGateway();
           if (notify) showToast('Data terkini dimuat turun!', 'success');
         }
-      } catch { if (notify) showToast('Gagal Pull dari Gist.', 'error'); }
+      } catch (err) { if (notify) showToast(`Gagal Pull dari Gist (${err.message || 'Ralat'}).`, 'error'); }
     }
 
     function startPolling() { stopPolling(); if (!deviceConfig.githubToken || !deviceConfig.gistId) return; pollingInterval = setInterval(() => pullFromGist(false), 25000); }
