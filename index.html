@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AnakPro" />
-  <title>AnakPro v4.2 — Pengurusan & Pembelajaran Keluarga</title>
+  <title>AnakPro v4.3 — Pengurusan & Pembelajaran Keluarga</title>
 
   <link rel="manifest" id="pwa-manifest" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -26,7 +26,7 @@
   <!-- TOAST NOTIFICATION -->
   <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-[80] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- CONFIRMATION DIALOG MODAL (SAVE / DELETE / RESET) -->
+  <!-- CONFIRMATION DIALOG MODAL -->
   <div id="confirm-modal" class="fixed inset-0 z-[75] bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-start gap-3">
@@ -66,7 +66,7 @@
     </div>
   </div>
 
-  <!-- PIN MODAL (PARENT & OPTIONAL CHILD PIN) -->
+  <!-- PIN MODAL -->
   <div id="pin-modal" class="fixed inset-0 z-[65] bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl text-center">
       <div class="w-14 h-14 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl">🔒</div>
@@ -128,7 +128,7 @@
     </div>
 
     <div class="text-center text-xs text-slate-400">
-      AnakPro v4.2 • Sistem Lengkap (PWA + GitHub Gist + Pembelajaran + Permainan Minda)
+      AnakPro v4.3 • Sistem Lengkap (PWA + GitHub Gist + Pembelajaran + Zon Permainan & Portal Selamat)
     </div>
   </div>
 
@@ -381,7 +381,7 @@
       <section id="ptab-maintenance" class="hidden space-y-6">
         <div>
           <h2 class="text-xl font-extrabold text-slate-800">Master Setup & Penyelenggaraan Senarai</h2>
-          <p class="text-xs text-slate-500">Semua senarai pilihan dalam sistem (termasuk pautan bahan per subjek) boleh diurus di sini.</p>
+          <p class="text-xs text-slate-500">Semua senarai pilihan dalam sistem (termasuk pautan bahan per subjek & penapis permainan portal) boleh diurus di sini.</p>
         </div>
 
         <div class="flex flex-wrap gap-2">
@@ -390,6 +390,7 @@
           <button onclick="setMaintSubTab('activities')" data-msub="activities" class="maint-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">🏊 Aktiviti Ad-hoc</button>
           <button onclick="setMaintSubTab('expenses')" data-msub="expenses" class="maint-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">💳 Kategori Yuran</button>
           <button onclick="setMaintSubTab('rewards')" data-msub="rewards" class="maint-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">🎁 Katalog Ganjaran</button>
+          <button onclick="setMaintSubTab('gamesctrl')" data-msub="gamesctrl" class="maint-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">🎮 Kawalan Portal Permainan</button>
         </div>
 
         <div id="msub-holidays" class="space-y-5">
@@ -476,6 +477,27 @@
           </form>
           <div id="list-rewards" class="divide-y divide-slate-100"></div>
         </div>
+
+        <div id="msub-gamesctrl" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div>
+            <h3 class="font-bold text-slate-800 text-sm">🎮 Kawalan Portal Permainan HTML5 Selamat (GamePix & Kurasi)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Kawal akses permainan pelayar tambahan yang ditapis mengikut tahap umur anak (Taska/Tadika, Tahap 1–2, Menengah & ke atas).</p>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <div>
+              <p class="text-xs font-extrabold text-slate-800">Aktifkan Portal Permainan Pelayar (GamePix API & Kurasi Selamat)</p>
+              <p class="text-[11px] text-slate-500">Permainan daripada portal ini tetap menggunakan kuota masa skrin harian anak dan ditapis automatik mengikut umur.</p>
+            </div>
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="cfg-portal-games-enabled" onchange="savePortalGamesSetting()" class="w-4 h-4 rounded text-indigo-600" />
+              <span class="text-xs font-bold text-slate-700">Aktif</span>
+            </label>
+          </div>
+          <div>
+            <h4 class="text-xs font-extrabold text-slate-700 mb-2">Senarai Permainan Portal yang Disekat (Blocked List):</h4>
+            <div id="blocked-games-list" class="divide-y divide-slate-100 text-xs"></div>
+          </div>
+        </div>
       </section>
 
       <!-- PARENT TAB F: SYNC & PIN -->
@@ -530,30 +552,27 @@
         </div>
       </section>
 
-      <!-- PARENT TAB G: CHATBOT PANDUAN & SETUP (PARENT ONLY) -->
+      <!-- PARENT TAB G: CHATBOT PANDUAN & SETUP -->
       <section id="ptab-guidebot" class="hidden space-y-5">
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
               <h2 class="text-lg font-extrabold text-slate-800">🤖 Pembantu Panduan & Setup Ibu Bapa</h2>
-              <p class="text-xs text-slate-500">Tanya mengenai tetapan GitHub Gist, PIN anak, pemetaan umur, jadual, masa skrin, atau sandaran data.</p>
+              <p class="text-xs text-slate-500">Tanya mengenai tetapan GitHub Gist, PIN anak, pemetaan umur, kawalan game, jadual, masa skrin, atau sandaran data.</p>
             </div>
             <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 self-start">Khusus Ibu Bapa</span>
           </div>
 
-          <!-- Quick Prompts -->
           <div class="flex flex-wrap gap-2">
             <button onclick="askGuideBot('Cara setup GitHub Gist & Gist ID')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-xs font-bold transition">☁️ Setup Gist & ID</button>
             <button onclick="askGuideBot('Bagaimana PIN anak berfungsi?')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-xs font-bold transition">🔐 PIN Anak & Override</button>
             <button onclick="askGuideBot('Jadual pemetaan umur dan tahap pendidikan')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-xs font-bold transition">🎓 Pemetaan Umur</button>
+            <button onclick="askGuideBot('Bagaimana penapis umur & kategori permainan berfungsi?')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-xs font-bold transition">🎮 Kategori & Umur Game</button>
             <button onclick="askGuideBot('Cara guna Remote Lock & bonus cuti sekolah')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-xs font-bold transition">🛡️ Remote Lock & Cuti</button>
-            <button onclick="askGuideBot('Cara semak pertindihan jadual & reset data')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-xs font-bold transition">📅 Jadual & Reset</button>
           </div>
 
-          <!-- Chat History -->
           <div id="guidebot-messages" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 max-h-96 overflow-y-auto space-y-3"></div>
 
-          <!-- Chat Input -->
           <form onsubmit="submitGuideBotForm(event)" class="flex gap-2">
             <input type="text" id="guidebot-input" placeholder="Taip soalan panduan/setup anda di sini..." class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm" />
             <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold">Hantar</button>
@@ -649,7 +668,6 @@
           </div>
         </div>
 
-        <!-- Quick Launch Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <button onclick="setChildTab('learn')" class="text-left bg-gradient-to-br from-emerald-50 to-teal-50 hover:from-emerald-100 hover:to-teal-100 border border-emerald-200 rounded-2xl p-4 transition">
             <div class="flex items-center justify-between">
@@ -663,10 +681,10 @@
           <button onclick="setChildTab('games')" class="text-left bg-gradient-to-br from-purple-50 to-fuchsia-50 hover:from-purple-100 hover:to-fuchsia-100 border border-purple-200 rounded-2xl p-4 transition">
             <div class="flex items-center justify-between">
               <span class="text-2xl">🎮</span>
-              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-purple-600 text-white">ZON MINDA • BUKA</span>
+              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-purple-600 text-white">ZON MINDA & PORTAL • BUKA</span>
             </div>
-            <h4 class="font-extrabold text-slate-800 text-sm mt-2">Permainan Minda DELIMa & Tebus Ganjaran</h4>
-            <p class="text-xs text-slate-600 mt-1">Kuiz KSSR/KSSM, Jawi Builder, Arabic Blitz, Math Run, Stroop Test & kedai ganjaran!</p>
+            <h4 class="font-extrabold text-slate-800 text-sm mt-2">Permainan Pendidikan, Puzzle, Arcade & Ganjaran</h4>
+            <p class="text-xs text-slate-600 mt-1">Ditapis ikut kategori & tahap umur anda. Kumpul atau tebus Coins!</p>
           </button>
         </div>
 
@@ -747,7 +765,7 @@
     </main>
   </div>
 
-  <!-- MODAL: ADD / EDIT CHILD PROFILE (AGE MAPPING + MANUAL OVERRIDE + OPTIONAL PIN) -->
+  <!-- MODAL: ADD / EDIT CHILD PROFILE -->
   <div id="child-modal" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl my-auto">
       <div class="flex items-center justify-between mb-4">
@@ -790,7 +808,6 @@
           </div>
         </div>
 
-        <!-- Age-mapped Stage + Manual Override -->
         <div class="bg-indigo-50/60 border border-indigo-200 rounded-2xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-indigo-900">🎓 Tahap Pendidikan (Ikut Umur / Pilihan Manual)</span>
@@ -872,10 +889,9 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT CORE ENGINE & MODULE BRIDGE (FAIL 1/3 - v4.2)              -->
+  <!-- JAVASCRIPT CORE ENGINE & MODULE BRIDGE (FAIL 1/3 - v4.3)              -->
   <!-- ===================================================================== -->
   <script>
-    // 1. PWA MANIFEST
     (function setupPWA() {
       const manifest = {
         name: "AnakPro - Pengurusan Keluarga & Pembelajaran",
@@ -892,7 +908,6 @@
       document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' })));
     })();
 
-    // 2. CONSTANTS, AGE MAPPING & DEFAULT DATA
     const STORAGE_KEY = 'anakpro_family_data_v1';
     const CONFIG_KEY = 'anakpro_device_config_v1';
     const DAYS_ORDER = ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu', 'Ahad'];
@@ -919,6 +934,7 @@
       parentPin: "1234",
       lastUpdated: new Date().toISOString(),
       screenTimeRules: { weekendBonusMinutes: 45, holidayBonusMinutes: 90 },
+      gamePortalSettings: { enabled: true, blockedGameIds: [] },
       schoolHolidays: [
         { id: "hol_1", name: "Cuti Penggal 1", startDate: "2026-05-23", endDate: "2026-05-31" },
         { id: "hol_2", name: "Cuti Akhir Tahun", startDate: "2026-11-21", endDate: "2026-12-31" }
@@ -958,7 +974,7 @@
           avatar: "👦", theme: "indigo", status: "AKTIF", pin: "",
           stageMode: "AUTO", stage: "Tahap 2", grade: "Tahun 4",
           schoolName: "SK Seksyen 7", kafaName: "KAFA Integrasi Al-Ikhlas",
-          baseScreenTimeMinutes: 60, usedMinutesToday: 0, bonusMinutesToday: 0,
+          baseScreenTimeMinutes: 60, usedMinutesToday: 0, usedSecondsToday: 0, bonusMinutesToday: 0,
           lastUsageDate: new Date().toISOString().slice(0, 10), coins: 120, healthNotes: "Tiada alahan",
           subjects: ["sub_1", "sub_2", "sub_3", "sub_4", "sub_5", "sub_6", "sub_8"],
           remoteControl: { isLocked: false, lockType: "NONE", lockScope: "FULL_APP", customMessage: "" },
@@ -969,7 +985,7 @@
           avatar: "👧", theme: "rose", status: "AKTIF", pin: "",
           stageMode: "AUTO", stage: "Tadika", grade: "Prasekolah (5 Tahun)",
           schoolName: "Tadika Permata Hati", kafaName: "",
-          baseScreenTimeMinutes: 45, usedMinutesToday: 0, bonusMinutesToday: 0,
+          baseScreenTimeMinutes: 45, usedMinutesToday: 0, usedSecondsToday: 0, bonusMinutesToday: 0,
           lastUsageDate: new Date().toISOString().slice(0, 10), coins: 85, healthNotes: "Tiada alahan",
           subjects: ["sub_1", "sub_2", "sub_3", "sub_8"],
           remoteControl: { isLocked: false, lockType: "NONE", lockScope: "FULL_APP", customMessage: "" },
@@ -1001,6 +1017,8 @@
       if (!Array.isArray(data.homeworks)) data.homeworks = [];
       if (!Array.isArray(data.pajskRecords)) data.pajskRecords = [];
       if (!Array.isArray(data.expenses)) data.expenses = [];
+      if (!data.gamePortalSettings) data.gamePortalSettings = { enabled: true, blockedGameIds: [] };
+      if (!Array.isArray(data.gamePortalSettings.blockedGameIds)) data.gamePortalSettings.blockedGameIds = [];
       if (!data.masterLists) data.masterLists = structuredClone(DEFAULT_DATA.masterLists);
       if (!Array.isArray(data.masterLists.subjects)) data.masterLists.subjects = [];
       data.masterLists.subjects.forEach(s => { if (typeof s.resourceUrl !== 'string') s.resourceUrl = ''; });
@@ -1011,6 +1029,9 @@
           if (!c.stage) c.stage = mapAgeToStage(age).stage;
           if (!c.status) c.status = 'AKTIF';
           if (typeof c.pin !== 'string') c.pin = '';
+          if (typeof c.usedSecondsToday !== 'number') {
+            c.usedSecondsToday = Number(c.usedMinutesToday || 0) * 60;
+          }
           if (!c.learning) c.learning = DEFAULT_CHILD_LEARNING();
           else c.learning = { ...DEFAULT_CHILD_LEARNING(), ...c.learning };
           if (!Array.isArray(c.redeemedHistory)) c.redeemedHistory = [];
@@ -1041,7 +1062,7 @@
     let confirmCallback = null;
     let pollingInterval = null;
     let guideBotHistory = [
-      { sender: 'bot', text: "Assalamualaikum! Saya Pembantu Setup & Panduan Ibu Bapa. Klik mana-mana butang di atas atau taip soalan anda (contoh: cara setup Gist, PIN anak, pemetaan umur, atau reset data)." }
+      { sender: 'bot', text: "Assalamualaikum! Saya Pembantu Setup & Panduan Ibu Bapa. Klik mana-mana butang di atas atau taip soalan anda (contoh: cara setup Gist, PIN anak, kategori & penapis umur game, atau reset data)." }
     ];
 
     function saveLocalData(triggerAutoSync = true) {
@@ -1115,7 +1136,7 @@
       setTimeout(() => el.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200'), 2800);
     }
 
-    // 4. DATE, AGE & HOLIDAY ENGINE
+    // 4. DATE, AGE & PERSISTENT SECOND-LEVEL SCREEN TIME ENGINE
     function calculateAge(dobString) {
       if (!dobString) return 7;
       return Math.max(0, Math.floor((Date.now() - new Date(dobString).getTime()) / (1000 * 60 * 60 * 24 * 365.25)));
@@ -1133,11 +1154,27 @@
     function getEffectiveScreenTime(child) {
       const todayStr = new Date().toISOString().slice(0, 10);
       if (child.lastUsageDate !== todayStr) {
-        child.usedMinutesToday = 0; child.bonusMinutesToday = 0; child.lastUsageDate = todayStr;
+        child.usedMinutesToday = 0;
+        child.usedSecondsToday = 0;
+        child.bonusMinutesToday = 0;
+        child.lastUsageDate = todayStr;
+      }
+      if (typeof child.usedSecondsToday !== 'number') {
+        child.usedSecondsToday = Number(child.usedMinutesToday || 0) * 60;
       }
       const ctx = getTodayContext();
       const totalAllowed = Number(child.baseScreenTimeMinutes) + ctx.bonusMinutes + Number(child.bonusMinutesToday || 0);
-      return { totalAllowed, remaining: Math.max(0, totalAllowed - Number(child.usedMinutesToday || 0)), context: ctx };
+      const totalAllowedSeconds = totalAllowed * 60;
+      const remainingSeconds = Math.max(0, totalAllowedSeconds - child.usedSecondsToday);
+      const remaining = Math.ceil(remainingSeconds / 60);
+      return {
+        totalAllowed,
+        totalAllowedSeconds,
+        usedSeconds: child.usedSecondsToday,
+        remainingSeconds,
+        remaining,
+        context: ctx
+      };
     }
 
     // 5. TOAST & SPEECH HELPERS
@@ -1162,6 +1199,7 @@
     window.AnakPro = {
       getData: () => appData,
       getActiveChild,
+      calculateAge,
       save: (sync = true) => saveLocalData(sync),
       toast: showToast,
       awardCoins: awardCoinsToActiveChild,
@@ -1171,7 +1209,7 @@
       confirmAction: requestConfirmation
     };
 
-    // 6. GATEWAY & PIN (OPTIONAL CHILD PIN + PARENT PIN OVERRIDE)
+    // 6. GATEWAY & PIN
     function renderGateway() {
       const grid = document.getElementById('gateway-profiles-grid');
       const ctx = getTodayContext();
@@ -1298,7 +1336,7 @@
     function toggleAdminMode() {
       adminMode = !adminMode;
       applyAdminModeUI();
-      showToast(adminMode ? 'Admin Mode diaktifkan (semua tab & alat teknikal dipaparkan).' : 'Admin Mode disembunyikan (paparan harian ringkas).', 'info');
+      showToast(adminMode ? 'Admin Mode diaktifkan.' : 'Admin Mode disembunyikan.', 'info');
     }
 
     function applyAdminModeUI() {
@@ -1356,6 +1394,8 @@
       const todayStr = new Date().toISOString().slice(0, 10);
       container.innerHTML = appData.children.map(child => {
         const st = getEffectiveScreenTime(child);
+        const remMins = Math.floor(st.remainingSeconds / 60);
+        const remSecs = st.remainingSeconds % 60;
         const isLocked = child.remoteControl?.isLocked;
         const pendingHw = appData.homeworks.filter(h => h.childId === child.id && h.status === 'BELUM').length;
         const solatCount = (child.learning?.solatLogs?.[todayStr] || []).length;
@@ -1368,7 +1408,7 @@
                 <div class="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-2xl">${child.avatar}</div>
                 <div>
                   <h3 class="font-extrabold text-slate-800 text-base">${child.nickname} <span class="text-xs font-normal text-slate-400">(${child.stage} • ${child.grade})</span></h3>
-                  <p class="text-xs text-slate-500">Baki Game: <strong>${st.remaining}/${st.totalAllowed}m</strong> • HW Belum: <strong class="${pendingHw > 0 ? 'text-rose-600' : 'text-emerald-600'}">${pendingHw}</strong></p>
+                  <p class="text-xs text-slate-500">Baki Game: <strong>${remMins}m ${remSecs}s / ${st.totalAllowed}m</strong> • HW Belum: <strong class="${pendingHw > 0 ? 'text-rose-600' : 'text-emerald-600'}">${pendingHw}</strong></p>
                 </div>
               </div>
               <span class="text-[11px] px-2.5 py-1 rounded-full font-extrabold ${isLocked ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
@@ -1458,7 +1498,7 @@
       });
     }
 
-    // 8. OPS (VALIDATION + CONFLICT CHECK + ATTENDANCE + CONFIRMATION) & FINANCE
+    // 8. OPS & FINANCE
     function populateChildDropdown(selectId, includeAll = false) {
       const el = document.getElementById(selectId); if (!el) return;
       const prev = el.value;
@@ -1911,7 +1951,7 @@
       }).join('');
     }
 
-    // 9. CHILD PROFILES (AGE MAPPING + OPTIONAL PIN + CONFIRMATION) & MASTER SETUP
+    // 9. CHILD PROFILES & MASTER SETUP
     function renderParentChildrenProfiles() {
       document.getElementById('parent-children-profiles-grid').innerHTML = appData.children.map(child => {
         const age = calculateAge(child.dob);
@@ -2076,7 +2116,7 @@
             if (idx !== -1) appData.children[idx] = { ...appData.children[idx], ...payload };
           } else {
             appData.children.push({
-              id: 'child_' + Date.now(), ...payload, usedMinutesToday: 0, bonusMinutesToday: 0,
+              id: 'child_' + Date.now(), ...payload, usedMinutesToday: 0, usedSecondsToday: 0, bonusMinutesToday: 0,
               lastUsageDate: new Date().toISOString().slice(0, 10), coins: 0,
               remoteControl: { isLocked: false, lockType: 'NONE', lockScope: 'FULL_APP', customMessage: '' },
               learning: DEFAULT_CHILD_LEARNING(), redeemedHistory: []
@@ -2111,7 +2151,10 @@
         btn.classList.toggle('bg-white', !isA); btn.classList.toggle('text-slate-600', !isA);
         btn.classList.toggle('border', !isA); btn.classList.toggle('border-slate-200', !isA);
       });
-      ['holidays', 'subjects', 'activities', 'expenses', 'rewards'].forEach(s => document.getElementById(`msub-${s}`).classList.toggle('hidden', s !== subName));
+      ['holidays', 'subjects', 'activities', 'expenses', 'rewards', 'gamesctrl'].forEach(s => {
+        const el = document.getElementById(`msub-${s}`);
+        if (el) el.classList.toggle('hidden', s !== subName);
+      });
     }
     function renderMaintenanceAll() {
       document.getElementById('rule-weekend-bonus').value = appData.screenTimeRules.weekendBonusMinutes;
@@ -2136,6 +2179,33 @@
       document.getElementById('list-rewards').innerHTML = appData.masterLists.rewards.map(r => `
         <div class="py-2.5 flex justify-between text-xs sm:text-sm"><div><strong>${r.title}</strong> <span class="text-xs font-extrabold text-amber-600 ml-2">🪙 ${r.cost}</span></div><button onclick="deleteRewardItem('${r.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">Padam</button></div>
       `).join('');
+
+      const portalChk = document.getElementById('cfg-portal-games-enabled');
+      if (portalChk) portalChk.checked = appData.gamePortalSettings?.enabled !== false;
+      const blockedEl = document.getElementById('blocked-games-list');
+      const blockedIds = appData.gamePortalSettings?.blockedGameIds || [];
+      if (blockedEl) {
+        blockedEl.innerHTML = blockedIds.length === 0
+          ? `<p class="text-slate-400 py-2">Tiada permainan portal disekat buat masa ini.</p>`
+          : blockedIds.map(gid => `
+              <div class="py-2 flex items-center justify-between">
+                <span class="font-mono font-bold text-slate-700">${gid}</span>
+                <button onclick="unblockPortalGame('${gid}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold">Buka Sekatan</button>
+              </div>
+            `).join('');
+      }
+    }
+    function savePortalGamesSetting() {
+      const checked = document.getElementById('cfg-portal-games-enabled').checked;
+      appData.gamePortalSettings.enabled = checked;
+      saveLocalData(true);
+      showToast(checked ? 'Portal permainan selamat diaktifkan.' : 'Portal permainan disembunyikan.', 'info');
+    }
+    function unblockPortalGame(gid) {
+      appData.gamePortalSettings.blockedGameIds = (appData.gamePortalSettings.blockedGameIds || []).filter(id => id !== gid);
+      saveLocalData(true);
+      renderMaintenanceAll();
+      showToast('Sekatan permainan dibuka.', 'success');
     }
     function saveScreenTimeRules() {
       const wEl = document.getElementById('rule-weekend-bonus');
@@ -2295,7 +2365,9 @@
       document.getElementById('child-coins-display').textContent = child.coins || 0;
 
       const st = getEffectiveScreenTime(child);
-      document.getElementById('child-screentime-label').textContent = `⏱️ Baki Masa Game Hari Ini: ${st.remaining} / ${st.totalAllowed} minit`;
+      const remMins = Math.floor(st.remainingSeconds / 60);
+      const remSecs = st.remainingSeconds % 60;
+      document.getElementById('child-screentime-label').textContent = `⏱️ Baki Masa Game Hari Ini: ${remMins}m ${String(remSecs).padStart(2, '0')}s / ${st.totalAllowed}m`;
       document.getElementById('child-day-type-badge').textContent = st.context.label;
 
       const isHoliday = st.context.type === 'HOLIDAY';
@@ -2582,7 +2654,7 @@
       });
     }
 
-    // 12. PARENT GUIDE CHATBOT (LOCAL KNOWLEDGE BASE)
+    // 12. PARENT GUIDE CHATBOT
     function generateGuideBotReply(qText) {
       const q = qText.toLowerCase();
       if (q.includes('gist') || q.includes('pat') || q.includes('id') || q.includes('sync') || q.includes('cloud')) {
@@ -2594,13 +2666,13 @@
       if (q.includes('umur') || q.includes('tahap') || q.includes('taska') || q.includes('tadika') || q.includes('universiti')) {
         return "Pemetaan automatik ikut umur: 0–3 tahun (Taska), 4–6 tahun (Tadika), 7–9 tahun (Tahap 1), 10–12 tahun (Tahap 2), 13–15 tahun (Menengah Bawah), 16–17 tahun (Menengah Atas), 18–24 tahun (Universiti), dan lebih 25 tahun (Dewasa). Anda juga boleh pilih 'Pilihan Manual' dalam borang Profil Anak.";
       }
+      if (q.includes('game') || q.includes('kategori') || q.includes('portal') || q.includes('arcade') || q.includes('puzzle')) {
+        return "Zon Permainan menyusun permainan mengikut kategori (Education, Mind & Puzzle, Arcade, dan Portal Selamat GamePix). Permainan ditapis secara automatik mengikut tahap umur anak, dan baki masa disimpan pada paras saat supaya tidak reset apabila halaman di-refresh.";
+      }
       if (q.includes('lock') || q.includes('kunci') || q.includes('cuti') || q.includes('masa') || q.includes('skrin')) {
         return "Di tab 'Kawalan', anda boleh kunci semua atau seorang anak (Makan, Solat, Tidur, atau Stop Game sahaja) dan beri bonus masa (+15m/+30m/+1 Jam). Bonus Hujung Minggu dan Cuti Sekolah dihitung automatik berdasarkan takwim di Master Setup.";
       }
-      if (q.includes('jadual') || q.includes('reset') || q.includes('padam') || q.includes('simpan')) {
-        return "Sistem menyemak pertindihan masa (conflict) semasa menambah jadual mingguan atau kelas ad-hoc, serta memaparkan dialog pengesahan sebelum menyimpan atau memadam data. Gunakan 'Kosongkan Rekod' atau 'Factory Reset' di tab 'Sync & PIN' untuk membersih data ujian.";
-      }
-      return "Saya boleh bantu terangkan mengenai: (1) Setup GitHub Gist & PAT/ID, (2) PIN Anak & PIN Ibu Bapa, (3) Pemetaan Umur ke Tahap Pendidikan, (4) Remote Lock & Bonus Cuti Sekolah, serta (5) Semakan Jadual & Reset Data. Sila nyatakan topik yang anda ingin tahu.";
+      return "Saya boleh bantu terangkan mengenai: (1) Setup GitHub Gist & PAT/ID, (2) PIN Anak & PIN Ibu Bapa, (3) Pemetaan Umur ke Tahap Pendidikan, (4) Kategori & Penapis Umur Permainan, dan (5) Remote Lock & Reset Data.";
     }
 
     function renderGuideBot() {

@@ -1,5 +1,5 @@
 // =========================================================================
-// ANAKPRO — FAIL 2/3: MODUL PEMBELAJARAN & KEROHANIAN (learn.js)
+// ANAKPRO — FAIL 2/3: MODUL PEMBELAJARAN & KEROHANIAN (learn.js - v4.3)
 // Merangkumi: Iqra' 1-6, Al-Quran Cloud API, Solat & Hafazan,
 // Fonik (Bacalah Anakku & Read Easy), KAFA/UPKK & Bahasa Arab (T1-F3)
 // =========================================================================
