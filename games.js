@@ -1,5 +1,5 @@
 // =========================================================================
-// ANAKPRO — FAIL 3/3: ENJIN MASA SKRIN, GANJARAN & PERMAINAN MINDA (games.js v4.12)
+// ANAKPRO — FAIL 3/3: ENJIN MASA SKRIN, GANJARAN & PERMAINAN MINDA (games.js v4.13)
 // Merangkumi:
 // 1. Enjin Masa Skrin Stabil (tiada auto-refresh/timeout semasa bermain & tiada Access Denied)
 // 2. Kategori Lengkap: Education, Simulation, Mind & Puzzle, Arcade
@@ -213,52 +213,103 @@
     };
   }
 
-  function buildPuzzleArtSvgDataUrl(puzzle) {
-    // Generate a high-detail scene SVG so every jigsaw piece displays its exact cropped portion of the artwork
-    const slots = [
-      { x: 110, y: 120, s: 56 },
-      { x: 390, y: 110, s: 44 },
-      { x: 140, y: 310, s: 44 },
-      { x: 410, y: 295, s: 42 },
-      { x: 265, y: 210, s: 78 }
-    ];
-    const p = puzzle.props || [];
-    const elems = slots.map((st, idx) => {
-      const icon = idx === 4 ? puzzle.emoji : (p[idx] || puzzle.emoji);
-      return `<text x="${st.x}" y="${st.y}" font-size="${st.s}" text-anchor="middle" dominant-baseline="central">${icon}</text>`;
-    }).join('');
+  function renderFullPuzzleCanvas(canvas, puzzle) {
+    if (!canvas || !puzzle) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 400" width="520" height="400">
-      <defs>
-        <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="${puzzle.bgFrom}"/>
-          <stop offset="100%" stop-color="${puzzle.bgTo}"/>
-        </linearGradient>
-      </defs>
-      <rect width="520" height="400" fill="url(#bgGrad)"/>
-      <circle cx="440" cy="70" r="95" fill="${puzzle.accent}" opacity="0.16"/>
-      <circle cx="80" cy="340" r="110" fill="#ffffff" opacity="0.22"/>
-      <rect x="24" y="24" width="472" height="352" rx="28" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="4"/>
-      ${elems}
-      <rect x="90" y="344" width="340" height="32" rx="14" fill="#0f172a" fill-opacity="0.55"/>
-      <text x="260" y="365" font-family="sans-serif" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">${puzzle.title}</text>
-    </svg>`;
-    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, puzzle.bgFrom || '#fef3c7');
+    grad.addColorStop(1, puzzle.bgTo || '#fdba74');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Decorative shapes
+    ctx.save();
+    ctx.globalAlpha = 0.18;
+    ctx.fillStyle = puzzle.accent || '#d97706';
+    ctx.beginPath();
+    ctx.arc(w * 0.84, h * 0.18, Math.min(w, h) * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.globalAlpha = 0.25;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(w * 0.15, h * 0.85, Math.min(w, h) * 0.26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Inner frame border
+    ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+    ctx.lineWidth = Math.max(2, w * 0.008);
+    ctx.strokeRect(w * 0.04, h * 0.04, w * 0.92, h * 0.92);
+
+    // Theme emojis placed across scene
+    const placements = [
+      { x: w * 0.22, y: h * 0.30, s: w * 0.11, icon: (puzzle.props && puzzle.props[0]) || puzzle.emoji },
+      { x: w * 0.76, y: h * 0.28, s: w * 0.09, icon: (puzzle.props && puzzle.props[1]) || puzzle.emoji },
+      { x: w * 0.26, y: h * 0.72, s: w * 0.09, icon: (puzzle.props && puzzle.props[2]) || puzzle.emoji },
+      { x: w * 0.76, y: h * 0.70, s: w * 0.09, icon: (puzzle.props && puzzle.props[3]) || puzzle.emoji },
+      { x: w * 0.50, y: h * 0.50, s: w * 0.16, icon: puzzle.emoji }
+    ];
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    placements.forEach(pl => {
+      ctx.font = `${Math.round(pl.s)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+      ctx.fillText(pl.icon, pl.x, pl.y);
+    });
+
+    // Title pill at bottom
+    const pillW = w * 0.66;
+    const pillH = Math.max(20, h * 0.08);
+    const pillX = (w - pillW) / 2;
+    const pillY = h - pillH - h * 0.05;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.62)';
+    ctx.fillRect(pillX, pillY, pillW, pillH);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `bold ${Math.max(10, Math.round(h * 0.036))}px sans-serif`;
+    ctx.fillText(puzzle.title, w / 2, pillY + pillH / 2 + 1);
   }
 
-  function renderJigsawPieceTile(pieceIdx, rows, cols, artUrl, isSmall) {
-    const r = Math.floor(pieceIdx / cols);
-    const c = pieceIdx % cols;
-    const posX = cols > 1 ? (c / (cols - 1)) * 100 : 0;
-    const posY = rows > 1 ? (r / (rows - 1)) * 100 : 0;
-    const bgW = cols * 100;
-    const bgH = rows * 100;
+  function hydrateJigsawCanvases(jg) {
+    if (!jg) return;
+    const { rows, cols } = jg.preset;
+    const srcCanvas = document.createElement('canvas');
+    srcCanvas.width = 520;
+    srcCanvas.height = 400;
+    renderFullPuzzleCanvas(srcCanvas, jg.puzzle);
 
-    return `
-      <div class="w-full h-full relative overflow-hidden" style="background-image: url('${artUrl}'); background-size: ${bgW}% ${bgH}%; background-position: ${posX}% ${posY}%;">
-        ${!isSmall ? `<span class="absolute bottom-0.5 right-1 text-[9px] font-extrabold px-1 rounded bg-black/45 text-white leading-tight">#${pieceIdx + 1}</span>` : ''}
-      </div>
-    `;
+    // Reference preview canvas
+    const refCanvas = document.getElementById('jigsaw-ref-canvas');
+    if (refCanvas) {
+      renderFullPuzzleCanvas(refCanvas, jg.puzzle);
+    }
+
+    // All piece canvases (both board slots & tray tiles)
+    document.querySelectorAll('canvas[data-jigsaw-piece]').forEach(c => {
+      const pieceIdx = Number(c.getAttribute('data-jigsaw-piece'));
+      if (isNaN(pieceIdx)) return;
+      const r = Math.floor(pieceIdx / cols);
+      const col = pieceIdx % cols;
+      const sw = srcCanvas.width / cols;
+      const sh = srcCanvas.height / rows;
+      const sx = col * sw;
+      const sy = r * sh;
+      const ctx = c.getContext('2d');
+      if (ctx) {
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      }
+    });
+  }
+
+  function renderJigsawPieceCanvasTag(pieceIdx, isSmall) {
+    const size = isSmall ? 64 : 110;
+    return `<canvas width="${size}" height="${size}" data-jigsaw-piece="${pieceIdx}" class="w-full h-full block"></canvas>`;
   }
 
   function renderJigsawStudio() {
@@ -268,7 +319,6 @@
 
     const jg = state.jigsaw;
     const { rows, cols, pcs } = jg.preset;
-    const artUrl = buildPuzzleArtSvgDataUrl(jg.puzzle);
     const correctCount = jg.board.reduce((acc, val, idx) => acc + (val === idx ? 1 : 0), 0);
     const isDense = pcs >= 49;
     const themes = Object.keys(JIGSAW_THEMES);
@@ -276,6 +326,15 @@
 
     stage.innerHTML = `
       <div class="space-y-4">
+        <!-- How To Play Banner -->
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl px-4 py-3 text-xs text-indigo-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="font-extrabold">🎮 Cara Bermain:</span>
+            <span>1) Pilih Tema & Bilangan Keping (10–100 pcs). 2) Klik satu keping gambar di <strong>Dulang Keping</strong> (kanan). 3) Klik petak nombor yang sesuai di <strong>Papan Susun</strong> (kiri). Klik petak yang sudah ada keping untuk pindahkan semula ke dulang.</span>
+          </div>
+          <span class="font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full shrink-0">+20 🪙 Selesai</span>
+        </div>
+
         <!-- Theme & Puzzle Selector -->
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -328,9 +387,12 @@
               ${jg.board.map((placedPiece, slotIdx) => {
                 const isMatched = placedPiece === slotIdx;
                 return `
-                  <button type="button" onclick="AnakProGames.clickJigsawBoardSlot(${slotIdx})" class="relative border border-slate-300/70 flex items-center justify-center transition ${placedPiece !== null ? '' : 'hover:bg-indigo-50/80'} ${isMatched ? 'ring-1 ring-inset ring-emerald-400' : ''}">
+                  <button type="button" onclick="AnakProGames.clickJigsawBoardSlot(${slotIdx})" class="relative border border-slate-300/70 flex items-center justify-center transition ${placedPiece !== null ? '' : 'hover:bg-indigo-50/80'} ${isMatched ? 'ring-2 ring-inset ring-emerald-500' : ''}">
                     ${placedPiece !== null
-                      ? renderJigsawPieceTile(placedPiece, rows, cols, artUrl, isDense)
+                      ? `
+                        ${renderJigsawPieceCanvasTag(placedPiece, isDense)}
+                        ${!isDense ? `<span class="absolute bottom-0.5 right-1 text-[9px] font-extrabold px-1 rounded bg-black/50 text-white leading-tight">#${placedPiece + 1}</span>` : ''}
+                      `
                       : `<span class="${isDense ? 'text-[8px]' : 'text-[10px]'} font-bold text-slate-400">${slotIdx + 1}</span>`
                     }
                   </button>
@@ -344,7 +406,7 @@
             <div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-extrabold text-slate-800">🧩 Dulang Keping (${jg.tray.length} baki)</span>
-                ${jg.selectedTrayPiece !== null ? `<span class="text-[11px] font-extrabold text-indigo-600">Keping #${jg.selectedTrayPiece + 1} dipilih</span>` : `<span class="text-[11px] text-slate-400">Pilih keping</span>`}
+                ${jg.selectedTrayPiece !== null ? `<span class="text-[11px] font-extrabold text-indigo-600">Keping #${jg.selectedTrayPiece + 1} dipilih</span>` : `<span class="text-[11px] text-slate-400">Klik keping untuk pilih</span>`}
               </div>
               <div class="max-h-60 overflow-y-auto p-2 bg-slate-50 rounded-xl border border-slate-200 grid grid-cols-5 sm:grid-cols-6 gap-1.5">
                 ${jg.tray.length === 0
@@ -353,7 +415,7 @@
                       const isSel = jg.selectedTrayPiece === pieceIdx;
                       return `
                         <button type="button" onclick="AnakProGames.selectJigsawTrayPiece(${pieceIdx})" class="aspect-square rounded-lg overflow-hidden border-2 transition ${isSel ? 'border-indigo-600 ring-2 ring-indigo-300 scale-105' : 'border-slate-300 hover:border-indigo-400'}">
-                          ${renderJigsawPieceTile(pieceIdx, rows, cols, artUrl, true)}
+                          ${renderJigsawPieceCanvasTag(pieceIdx, true)}
                         </button>
                       `;
                     }).join('')
@@ -362,16 +424,18 @@
             </div>
 
             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center gap-3">
-              <img src="${artUrl}" alt="${jg.puzzle.title}" class="w-24 h-18 rounded-xl border border-slate-300 object-cover shrink-0" />
+              <canvas id="jigsaw-ref-canvas" width="130" height="100" class="w-28 h-20 rounded-xl border border-slate-300 shrink-0 bg-white"></canvas>
               <div class="text-xs space-y-1">
                 <p class="font-extrabold text-slate-800">${jg.puzzle.emoji} ${jg.puzzle.title}</p>
-                <p class="text-[11px] text-slate-500">Rujukan gambar penuh. Lengkapkan kesemua ${pcs} keping untuk ganjaran <strong>+20 🪙</strong>!</p>
+                <p class="text-[11px] text-slate-500">Rujukan gambar penuh. Susun keping #1 hingga #${pcs} ke petak yang sama untuk ganjaran <strong>+20 🪙</strong>!</p>
               </div>
             </div>
           </div>
         </div>
       </div>
     `;
+
+    hydrateJigsawCanvases(jg);
   }
 
   function selectJigsawTheme(themeName) {
@@ -405,7 +469,6 @@
     const jg = state.jigsaw;
     if (!jg) return;
 
-    // If a tray piece is selected, place it into slotIdx (returning any existing slot piece back to tray)
     if (jg.selectedTrayPiece !== null) {
       const incoming = jg.selectedTrayPiece;
       const existing = jg.board[slotIdx];
@@ -421,7 +484,6 @@
       return;
     }
 
-    // Otherwise if slot has a piece, return it to tray
     if (jg.board[slotIdx] !== null) {
       const removed = jg.board[slotIdx];
       jg.board[slotIdx] = null;

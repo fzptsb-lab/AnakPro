@@ -1,3 +1,8 @@
+## Kemaskini v4.13
+- **Fix Gambar Jigsaw Guna HTML5 Canvas (Tiada Lagi Ikon Gambar Rosak):** Menukar *render* gambar rujukan dan setiap potongan keping jigsaw daripada `data:image/svg+xml` kepada lukisan `<canvas>` terus supaya gambar tema, potongan keping, dan panduan cara bermain sentiasa jelas dipaparkan.
+
+---
+
 ## Kemaskini v4.12
 - **Akses Pantas Jigsaw Puzzle Studio di Zon Permainan:** Menambah *banner* pelancaran pantas **🧩 Main Jigsaw Sekarang** di bahagian atas Zon Permainan serta menetapkan `minAge: 0` supaya permainan *Jigsaw Puzzle Studio (10–100 Keping)* sentiasa kelihatan untuk semua profil anak.
 
