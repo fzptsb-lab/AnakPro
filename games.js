@@ -1,5 +1,5 @@
 // =========================================================================
-// ANAKPRO — FAIL 3/3: ENJIN MASA SKRIN, GANJARAN & PERMAINAN MINDA (games.js v4.9)
+// ANAKPRO — FAIL 3/3: ENJIN MASA SKRIN, GANJARAN & PERMAINAN MINDA (games.js v4.11)
 // Merangkumi:
 // 1. Enjin Masa Skrin Stabil (tiada auto-refresh/timeout semasa bermain & tiada Access Denied)
 // 2. Kategori Lengkap: Education, Simulation, Mind & Puzzle, Arcade
@@ -8,7 +8,10 @@
 
 (function () {
   const BUILTIN_GAMES = [
-    // SIMULATION (BARU — MELATIH FOKUS, PERANCANGAN & SEBAB-AKIBAT)
+    // JIGSAW STUDIO MULTI-TEMA (10 PCS - 100 PCS)
+    { id: 'jigsaw_studio', category: 'Mind & Puzzle', minAge: 3, icon: '🧩', title: 'Jigsaw Puzzle Studio (10–100 Keping)', desc: 'Pilih 10 hingga 100 keping mengikut pelbagai tema haiwan, angkasa, kenderaan & alam.', badge: '+20 🪙' },
+
+    // SIMULATION
     { id: 'sim_shop', category: 'Simulation', minAge: 6, icon: '🏪', title: 'Simulasi Juruwang & Kedai', desc: 'Kira jumlah belian & pulangkan baki wang RM dengan tepat.', badge: '+15 🪙' },
     { id: 'sim_garden', category: 'Simulation', minAge: 4, icon: '🌱', title: 'Simulasi Kebun & Fotosintesis', desc: 'Seimbangkan air, cahaya matahari & baja sehingga pokok berbuah.', badge: '+15 🪙' },
     { id: 'sim_circuit', category: 'Simulation', minAge: 7, icon: '⚡', title: 'Simulasi Litar Elektrik', desc: 'Sambung bateri, suis & komponen supaya mentol menyala.', badge: '+15 🪙' },
@@ -30,6 +33,47 @@
     { id: 'math', category: 'Arcade', minAge: 6, icon: '🔢', title: 'Math Speed Run', desc: 'Latihan congak pantas tambah, tolak & darab.', badge: '+10 🪙' },
     { id: 'stroop', category: 'Arcade', minAge: 5, icon: '🎨', title: 'Stroop Color Focus', desc: 'Pilih WARNA tulisan, bukan perkataannya!', badge: '+10 🪙' }
   ];
+
+  // JIGSAW PIECE PRESETS FROM 10 PCS UP TO 100 PCS
+  const JIGSAW_PIECE_PRESETS = [
+    { pcs: 10, rows: 2, cols: 5, label: "10 pcs (2×5)" },
+    { pcs: 16, rows: 4, cols: 4, label: "16 pcs (4×4)" },
+    { pcs: 25, rows: 5, cols: 5, label: "25 pcs (5×5)" },
+    { pcs: 36, rows: 6, cols: 6, label: "36 pcs (6×6)" },
+    { pcs: 49, rows: 7, cols: 7, label: "49 pcs (7×7)" },
+    { pcs: 64, rows: 8, cols: 8, label: "64 pcs (8×8)" },
+    { pcs: 81, rows: 9, cols: 9, label: "81 pcs (9×9)" },
+    { pcs: 100, rows: 10, cols: 10, label: "100 pcs (10×10)" }
+  ];
+
+  // MULTI-THEME JIGSAW CATALOG (EVERY PIECE RENDERS ITS EXACT COORDINATE SLICE OF THE THEME SCENE)
+  const JIGSAW_THEMES = {
+    "Haiwan": [
+      { id: "ani_1", title: "Singa & Savana", emoji: "🦁", bgFrom: "#fef3c7", bgTo: "#fdba74", accent: "#d97706", props: ["🦁", "🦓", "🦒", "🌴", "☀️"] },
+      { id: "ani_2", title: "Hidupan Laut Dalam", emoji: "🐬", bgFrom: "#e0f2fe", bgTo: "#38bdf8", accent: "#0284c7", props: ["🐬", "🐠", "🐙", "🐢", "🪸"] },
+      { id: "ani_3", title: "Hutan Tropika & Burung", emoji: "🦜", bgFrom: "#dcfce7", bgTo: "#4ade80", accent: "#16a34a", props: ["🦜", "🐒", "🦋", "🌿", "🌺"] },
+      { id: "ani_4", title: "Haiwan Kutub Salji", emoji: "🐧", bgFrom: "#f1f5f9", bgTo: "#93c5fd", accent: "#2563eb", props: ["🐧", "🐻‍❄️", "🦭", "❄️", "🏔️"] }
+    ],
+    "Angkasa": [
+      { id: "spc_1", title: "Sistem Suria & Roket", emoji: "🚀", bgFrom: "#1e1b4b", bgTo: "#4c1d95", accent: "#f59e0b", props: ["🚀", "🪐", "🌙", "⭐", "🛸"] },
+      { id: "spc_2", title: "Angkasawan di Bulan", emoji: "👨‍🚀", bgFrom: "#0f172a", bgTo: "#312e81", accent: "#38bdf8", props: ["👨‍🚀", "🌍", "🌟", "☄️", "🛰️"] },
+      { id: "spc_3", title: "Buruj & Galaksi", emoji: "🌌", bgFrom: "#172554", bgTo: "#6b21a8", accent: "#f472b6", props: ["🌌", "✨", "🌞", "🪐", "🌠"] }
+    ],
+    "Kenderaan": [
+      { id: "veh_1", title: "Kereta Api Laju", emoji: "🚄", bgFrom: "#dbeafe", bgTo: "#86efac", accent: "#059669", props: ["🚄", "🚉", "🛤️", "⛰️", "☁️"] },
+      { id: "veh_2", title: "Kapal Layar & Pelabuhan", emoji: "⛵", bgFrom: "#cffafe", bgTo: "#60a5fa", accent: "#0369a1", props: ["⛵", "⚓", "🏝️", "🌊", "☀️"] },
+      { id: "veh_3", title: "Bomba & Penyelamat Kota", emoji: "🚒", bgFrom: "#fee2e2", bgTo: "#fde68a", accent: "#dc2626", props: ["🚒", "🚓", "🚑", "🏙️", "🚦"] }
+    ],
+    "Alam & Taman": [
+      { id: "nat_1", title: "Taman Bunga Pelangi", emoji: "🌷", bgFrom: "#fce7f3", bgTo: "#fef08a", accent: "#db2777", props: ["🌷", "🌈", "🐝", "🌻", "🏡"] },
+      { id: "nat_2", title: "Air Terjun & Rimba", emoji: "🏞️", bgFrom: "#d1fae5", bgTo: "#7dd3fc", accent: "#0d9488", props: ["🏞️", "🌲", "🦌", "🪨", "💧"] },
+      { id: "nat_3", title: "Sawah Padi & Matahari Terbit", emoji: "🌾", bgFrom: "#fef9c3", bgTo: "#86efac", accent: "#ca8a04", props: ["🌾", "🌅", "🐦", "🏡", "🎋"] }
+    ],
+    "Sains & Robotik": [
+      { id: "sci_1", title: "Makmal Robot Pintar", emoji: "🤖", bgFrom: "#e0e7ff", bgTo: "#99f6e4", accent: "#4f46e5", props: ["🤖", "🔬", "⚡", "🧪", "💡"] },
+      { id: "sci_2", title: "Tenaga Solar & Hijau", emoji: "🔋", bgFrom: "#ecfccb", bgTo: "#a7f3d0", accent: "#15803d", props: ["🔋", "☀️", "🌬️", "🌱", "♻️"] }
+    ]
+  };
 
   const KSSR_KSSM_QUIZ = [
     { subj: "Matematik KSSR", q: "Berapakah hasil darab 12 × 8?", opts: ["86", "96", "106", "88"], ans: 1 },
@@ -133,35 +177,328 @@
     simGarden: null,
     simCircuit: null,
     simCity: null,
+    jigsaw: null,
     activePortalGame: null,
     feedGamesCache: null,
     feedLoading: false
   };
 
 
-  // VERIFIED GAMEPIX v2 JSON FEED LOADER (USES EXACT item.url & item.banner_image FROM API — ZERO MISMATCHED SLUGS)
-  const BLOCKED_RAW_CATEGORIES = ["shooting", "horror", "zombie", "shooter", "fighting", "adult", "casino", "gambling", "gun", "kill", "blood", "war"];
 
-  function mapFeedCategoryToAnakPro(rawCategory, title) {
-    const c = `${rawCategory || ""} ${title || ""}`.toLowerCase();
-    if (BLOCKED_RAW_CATEGORIES.some(bad => c.includes(bad))) return null;
-    if (c.includes("educat") || c.includes("word") || c.includes("math") || c.includes("learn") || c.includes("kids") || c.includes("quiz") || c.includes("spell")) {
+  // =======================================================================
+  // JIGSAW PUZZLE STUDIO (10 PCS UP TO 100 PCS • MULTI-THEME • TRUE TILE SLICING)
+  // =======================================================================
+  function setupJigsawStudio(themeName = null, puzzleId = null, presetObj = null) {
+    const themes = Object.keys(JIGSAW_THEMES);
+    const activeTheme = themeName && JIGSAW_THEMES[themeName] ? themeName : (state.jigsaw?.theme || themes[0]);
+    const list = JIGSAW_THEMES[activeTheme];
+    const activePuzzle = (puzzleId && list.find(p => p.id === puzzleId)) || list[0];
+    const preset = presetObj || state.jigsaw?.preset || JIGSAW_PIECE_PRESETS[0]; // default 10 pcs (2x5)
+
+    const totalPieces = preset.rows * preset.cols;
+    // Create shuffled tray pieces (indices 0 .. totalPieces-1)
+    const tray = Array.from({ length: totalPieces }, (_, idx) => idx).sort(() => Math.random() - 0.5);
+    // Board slots: null means empty slot for index slotIdx
+    const board = Array.from({ length: totalPieces }, () => null);
+
+    state.jigsaw = {
+      theme: activeTheme,
+      puzzle: activePuzzle,
+      preset,
+      selectedTrayPiece: null,
+      tray,
+      board,
+      moves: 0,
+      solvedNotified: false
+    };
+  }
+
+  function buildPuzzleArtSvgDataUrl(puzzle) {
+    // Generate a high-detail scene SVG so every jigsaw piece displays its exact cropped portion of the artwork
+    const slots = [
+      { x: 110, y: 120, s: 56 },
+      { x: 390, y: 110, s: 44 },
+      { x: 140, y: 310, s: 44 },
+      { x: 410, y: 295, s: 42 },
+      { x: 265, y: 210, s: 78 }
+    ];
+    const p = puzzle.props || [];
+    const elems = slots.map((st, idx) => {
+      const icon = idx === 4 ? puzzle.emoji : (p[idx] || puzzle.emoji);
+      return `<text x="${st.x}" y="${st.y}" font-size="${st.s}" text-anchor="middle" dominant-baseline="central">${icon}</text>`;
+    }).join('');
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 400" width="520" height="400">
+      <defs>
+        <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${puzzle.bgFrom}"/>
+          <stop offset="100%" stop-color="${puzzle.bgTo}"/>
+        </linearGradient>
+      </defs>
+      <rect width="520" height="400" fill="url(#bgGrad)"/>
+      <circle cx="440" cy="70" r="95" fill="${puzzle.accent}" opacity="0.16"/>
+      <circle cx="80" cy="340" r="110" fill="#ffffff" opacity="0.22"/>
+      <rect x="24" y="24" width="472" height="352" rx="28" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="4"/>
+      ${elems}
+      <rect x="90" y="344" width="340" height="32" rx="14" fill="#0f172a" fill-opacity="0.55"/>
+      <text x="260" y="365" font-family="sans-serif" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">${puzzle.title}</text>
+    </svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  function renderJigsawPieceTile(pieceIdx, rows, cols, artUrl, isSmall) {
+    const r = Math.floor(pieceIdx / cols);
+    const c = pieceIdx % cols;
+    const posX = cols > 1 ? (c / (cols - 1)) * 100 : 0;
+    const posY = rows > 1 ? (r / (rows - 1)) * 100 : 0;
+    const bgW = cols * 100;
+    const bgH = rows * 100;
+
+    return `
+      <div class="w-full h-full relative overflow-hidden" style="background-image: url('${artUrl}'); background-size: ${bgW}% ${bgH}%; background-position: ${posX}% ${posY}%;">
+        ${!isSmall ? `<span class="absolute bottom-0.5 right-1 text-[9px] font-extrabold px-1 rounded bg-black/45 text-white leading-tight">#${pieceIdx + 1}</span>` : ''}
+      </div>
+    `;
+  }
+
+  function renderJigsawStudio() {
+    const stage = document.getElementById('active-game-stage');
+    if (!stage) return;
+    if (!state.jigsaw) setupJigsawStudio();
+
+    const jg = state.jigsaw;
+    const { rows, cols, pcs } = jg.preset;
+    const artUrl = buildPuzzleArtSvgDataUrl(jg.puzzle);
+    const correctCount = jg.board.reduce((acc, val, idx) => acc + (val === idx ? 1 : 0), 0);
+    const isDense = pcs >= 49;
+    const themes = Object.keys(JIGSAW_THEMES);
+    const themePuzzles = JIGSAW_THEMES[jg.theme] || [];
+
+    stage.innerHTML = `
+      <div class="space-y-4">
+        <!-- Theme & Puzzle Selector -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5">
+              ${themes.map(th => `
+                <button type="button" onclick="AnakProGames.selectJigsawTheme('${th}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${jg.theme === th ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50'}">
+                  ${th}
+                </button>
+              `).join('')}
+            </div>
+            <span class="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">
+              Tepat: ${correctCount} / ${pcs} Keping
+            </span>
+          </div>
+
+          <!-- Puzzles within selected theme -->
+          <div class="flex flex-wrap gap-2">
+            ${themePuzzles.map(pz => `
+              <button type="button" onclick="AnakProGames.selectJigsawPuzzle('${pz.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${jg.puzzle.id === pz.id ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-emerald-50'}">
+                ${pz.emoji} ${pz.title}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Piece Count Selector: 10 pcs up to 100 pcs -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-extrabold text-slate-600 mr-1">Bilangan Keping (10–100):</span>
+              ${JIGSAW_PIECE_PRESETS.map(pr => `
+                <button type="button" onclick="AnakProGames.selectJigsawPieces(${pr.pcs})" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${jg.preset.pcs === pr.pcs ? 'bg-amber-400 text-slate-900 shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-amber-50'}">
+                  ${pr.label}
+                </button>
+              `).join('')}
+            </div>
+            <button type="button" onclick="AnakProGames.shuffleJigsaw()" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-extrabold">
+              🔀 Kocok Semula
+            </button>
+          </div>
+        </div>
+
+        <!-- Board & Tray Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <!-- Target Board -->
+          <div class="lg:col-span-7 bg-slate-100 border-2 border-slate-300 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs font-extrabold text-slate-700">
+              <span>🖼️ Papan Susun (${rows}×${cols} = ${pcs} Keping)</span>
+              <span class="text-[11px] text-slate-500">Klik keping di kanan, lalu klik petak papan</span>
+            </div>
+            <div class="w-full aspect-[4/3] rounded-xl overflow-hidden border border-slate-300 bg-white grid" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr)); grid-template-rows: repeat(${rows}, minmax(0, 1fr));">
+              ${jg.board.map((placedPiece, slotIdx) => {
+                const isMatched = placedPiece === slotIdx;
+                return `
+                  <button type="button" onclick="AnakProGames.clickJigsawBoardSlot(${slotIdx})" class="relative border border-slate-300/70 flex items-center justify-center transition ${placedPiece !== null ? '' : 'hover:bg-indigo-50/80'} ${isMatched ? 'ring-1 ring-inset ring-emerald-400' : ''}">
+                    ${placedPiece !== null
+                      ? renderJigsawPieceTile(placedPiece, rows, cols, artUrl, isDense)
+                      : `<span class="${isDense ? 'text-[8px]' : 'text-[10px]'} font-bold text-slate-400">${slotIdx + 1}</span>`
+                    }
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Piece Tray & Reference Preview -->
+          <div class="lg:col-span-5 space-y-3">
+            <div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-800">🧩 Dulang Keping (${jg.tray.length} baki)</span>
+                ${jg.selectedTrayPiece !== null ? `<span class="text-[11px] font-extrabold text-indigo-600">Keping #${jg.selectedTrayPiece + 1} dipilih</span>` : `<span class="text-[11px] text-slate-400">Pilih keping</span>`}
+              </div>
+              <div class="max-h-60 overflow-y-auto p-2 bg-slate-50 rounded-xl border border-slate-200 grid grid-cols-5 sm:grid-cols-6 gap-1.5">
+                ${jg.tray.length === 0
+                  ? `<p class="col-span-5 text-center text-xs text-emerald-700 font-bold py-4">Semua keping telah diletakkan ke papan!</p>`
+                  : jg.tray.map(pieceIdx => {
+                      const isSel = jg.selectedTrayPiece === pieceIdx;
+                      return `
+                        <button type="button" onclick="AnakProGames.selectJigsawTrayPiece(${pieceIdx})" class="aspect-square rounded-lg overflow-hidden border-2 transition ${isSel ? 'border-indigo-600 ring-2 ring-indigo-300 scale-105' : 'border-slate-300 hover:border-indigo-400'}">
+                          ${renderJigsawPieceTile(pieceIdx, rows, cols, artUrl, true)}
+                        </button>
+                      `;
+                    }).join('')
+                }
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center gap-3">
+              <img src="${artUrl}" alt="${jg.puzzle.title}" class="w-24 h-18 rounded-xl border border-slate-300 object-cover shrink-0" />
+              <div class="text-xs space-y-1">
+                <p class="font-extrabold text-slate-800">${jg.puzzle.emoji} ${jg.puzzle.title}</p>
+                <p class="text-[11px] text-slate-500">Rujukan gambar penuh. Lengkapkan kesemua ${pcs} keping untuk ganjaran <strong>+20 🪙</strong>!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function selectJigsawTheme(themeName) {
+    setupJigsawStudio(themeName, null, state.jigsaw?.preset);
+    renderJigsawStudio();
+  }
+
+  function selectJigsawPuzzle(puzzleId) {
+    setupJigsawStudio(state.jigsaw?.theme, puzzleId, state.jigsaw?.preset);
+    renderJigsawStudio();
+  }
+
+  function selectJigsawPieces(pcs) {
+    const found = JIGSAW_PIECE_PRESETS.find(x => x.pcs === Number(pcs)) || JIGSAW_PIECE_PRESETS[0];
+    setupJigsawStudio(state.jigsaw?.theme, state.jigsaw?.puzzle?.id, found);
+    renderJigsawStudio();
+  }
+
+  function shuffleJigsaw() {
+    setupJigsawStudio(state.jigsaw?.theme, state.jigsaw?.puzzle?.id, state.jigsaw?.preset);
+    renderJigsawStudio();
+  }
+
+  function selectJigsawTrayPiece(pieceIdx) {
+    if (!state.jigsaw) return;
+    state.jigsaw.selectedTrayPiece = state.jigsaw.selectedTrayPiece === pieceIdx ? null : pieceIdx;
+    renderJigsawStudio();
+  }
+
+  function clickJigsawBoardSlot(slotIdx) {
+    const jg = state.jigsaw;
+    if (!jg) return;
+
+    // If a tray piece is selected, place it into slotIdx (returning any existing slot piece back to tray)
+    if (jg.selectedTrayPiece !== null) {
+      const incoming = jg.selectedTrayPiece;
+      const existing = jg.board[slotIdx];
+      jg.tray = jg.tray.filter(x => x !== incoming);
+      if (existing !== null && existing !== undefined) {
+        jg.tray.push(existing);
+      }
+      jg.board[slotIdx] = incoming;
+      jg.selectedTrayPiece = null;
+      jg.moves++;
+      checkJigsawCompletion();
+      renderJigsawStudio();
+      return;
+    }
+
+    // Otherwise if slot has a piece, return it to tray
+    if (jg.board[slotIdx] !== null) {
+      const removed = jg.board[slotIdx];
+      jg.board[slotIdx] = null;
+      jg.tray.push(removed);
+      jg.moves++;
+      renderJigsawStudio();
+    }
+  }
+
+  function checkJigsawCompletion() {
+    const jg = state.jigsaw;
+    if (!jg || jg.solvedNotified) return;
+    const allCorrect = jg.board.every((val, idx) => val === idx);
+    if (allCorrect) {
+      jg.solvedNotified = true;
+      window.AnakPro.awardCoins(20, `Tahniah! Jigsaw ${jg.puzzle.title} (${jg.preset.pcs} keping) siap dipasang!`);
+    }
+  }
+
+  // STRICT ALLOWLIST + BLOCKLIST GAMEPIX v2 JSON FEED LOADER (NO CATCH-ALL DUMPING)
+  const BLOCKED_KEYWORDS = [
+    "shooting", "shoot", "horror", "zombie", "shooter", "fighting", "fight",
+    "adult", "casino", "gambling", "gun", "weapon", "weapons", "kill", "blood",
+    "war", "army", "armies", "combat", "convoy", "sniper", "assassin", "mafia",
+    "gangster", "terror", "battle", "tank", "missile", "bomb", "violence", "slash"
+  ];
+
+  function isSafeKidGame(rawCategory, title, desc) {
+    const combined = `${rawCategory || ""} ${title || ""} ${desc || ""}`.toLowerCase();
+    if (BLOCKED_KEYWORDS.some(bad => new RegExp(`\b${bad}\b`, "i").test(combined) || combined.includes(bad))) {
+      return false;
+    }
+    return true;
+  }
+
+  function mapFeedCategoryToAnakPro(rawCategory, title, desc) {
+    if (!isSafeKidGame(rawCategory, title, desc)) return null;
+    const cat = String(rawCategory || "").toLowerCase().trim();
+    const titleLower = String(title || "").toLowerCase();
+
+    // Education allowlist
+    if (
+      cat.includes("educat") || cat.includes("word") || cat.includes("math") ||
+      cat.includes("learn") || cat.includes("kids") || cat.includes("quiz") ||
+      cat.includes("spell") || cat.includes("coloring") || cat.includes("drawing")
+    ) {
       return "Education";
     }
-    if (c.includes("puzzle") || c.includes("board") || c.includes("brain") || c.includes("logic") || c.includes("card") || c.includes("strateg") || c.includes("chess") || c.includes("sudoku") || c.includes("mahjong") || c.includes("block")) {
+
+    // Mind & Puzzle allowlist (strictly puzzle/board/memory/jigsaw/logic/word)
+    if (
+      cat.includes("puzzle") || cat.includes("board") || cat.includes("brain") ||
+      cat.includes("logic") || cat.includes("memory") || cat.includes("jigsaw") ||
+      cat.includes("mahjong") || cat.includes("sudoku") || cat.includes("chess") ||
+      titleLower.includes("puzzle") || titleLower.includes("jigsaw") || titleLower.includes("sudoku") || titleLower.includes("memory")
+    ) {
       return "Mind & Puzzle";
     }
-    if (c.includes("arcade") || c.includes("sport") || c.includes("runner") || c.includes("casual") || c.includes("adventure") || c.includes("racing")) {
+
+    // Arcade allowlist (strictly casual/sports/runner/bubble/match/stack)
+    if (
+      cat.includes("sport") || cat.includes("runner") || cat.includes("casual") ||
+      cat.includes("arcade") || cat.includes("bubble") || cat.includes("match")
+    ) {
       return "Arcade";
     }
-    return "Mind & Puzzle";
+
+    // Do NOT dump uncategorized or other genres into Mind & Puzzle
+    return null;
   }
 
   function inferMinAgeFromFeed(rawCategory, title) {
     const text = `${rawCategory || ""} ${title || ""}`.toLowerCase();
-    if (text.includes("kids") || text.includes("coloring") || text.includes("toddler") || text.includes("animal") || text.includes("baby")) return 3;
-    if (text.includes("chess") || text.includes("sudoku") || text.includes("strateg") || text.includes("2048") || text.includes("mahjong")) return 7;
-    return 6;
+    if (text.includes("kids") || text.includes("coloring") || text.includes("toddler") || text.includes("animal") || text.includes("baby") || text.includes("memory")) return 3;
+    if (text.includes("puzzle") || text.includes("jigsaw") || text.includes("bubble") || text.includes("match")) return 5;
+    if (text.includes("chess") || text.includes("sudoku") || text.includes("2048") || text.includes("mahjong")) return 8;
+    return 7;
   }
 
   async function loadGamePixFeedIfNeeded(forceReload = false) {
@@ -176,7 +513,8 @@
       const mapped = [];
       for (const item of rawItems) {
         if (!item || !item.url || !item.title) continue;
-        const mappedCat = mapFeedCategoryToAnakPro(item.category, item.title);
+        const desc = item.description || item.desc || "";
+        const mappedCat = mapFeedCategoryToAnakPro(item.category, item.title, desc);
         if (!mappedCat) continue;
         const minAge = inferMinAgeFromFeed(item.category, item.title);
         mapped.push({
@@ -462,6 +800,7 @@
       if (state.activeGame === 'sim_shop') renderSimShop();
       if (state.activeGame === 'sim_garden') renderSimGarden();
       if (state.activeGame === 'sim_circuit') renderSimCircuit();
+      if (state.activeGame === 'jigsaw_studio') renderJigsawStudio();
       if (state.activeGame === 'sim_city') renderSimCity();
       if (state.activeGame === 'quiz') renderQuizGame();
       if (state.activeGame === 'jawi') renderJawiGame();
@@ -569,6 +908,7 @@
     if (gameId === 'sim_shop') setupSimShop();
     if (gameId === 'sim_garden') setupSimGarden();
     if (gameId === 'sim_circuit') setupSimCircuit();
+    if (gameId === 'jigsaw_studio') setupJigsawStudio();
     if (gameId === 'sim_city') setupSimCity();
     if (gameId === 'quiz') { state.quizIdx = Math.floor(Math.random() * KSSR_KSSM_QUIZ.length); state.quizScore = 0; }
     if (gameId === 'jawi') setupJawiRound(0);
@@ -1231,7 +1571,7 @@
     launchGame, launchPortalGame, reloadFeed, exitGame,
     addShopNote, resetShopChange, submitShopChange,
     actGarden, toggleCircuit, completeCircuitSim, actCity,
-    ansQuiz, pickSentenceWord, resetSentence, checkSentence,
+    ansQuiz, selectJigsawTheme, selectJigsawPuzzle, selectJigsawPieces, shuffleJigsaw, selectJigsawTrayPiece, clickJigsawBoardSlot, pickSentenceWord, resetSentence, checkSentence,
     ansPattern, pickJawiTile, resetJawi, checkJawi, ansArabic,
     ansQawaid, ansMath, flipCard, ansStroop, guessLogic
   };

@@ -1,3 +1,13 @@
+## Kemaskini v4.11
+- **Fix Penapisan Ketat Katalog GamePix (Tiada Lagi *Catch-All*):** Membuang `return "Mind & Puzzle"` pada akhir pemetaan kategori dan memperketat senarai sekatan (*war, army, combat, weapons, convoy, shooting, horror*) supaya hanya permainan yang benar-benar sepadan dengan kategori *Education*, *Mind & Puzzle*, atau *Arcade* serta sesuai untuk kanak-kanak dipaparkan.
+
+---
+
+## Kemaskini v4.10
+- **Jigsaw Puzzle Studio (10 Keping hingga 100 Keping + Pelbagai Tema):** Menambah permainan *Jigsaw Puzzle Studio* dengan pilihan **10, 16, 25, 36, 49, 64, 81, hingga 100 keping** merentasi pelbagai tema (*Haiwan*, *Angkasa*, *Kenderaan*, *Alam & Taman*, dan *Sains & Robotik*) dengan potongan gambar tepat mengikut koordinat petak serta ganjaran *Coins*.
+
+---
+
 ## Kemaskini v4.9
 - **Bank 20 Soalan Matematik KSSR Setiap Tahun (120 Soalan) + Pagination 5 Soalan/Page:** Setiap tahun (Tahun 1 hingga Tahun 6) kini mempunyai **20 soalan berstruktur** yang dibahagikan kepada **4 halaman (5 soalan setiap halaman)** lengkap dengan semakan jawapan dan jalan kerja, selain **Mod Rawak Tanpa Had**.
 - **Screen 2 (Sifir & Makmal Visual) Dinamik Mengikut Tahun:** Kandungan makmal visual di bawah jadual sifir kini berubah secara automatik mengikut tahun yang dipilih (Tahun 1 hingga Tahun 6).
