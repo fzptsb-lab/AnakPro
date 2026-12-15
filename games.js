@@ -1,5 +1,5 @@
 // =========================================================================
-// ANAKPRO — FAIL 3/3: ENJIN MASA SKRIN, GANJARAN & PERMAINAN MINDA (games.js v4.11)
+// ANAKPRO — FAIL 3/3: ENJIN MASA SKRIN, GANJARAN & PERMAINAN MINDA (games.js v4.12)
 // Merangkumi:
 // 1. Enjin Masa Skrin Stabil (tiada auto-refresh/timeout semasa bermain & tiada Access Denied)
 // 2. Kategori Lengkap: Education, Simulation, Mind & Puzzle, Arcade
@@ -9,7 +9,7 @@
 (function () {
   const BUILTIN_GAMES = [
     // JIGSAW STUDIO MULTI-TEMA (10 PCS - 100 PCS)
-    { id: 'jigsaw_studio', category: 'Mind & Puzzle', minAge: 3, icon: '🧩', title: 'Jigsaw Puzzle Studio (10–100 Keping)', desc: 'Pilih 10 hingga 100 keping mengikut pelbagai tema haiwan, angkasa, kenderaan & alam.', badge: '+20 🪙' },
+    { id: 'jigsaw_studio', category: 'Mind & Puzzle', minAge: 0, icon: '🧩', title: 'Jigsaw Puzzle Studio (10–100 Keping)', desc: 'Pilih 10 hingga 100 keping mengikut pelbagai tema haiwan, angkasa, kenderaan & alam.', badge: '+20 🪙' },
 
     // SIMULATION
     { id: 'sim_shop', category: 'Simulation', minAge: 6, icon: '🏪', title: 'Simulasi Juruwang & Kedai', desc: 'Kira jumlah belian & pulangkan baki wang RM dengan tepat.', badge: '+15 🪙' },
@@ -833,6 +833,20 @@
           <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full self-start sm:self-center">
             🛡️ Ditapis Umur: ${age} Tahun (${child.stage})
           </span>
+        </div>
+
+        <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 text-white rounded-2xl p-4 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-3xl shrink-0">🧩</div>
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full">Baharu • 10 hingga 100 Keping</span>
+              <h4 class="font-extrabold text-sm sm:text-base mt-1">Jigsaw Puzzle Studio (Pelbagai Tema: Haiwan, Angkasa, Kenderaan, Alam & Sains)</h4>
+              <p class="text-xs text-indigo-100">Pilih 10, 16, 25, 36, 49, 64, 81 atau 100 keping dan kumpul +20 🪙.</p>
+            </div>
+          </div>
+          <button type="button" onclick="AnakProGames.launchGame('jigsaw_studio')" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-extrabold shadow-sm shrink-0">
+            🧩 Main Jigsaw Sekarang
+          </button>
         </div>
 
         <div class="space-y-3">

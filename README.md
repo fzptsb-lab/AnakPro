@@ -1,3 +1,8 @@
+## Kemaskini v4.12
+- **Akses Pantas Jigsaw Puzzle Studio di Zon Permainan:** Menambah *banner* pelancaran pantas **🧩 Main Jigsaw Sekarang** di bahagian atas Zon Permainan serta menetapkan `minAge: 0` supaya permainan *Jigsaw Puzzle Studio (10–100 Keping)* sentiasa kelihatan untuk semua profil anak.
+
+---
+
 ## Kemaskini v4.11
 - **Fix Penapisan Ketat Katalog GamePix (Tiada Lagi *Catch-All*):** Membuang `return "Mind & Puzzle"` pada akhir pemetaan kategori dan memperketat senarai sekatan (*war, army, combat, weapons, convoy, shooting, horror*) supaya hanya permainan yang benar-benar sepadan dengan kategori *Education*, *Mind & Puzzle*, atau *Arcade* serta sesuai untuk kanak-kanak dipaparkan.
 
