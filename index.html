@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AnakPro" />
-  <title>AnakPro v4.14 — Pengurusan & Pembelajaran Keluarga</title>
+  <title>AnakPro v4.15 — Pengurusan & Pembelajaran Keluarga</title>
 
   <link rel="manifest" id="pwa-manifest" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -99,9 +99,75 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- VIEW 0: FIRST-TIME / NEW DEVICE GIST SETUP ONBOARDING                -->
+  <!-- ===================================================================== -->
+  <div id="view-onboarding" class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white p-4 sm:p-6">
+    <div class="max-w-4xl mx-auto w-full flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-indigo-500 flex items-center justify-center text-xl shadow-lg">🎓</div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight">AnakPro</span>
+          <span class="block text-[11px] text-indigo-300">Persediaan Peranti Baharu &amp; GitHub Gist</span>
+        </div>
+      </div>
+      <span class="text-[11px] px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 font-bold">
+        Peranti / Cache Baharu Dikesan
+      </span>
+    </div>
+
+    <div class="max-w-3xl mx-auto w-full my-auto py-6">
+      <div class="bg-slate-900/90 border border-slate-700/80 rounded-3xl p-5 sm:p-8 shadow-2xl space-y-6">
+        <div class="space-y-1.5">
+          <h1 class="text-xl sm:text-3xl font-extrabold">Selamat Datang ke AnakPro</h1>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Sistem mengesan peranti atau <em>cache</em> baharu. Sila tetapkan <strong>GitHub Gist</strong> terlebih dahulu untuk menyambung atau mencipta pangkalan data keluarga anda (tiada data contoh/dummy dimuatkan).
+          </p>
+        </div>
+
+        <!-- Quick Step Guide -->
+        <div class="bg-indigo-950/60 border border-indigo-500/30 rounded-2xl p-4 text-xs text-indigo-100 space-y-1.5">
+          <p class="font-extrabold text-amber-300">📖 Panduan Pantas Setup GitHub Gist:</p>
+          <p>1. Pastikan anda mempunyai <strong>GitHub Personal Access Token (PAT)</strong> dengan skop <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">gist</code>.</p>
+          <p>2. Masukkan PAT dan <strong>Gist ID</strong> sedia ada untuk memuatkan data sedia ada, ATAU masukkan PAT sahaja dan tekan <strong>✨ Auto-Cipta Gist Baharu</strong>.</p>
+          <p>3. Jika Gist kosong / tiada pangkalan data, pangkalan data kosong akan dimulakan dengan <strong>PIN Lalai Ibu Bapa: 1234</strong>.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-200 mb-1">GitHub Personal Access Token (PAT)</label>
+            <input type="password" id="ob-github-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full rounded-xl bg-slate-800 border border-slate-600 focus:border-indigo-400 px-3.5 py-2.5 text-sm font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-200 mb-1">Gist ID (Pilihan jika ada Gist sedia ada)</label>
+            <input type="text" id="ob-github-gist-id" placeholder="Contoh: 8f4a9b2c3d1e5f6a7b8c9d0e" class="w-full rounded-xl bg-slate-800 border border-slate-600 focus:border-indigo-400 px-3.5 py-2.5 text-sm font-mono text-white" />
+          </div>
+        </div>
+
+        <div id="ob-status-box" class="hidden text-xs rounded-2xl p-3.5 border"></div>
+
+        <div class="flex flex-col sm:flex-row flex-wrap gap-2.5 pt-1">
+          <button type="button" onclick="onboardingConnectOrLoadGist()" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold shadow-md transition">
+            ☁️ Sambung &amp; Muat Gist
+          </button>
+          <button type="button" onclick="onboardingCreateNewGist()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold shadow-md transition">
+            ✨ Auto-Cipta Gist Baharu
+          </button>
+          <button type="button" onclick="onboardingStartFreshLocal()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs sm:text-sm font-bold transition">
+            💻 Mula Kosong Tanpa Gist (PIN: 1234)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center text-xs text-slate-400">
+      AnakPro v4.15 • PIN Lalai Ibu Bapa (Pangkalan Data Baharu): <span class="font-mono font-bold text-amber-300">1234</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- VIEW 1: PROFILE GATEWAY ("SIAPA GUNA?")                               -->
   <!-- ===================================================================== -->
-  <div id="view-gateway" class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-indigo-900 via-slate-900 to-purple-950 text-white p-6">
+  <div id="view-gateway" class="hidden min-h-screen flex flex-col justify-between bg-gradient-to-br from-indigo-900 via-slate-900 to-purple-950 text-white p-6">
     <div class="flex justify-between items-center max-w-4xl mx-auto w-full">
       <div class="flex items-center gap-2.5">
         <div class="w-10 h-10 rounded-xl bg-indigo-500 flex items-center justify-center text-xl shadow-lg">🎓</div>
@@ -114,6 +180,7 @@
         <span id="gateway-sync-badge" class="text-xs px-3 py-1.5 rounded-full bg-white/10 text-slate-300 flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-amber-400"></span> Lokal
         </span>
+        <button onclick="openOnboardingSetup()" title="Tetapan GitHub Gist" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-xs font-bold">☁️ Gist Setup</button>
         <button onclick="pullFromGist(true)" title="Muat Turun Data Terkini dari Cloud" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition text-sm">🔄</button>
       </div>
     </div>
@@ -128,7 +195,7 @@
     </div>
 
     <div class="text-center text-xs text-slate-400">
-      AnakPro v4.14 • Sistem Lengkap (PWA + GitHub Gist + Pembelajaran + Zon Permainan & Portal Selamat)
+      AnakPro v4.15 • Sistem Lengkap (PWA + GitHub Gist + Pembelajaran + Zon Permainan & Portal Selamat)
     </div>
   </div>
 
@@ -889,7 +956,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT CORE ENGINE & MODULE BRIDGE (FAIL 1/3 - v4.14)              -->
+  <!-- JAVASCRIPT CORE ENGINE & MODULE BRIDGE (FAIL 1/3 - v4.15)              -->
   <!-- ===================================================================== -->
   <script>
     (function setupPWA() {
@@ -930,15 +997,15 @@
       solatLogs: {}, hafazanStatus: {}, amaliSolatDone: []
     });
 
+    const SETUP_DONE_KEY = 'anakpro_setup_completed_v415';
+
     const DEFAULT_DATA = {
       parentPin: "1234",
+      isNewDatabase: true,
       lastUpdated: new Date().toISOString(),
       screenTimeRules: { weekendBonusMinutes: 45, holidayBonusMinutes: 90 },
       gamePortalSettings: { enabled: true, blockedGameIds: [] },
-      schoolHolidays: [
-        { id: "hol_1", name: "Cuti Penggal 1", startDate: "2026-05-23", endDate: "2026-05-31" },
-        { id: "hol_2", name: "Cuti Akhir Tahun", startDate: "2026-11-21", endDate: "2026-12-31" }
-      ],
+      schoolHolidays: [],
       masterLists: {
         subjects: [
           { id: "sub_1", name: "Bahasa Melayu", category: "Tahap 1 / Rendah", resourceUrl: "" },
@@ -968,46 +1035,12 @@
           { id: "rew_3", title: "Beli Buku Cerita / Komik Pilihan", cost: 400 }
         ]
       },
-      children: [
-        {
-          id: "child_demo_1", fullName: "Ahmad Rayyan (Contoh)", nickname: "Abang", dob: "2016-04-12",
-          avatar: "👦", theme: "indigo", status: "AKTIF", pin: "",
-          stageMode: "AUTO", stage: "Tahap 2", grade: "Tahun 4",
-          schoolName: "SK Seksyen 7", kafaName: "KAFA Integrasi Al-Ikhlas",
-          baseScreenTimeMinutes: 60, usedMinutesToday: 0, usedSecondsToday: 0, bonusMinutesToday: 0,
-          lastUsageDate: new Date().toISOString().slice(0, 10), coins: 120, healthNotes: "Tiada alahan",
-          subjects: ["sub_1", "sub_2", "sub_3", "sub_4", "sub_5", "sub_6", "sub_8"],
-          remoteControl: { isLocked: false, lockType: "NONE", lockScope: "FULL_APP", customMessage: "" },
-          learning: DEFAULT_CHILD_LEARNING(), redeemedHistory: []
-        },
-        {
-          id: "child_demo_2", fullName: "Nur Aisyah (Contoh)", nickname: "Adik", dob: "2021-08-20",
-          avatar: "👧", theme: "rose", status: "AKTIF", pin: "",
-          stageMode: "AUTO", stage: "Tadika", grade: "Prasekolah (5 Tahun)",
-          schoolName: "Tadika Permata Hati", kafaName: "",
-          baseScreenTimeMinutes: 45, usedMinutesToday: 0, usedSecondsToday: 0, bonusMinutesToday: 0,
-          lastUsageDate: new Date().toISOString().slice(0, 10), coins: 85, healthNotes: "Tiada alahan",
-          subjects: ["sub_1", "sub_2", "sub_3", "sub_8"],
-          remoteControl: { isLocked: false, lockType: "NONE", lockScope: "FULL_APP", customMessage: "" },
-          learning: DEFAULT_CHILD_LEARNING(), redeemedHistory: []
-        }
-      ],
-      timetables: [
-        { id: "tt_demo_1", childId: "child_demo_1", day: "Isnin", type: "SEKOLAH", subjectName: "Matematik", startTime: "07:40", endTime: "08:40" },
-        { id: "tt_demo_2", childId: "child_demo_1", day: "Isnin", type: "KAFA", subjectName: "KAFA - Jawi & Khat", startTime: "14:30", endTime: "15:30" }
-      ],
-      adhocClasses: [
-        { id: "ah_demo_1", childId: "child_demo_1", activityName: "Kelas Renang", dayOrDate: "Setiap Sabtu", time: "09:00 - 10:30", location: "Kolam Renang Seksyen 7", coach: "Coach Azman", note: "Bawa goggle", attendance: "Hadir" }
-      ],
-      homeworks: [
-        { id: "hw_demo_1", childId: "child_demo_1", subjectName: "Matematik", title: "Buku Aktiviti m/s 42-43 (Pecahan)", dueDate: new Date(Date.now() + 86400000).toISOString().slice(0, 10), note: "Tunjuk jalan kerja", status: "BELUM", rewarded: false, createdBy: "PARENT" }
-      ],
-      pajskRecords: [
-        { id: "pj_demo_1", childId: "child_demo_1", category: "Sukan & Permainan", activityName: "Bola Sepak", roleOrAchievement: "Naib Johan", level: "Zon / Daerah", date: "2026-07-15", note: "Sijil dalam fail biru" }
-      ],
-      expenses: [
-        { id: "ex_demo_1", childId: "child_demo_1", categoryName: "Yuran Bulanan KAFA", description: "Yuran KAFA Bulan Semasa", amount: 40, dueDate: new Date().toISOString().slice(0, 10), status: "SUDAH", receiptRef: "RES-001" }
-      ]
+      children: [],
+      timetables: [],
+      adhocClasses: [],
+      homeworks: [],
+      pajskRecords: [],
+      expenses: []
     };
 
     function ensureAllData(data) {
@@ -2734,6 +2767,7 @@
         onConfirm: () => {
           appData.children = []; appData.timetables = []; appData.adhocClasses = [];
           appData.homeworks = []; appData.pajskRecords = []; appData.expenses = [];
+          appData.isNewDatabase = true;
           saveLocalData(true); renderParentChildrenProfiles(); showToast('Rekod dikosongkan.', 'info');
         }
       });
@@ -2807,15 +2841,140 @@
       askGuideBot(txt);
     }
 
+    function setOnboardingStatus(msg, isError = false) {
+      const box = document.getElementById('ob-status-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.className = isError
+        ? 'text-xs rounded-2xl p-3.5 border bg-rose-950/80 border-rose-500/50 text-rose-200 font-semibold'
+        : 'text-xs rounded-2xl p-3.5 border bg-emerald-950/70 border-emerald-500/40 text-emerald-200 font-semibold';
+      box.classList.remove('hidden');
+    }
+
+    function openOnboardingSetup() {
+      document.getElementById('view-gateway').classList.add('hidden');
+      document.getElementById('view-parent').classList.add('hidden');
+      document.getElementById('view-child').classList.add('hidden');
+      document.getElementById('view-onboarding').classList.remove('hidden');
+      document.getElementById('ob-github-token').value = deviceConfig.githubToken || '';
+      document.getElementById('ob-github-gist-id').value = deviceConfig.gistId || '';
+    }
+
+    function completeSetupAndEnterGateway(showDefaultPinNotice = false) {
+      localStorage.setItem(SETUP_DONE_KEY, '1');
+      document.getElementById('view-onboarding').classList.add('hidden');
+      document.getElementById('view-gateway').classList.remove('hidden');
+      renderGateway();
+      if (showDefaultPinNotice) {
+        showToast('Pangkalan data baharu sedia. PIN Lalai Ibu Bapa: 1234', 'info');
+      }
+    }
+
+    async function onboardingConnectOrLoadGist() {
+      const token = document.getElementById('ob-github-token').value.trim();
+      const rawGist = document.getElementById('ob-github-gist-id').value.trim();
+      const gistId = normalizeGistId(rawGist);
+      if (!token) {
+        setOnboardingStatus('Sila masukkan GitHub Personal Access Token (PAT) terlebih dahulu.', true);
+        return;
+      }
+      if (!gistId) {
+        setOnboardingStatus('Masukkan Gist ID jika ingin memuatkan Gist sedia ada, atau klik "Auto-Cipta Gist Baharu".', true);
+        return;
+      }
+      setOnboardingStatus('Menghubungi GitHub Gist & menyemak pangkalan data...');
+      try {
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}?t=${Date.now()}`, {
+          headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const r = await res.json();
+        deviceConfig = { githubToken: token, gistId, lastSync: new Date().toISOString() };
+        localStorage.setItem(CONFIG_KEY, JSON.stringify(deviceConfig));
+
+        const fc = r.files?.['family_data.json']?.content;
+        let isFreshDb = true;
+        if (fc) {
+          const parsed = JSON.parse(fc);
+          if (parsed && Array.isArray(parsed.children)) {
+            appData = ensureAllData(parsed);
+            if (!appData.parentPin) appData.parentPin = "1234";
+            isFreshDb = Boolean(parsed.isNewDatabase) || (appData.children.length === 0 && appData.timetables.length === 0 && appData.expenses.length === 0);
+          }
+        } else {
+          appData = ensureAllData(structuredClone(DEFAULT_DATA));
+          await pushToGist(false);
+        }
+        appData.isNewDatabase = isFreshDb;
+        saveLocalData(false);
+        completeSetupAndEnterGateway(isFreshDb);
+      } catch (err) {
+        setOnboardingStatus(`Gagal memuatkan Gist (${err.message || 'Ralat'}). Semak PAT & Gist ID.`, true);
+      }
+    }
+
+    async function onboardingCreateNewGist() {
+      const token = document.getElementById('ob-github-token').value.trim();
+      if (!token) {
+        setOnboardingStatus('Sila masukkan GitHub PAT dahulu untuk mencipta Secret Gist baharu.', true);
+        return;
+      }
+      setOnboardingStatus('Sedang mencipta Secret Gist baharu (pangkalan data kosong, PIN lalai: 1234)...');
+      try {
+        appData = ensureAllData(structuredClone(DEFAULT_DATA));
+        appData.parentPin = "1234";
+        appData.isNewDatabase = true;
+        const res = await fetch('https://api.github.com/gists', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            description: 'AnakPro Family Education Database',
+            public: false,
+            files: { 'family_data.json': { content: JSON.stringify(appData, null, 2) } }
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const r = await res.json();
+        deviceConfig = { githubToken: token, gistId: normalizeGistId(r.id), lastSync: new Date().toISOString() };
+        localStorage.setItem(CONFIG_KEY, JSON.stringify(deviceConfig));
+        saveLocalData(false);
+        completeSetupAndEnterGateway(true);
+      } catch (err) {
+        setOnboardingStatus(`Gagal mencipta Gist baharu (${err.message || 'Ralat'}).`, true);
+      }
+    }
+
+    function onboardingStartFreshLocal() {
+      requestConfirmation({
+        title: 'Mula Tanpa GitHub Gist?',
+        message: 'Pangkalan data kosong akan dimulakan pada peranti ini (tiada data contoh). PIN Lalai Ibu Bapa ialah 1234.',
+        okText: 'Ya, Mula (PIN: 1234)',
+        onConfirm: () => {
+          appData = ensureAllData(structuredClone(DEFAULT_DATA));
+          appData.parentPin = "1234";
+          appData.isNewDatabase = true;
+          saveLocalData(false);
+          completeSetupAndEnterGateway(true);
+        }
+      });
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('button:not([type])').forEach(b => b.setAttribute('type', 'button'));
+      const setupDone = localStorage.getItem(SETUP_DONE_KEY) === '1';
+      if (!setupDone) {
+        openOnboardingSetup();
+        return;
+      }
+      document.getElementById('view-onboarding').classList.add('hidden');
+      document.getElementById('view-gateway').classList.remove('hidden');
       renderGateway();
       if (deviceConfig.githubToken && deviceConfig.gistId) pullFromGist(false);
     });
   </script>
 
   <!-- MODULAR EXTENSIONS (FAIL 2/3 & FAIL 3/3) -->
-  <script src="learn.js?v=4.14"></script>
-  <script src="games.js?v=4.14"></script>
+  <script src="learn.js?v=4.15"></script>
+  <script src="games.js?v=4.15"></script>
 </body>
 </html>

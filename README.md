@@ -1,3 +1,9 @@
+## Kemaskini v4.15
+- **Aliran Setup GitHub Gist untuk Peranti / Cache Baharu:** Pengguna kali pertama atau peranti/*cache* baharu akan dibawa ke skrin **Persediaan Peranti Baharu & GitHub Gist** terlebih dahulu (panduan setup, muat Gist sedia ada, atau auto-cipta Secret Gist baharu) sebelum membuka senarai profil.
+- **Tiada Data Dummy & PIN Lalai `1234` untuk Pangkalan Data Baharu:** Pangkalan data baharu bermula kosong tanpa data contoh (*dummy data*) dan memaparkan peringatan **PIN Lalai Ibu Bapa: `1234`** apabila tiada pangkalan data sedia ada.
+
+---
+
 ## Kemaskini v4.14
 - **Gambar Berbeza Mengikut Pilihan Keping (10–100 pcs) & Tema:** Menambah 8 gambar berbeza bagi setiap tema supaya menukar bilangan keping (10 hingga 100 pcs) atau memilih gambar lain dalam tema yang sama akan memaparkan gambar teka-teki yang berbeza.
 - **Saiz Papan Susun & Gambar Rujukan Penuh Diperbesarkan:** Memperbesarkan *Papan Susun* (`lg:col-span-8`, `min-h-[380px] sm:min-h-[460px]`) dan *Gambar Rujukan Penuh* supaya lebih jelas dilihat.
