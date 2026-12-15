@@ -1,5 +1,5 @@
 // =========================================================================
-// ANAKPRO — FAIL 3/3: ENJIN MASA SKRIN, GANJARAN & PERMAINAN MINDA (games.js v4.13)
+// ANAKPRO — FAIL 3/3: ENJIN MASA SKRIN, GANJARAN & PERMAINAN MINDA (games.js v4.14)
 // Merangkumi:
 // 1. Enjin Masa Skrin Stabil (tiada auto-refresh/timeout semasa bermain & tiada Access Denied)
 // 2. Kategori Lengkap: Education, Simulation, Mind & Puzzle, Arcade
@@ -46,32 +46,57 @@
     { pcs: 100, rows: 10, cols: 10, label: "100 pcs (10×10)" }
   ];
 
-  // MULTI-THEME JIGSAW CATALOG (EVERY PIECE RENDERS ITS EXACT COORDINATE SLICE OF THE THEME SCENE)
+  // MULTI-THEME JIGSAW CATALOG (8 DISTINCT SCENES PER THEME SO EVERY PIECE COUNT & PUZZLE HAS ITS OWN PICTURE)
   const JIGSAW_THEMES = {
     "Haiwan": [
-      { id: "ani_1", title: "Singa & Savana", emoji: "🦁", bgFrom: "#fef3c7", bgTo: "#fdba74", accent: "#d97706", props: ["🦁", "🦓", "🦒", "🌴", "☀️"] },
-      { id: "ani_2", title: "Hidupan Laut Dalam", emoji: "🐬", bgFrom: "#e0f2fe", bgTo: "#38bdf8", accent: "#0284c7", props: ["🐬", "🐠", "🐙", "🐢", "🪸"] },
-      { id: "ani_3", title: "Hutan Tropika & Burung", emoji: "🦜", bgFrom: "#dcfce7", bgTo: "#4ade80", accent: "#16a34a", props: ["🦜", "🐒", "🦋", "🌿", "🌺"] },
-      { id: "ani_4", title: "Haiwan Kutub Salji", emoji: "🐧", bgFrom: "#f1f5f9", bgTo: "#93c5fd", accent: "#2563eb", props: ["🐧", "🐻‍❄️", "🦭", "❄️", "🏔️"] }
+      { id: "ani_1", title: "Singa & Savana", emoji: "🦁", bgFrom: "#fef3c7", bgTo: "#fb923c", accent: "#d97706", props: ["🦁", "🦓", "🦒", "🌴", "☀️"] },
+      { id: "ani_2", title: "Hidupan Laut Dalam", emoji: "🐬", bgFrom: "#e0f2fe", bgTo: "#0284c7", accent: "#0369a1", props: ["🐬", "🐠", "🐙", "🐢", "🪸"] },
+      { id: "ani_3", title: "Hutan Tropika & Burung", emoji: "🦜", bgFrom: "#dcfce7", bgTo: "#16a34a", accent: "#15803d", props: ["🦜", "🐒", "🦋", "🌿", "🌺"] },
+      { id: "ani_4", title: "Haiwan Kutub Salji", emoji: "🐧", bgFrom: "#f8fafc", bgTo: "#60a5fa", accent: "#2563eb", props: ["🐧", "🐻‍❄️", "🦭", "❄️", "🏔️"] },
+      { id: "ani_5", title: "Ladang Ternakan Ceria", emoji: "🐄", bgFrom: "#fef9c3", bgTo: "#84cc16", accent: "#4d7c0f", props: ["🐄", "🐓", "🐑", "🚜", "🌾"] },
+      { id: "ani_6", title: "Dinosaurus Prasejarah", emoji: "🦕", bgFrom: "#d1fae5", bgTo: "#f59e0b", accent: "#b45309", props: ["🦕", "🦖", "🌋", "🥚", "🌴"] },
+      { id: "ani_7", title: "Kucing & Anak Anjing", emoji: "🐱", bgFrom: "#fce7f3", bgTo: "#c084fc", accent: "#7e22ce", props: ["🐱", "🐶", "🐰", "🧶", "🐾"] },
+      { id: "ani_8", title: "Burung Hantu Malam", emoji: "🦉", bgFrom: "#1e1b4b", bgTo: "#6366f1", accent: "#eab308", props: ["🦉", "🦇", "🌙", "🌲", "⭐"] }
     ],
     "Angkasa": [
-      { id: "spc_1", title: "Sistem Suria & Roket", emoji: "🚀", bgFrom: "#1e1b4b", bgTo: "#4c1d95", accent: "#f59e0b", props: ["🚀", "🪐", "🌙", "⭐", "🛸"] },
-      { id: "spc_2", title: "Angkasawan di Bulan", emoji: "👨‍🚀", bgFrom: "#0f172a", bgTo: "#312e81", accent: "#38bdf8", props: ["👨‍🚀", "🌍", "🌟", "☄️", "🛰️"] },
-      { id: "spc_3", title: "Buruj & Galaksi", emoji: "🌌", bgFrom: "#172554", bgTo: "#6b21a8", accent: "#f472b6", props: ["🌌", "✨", "🌞", "🪐", "🌠"] }
+      { id: "spc_1", title: "Sistem Suria & Roket", emoji: "🚀", bgFrom: "#1e1b4b", bgTo: "#7e22ce", accent: "#f59e0b", props: ["🚀", "🪐", "🌙", "⭐", "🛸"] },
+      { id: "spc_2", title: "Angkasawan di Bulan", emoji: "👨‍🚀", bgFrom: "#0f172a", bgTo: "#2563eb", accent: "#38bdf8", props: ["👨‍🚀", "🌍", "🌟", "☄️", "🛰️"] },
+      { id: "spc_3", title: "Buruj & Galaksi", emoji: "🌌", bgFrom: "#172554", bgTo: "#db2777", accent: "#f472b6", props: ["🌌", "✨", "🌞", "🪐", "🌠"] },
+      { id: "spc_4", title: "Stesen Angkasa Antarabangsa", emoji: "🛰️", bgFrom: "#020617", bgTo: "#0d9488", accent: "#2dd4bf", props: ["🛰️", "🌎", "🛸", "📡", "✨"] },
+      { id: "spc_5", title: "Hujan Meteor & Komet", emoji: "☄️", bgFrom: "#1e293b", bgTo: "#ea580c", accent: "#fbbf24", props: ["☄️", "🌑", "🪐", "🔥", "🌟"] },
+      { id: "spc_6", title: "Planet Merah Marikh", emoji: "🔴", bgFrom: "#450a0a", bgTo: "#dc2626", accent: "#fca5a5", props: ["🔴", "🤖", "🛸", "🪨", "🌌"] },
+      { id: "spc_7", title: "Gerhana Matahari", emoji: "Eclipse", bgFrom: "#09090b", bgTo: "#f59e0b", accent: "#fde047", props: ["🌑", "☀️", "✨", "🌙", "🪐"] },
+      { id: "spc_8", title: "Kapal Angkasa Masa Depan", emoji: "🛸", bgFrom: "#1e1b4b", bgTo: "#06b6d4", accent: "#67e8f9", props: ["🛸", "🚀", "👾", "🪐", "⭐"] }
     ],
     "Kenderaan": [
-      { id: "veh_1", title: "Kereta Api Laju", emoji: "🚄", bgFrom: "#dbeafe", bgTo: "#86efac", accent: "#059669", props: ["🚄", "🚉", "🛤️", "⛰️", "☁️"] },
-      { id: "veh_2", title: "Kapal Layar & Pelabuhan", emoji: "⛵", bgFrom: "#cffafe", bgTo: "#60a5fa", accent: "#0369a1", props: ["⛵", "⚓", "🏝️", "🌊", "☀️"] },
-      { id: "veh_3", title: "Bomba & Penyelamat Kota", emoji: "🚒", bgFrom: "#fee2e2", bgTo: "#fde68a", accent: "#dc2626", props: ["🚒", "🚓", "🚑", "🏙️", "🚦"] }
+      { id: "veh_1", title: "Kereta Api Laju", emoji: "🚄", bgFrom: "#dbeafe", bgTo: "#34d399", accent: "#059669", props: ["🚄", "🚉", "🛤️", "⛰️", "☁️"] },
+      { id: "veh_2", title: "Kapal Layar & Pelabuhan", emoji: "⛵", bgFrom: "#cffafe", bgTo: "#2563eb", accent: "#0369a1", props: ["⛵", "⚓", "🏝️", "🌊", "☀️"] },
+      { id: "veh_3", title: "Bomba & Penyelamat Kota", emoji: "🚒", bgFrom: "#fee2e2", bgTo: "#fbbf24", accent: "#dc2626", props: ["🚒", "🚓", "🚑", "🏙️", "🚦"] },
+      { id: "veh_4", title: "Kapal Terbang & Awan", emoji: "✈️", bgFrom: "#e0f2fe", bgTo: "#818cf8", accent: "#4f46e5", props: ["✈️", "🛫", "☁️", "🌤️", "🧳"] },
+      { id: "veh_5", title: "Bas Sekolah Ceria", emoji: "🚌", bgFrom: "#fef08a", bgTo: "#f97316", accent: "#c2410c", props: ["🚌", "🏫", "🎒", "🚦", "🌳"] },
+      { id: "veh_6", title: "Kapal Selam Lautan", emoji: "🚤", bgFrom: "#0891b2", bgTo: "#1e3a8a", accent: "#67e8f9", props: ["🚤", "🐠", "⚓", "🌊", "🦀"] },
+      { id: "veh_7", title: "Trak Kargo & Jambatan", emoji: "🚚", bgFrom: "#ffedd5", bgTo: "#94a3b8", accent: "#475569", props: ["🚚", "🌉", "🏗️", "📦", "⛰️"] },
+      { id: "veh_8", title: "Belon Udara Panas", emoji: "🎈", bgFrom: "#fae8ff", bgTo: "#7dd3fc", accent: "#c026d3", props: ["🎈", "🏔️", "☁️", "🌈", "☀️"] }
     ],
     "Alam & Taman": [
-      { id: "nat_1", title: "Taman Bunga Pelangi", emoji: "🌷", bgFrom: "#fce7f3", bgTo: "#fef08a", accent: "#db2777", props: ["🌷", "🌈", "🐝", "🌻", "🏡"] },
-      { id: "nat_2", title: "Air Terjun & Rimba", emoji: "🏞️", bgFrom: "#d1fae5", bgTo: "#7dd3fc", accent: "#0d9488", props: ["🏞️", "🌲", "🦌", "🪨", "💧"] },
-      { id: "nat_3", title: "Sawah Padi & Matahari Terbit", emoji: "🌾", bgFrom: "#fef9c3", bgTo: "#86efac", accent: "#ca8a04", props: ["🌾", "🌅", "🐦", "🏡", "🎋"] }
+      { id: "nat_1", title: "Taman Bunga Pelangi", emoji: "🌷", bgFrom: "#fce7f3", bgTo: "#facc15", accent: "#db2777", props: ["🌷", "🌈", "🐝", "🌻", "🏡"] },
+      { id: "nat_2", title: "Air Terjun & Rimba", emoji: "🏞️", bgFrom: "#d1fae5", bgTo: "#0284c7", accent: "#0d9488", props: ["🏞️", "🌲", "🦌", "🪨", "💧"] },
+      { id: "nat_3", title: "Sawah Padi & Matahari Terbit", emoji: "🌾", bgFrom: "#fef9c3", bgTo: "#4ade80", accent: "#ca8a04", props: ["🌾", "🌅", "🐦", "🏡", "🎋"] },
+      { id: "nat_4", title: "Pantai Pasir Putih", emoji: "🏖️", bgFrom: "#fef3c7", bgTo: "#06b6d4", accent: "#0891b2", props: ["🏖️", "🌴", "🌊", "🦀", "⛱️"] },
+      { id: "nat_5", title: "Gunung & Lembah Hijau", emoji: "🏔️", bgFrom: "#e2e8f0", bgTo: "#22c55e", accent: "#15803d", props: ["🏔️", "🌲", "🏕️", "🐐", "☁️"] },
+      { id: "nat_6", title: "Dusun Buah-Buahan", emoji: "🍓", bgFrom: "#ffe4e6", bgTo: "#a3e635", accent: "#e11d48", props: ["🍓", "🍉", "🍍", "🍊", "🌳"] },
+      { id: "nat_7", title: "Tasik Tenang & Angsa", emoji: "🦢", bgFrom: "#e0e7ff", bgTo: "#6ee7b7", accent: "#059669", props: ["🦢", "🌸", "🌿", "🛶", "🌄"] },
+      { id: "nat_8", title: "Musim Luruh & Daun Emas", emoji: "🍂", bgFrom: "#ffedd5", bgTo: "#f59e0b", accent: "#b45309", props: ["🍂", "🍁", "🐿️", "🌰", "🪵"] }
     ],
     "Sains & Robotik": [
-      { id: "sci_1", title: "Makmal Robot Pintar", emoji: "🤖", bgFrom: "#e0e7ff", bgTo: "#99f6e4", accent: "#4f46e5", props: ["🤖", "🔬", "⚡", "🧪", "💡"] },
-      { id: "sci_2", title: "Tenaga Solar & Hijau", emoji: "🔋", bgFrom: "#ecfccb", bgTo: "#a7f3d0", accent: "#15803d", props: ["🔋", "☀️", "🌬️", "🌱", "♻️"] }
+      { id: "sci_1", title: "Makmal Robot Pintar", emoji: "🤖", bgFrom: "#e0e7ff", bgTo: "#2dd4bf", accent: "#4f46e5", props: ["🤖", "🔬", "⚡", "🧪", "💡"] },
+      { id: "sci_2", title: "Tenaga Solar & Hijau", emoji: "🔋", bgFrom: "#ecfccb", bgTo: "#10b981", accent: "#15803d", props: ["🔋", "☀️", "🌬️", "🌱", "♻️"] },
+      { id: "sci_3", title: "Eksperimen Kimia & Mikroskop", emoji: "🔬", bgFrom: "#f3e8ff", bgTo: "#38bdf8", accent: "#7c3aed", props: ["🔬", "🧪", "🧲", "🧬", "💡"] },
+      { id: "sci_4", title: "Kincir Angin & Tenaga Bersih", emoji: "🌬️", bgFrom: "#cffafe", bgTo: "#86efac", accent: "#0284c7", props: ["🌬️", "⚡", "🏡", "🌻", "🔋"] },
+      { id: "sci_5", title: "Penerokaan Dasar Laut", emoji: "🧭", bgFrom: "#dbeafe", bgTo: "#1d4ed8", accent: "#1e40af", props: ["🧭", "🤿", "🐠", "🗺️", "⚓"] },
+      { id: "sci_6", title: "Pameran Roket & Satelit", emoji: "📡", bgFrom: "#ede9fe", bgTo: "#f472b6", accent: "#9333ea", props: ["📡", "🚀", "🛰️", "💻", "⭐"] },
+      { id: "sci_7", title: "Rumah Hijau Pintar", emoji: "🌿", bgFrom: "#dcfce7", bgTo: "#14b8a6", accent: "#0f766e", props: ["🌿", "💧", "☀️", "🍅", "🌡️"] },
+      { id: "sci_8", title: "Litar Elektrik & Mentol", emoji: "💡", bgFrom: "#fef9c3", bgTo: "#60a5fa", accent: "#d97706", props: ["💡", "🔋", "⚡", "🔌", "🧲"] }
     ]
   };
 
@@ -376,14 +401,14 @@
         </div>
 
         <!-- Board & Tray Layout -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <!-- Target Board -->
-          <div class="lg:col-span-7 bg-slate-100 border-2 border-slate-300 rounded-2xl p-3 space-y-2">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Target Board (Larger) -->
+          <div class="lg:col-span-8 bg-slate-100 border-2 border-slate-300 rounded-2xl p-3.5 space-y-2.5">
             <div class="flex items-center justify-between text-xs font-extrabold text-slate-700">
               <span>🖼️ Papan Susun (${rows}×${cols} = ${pcs} Keping)</span>
               <span class="text-[11px] text-slate-500">Klik keping di kanan, lalu klik petak papan</span>
             </div>
-            <div class="w-full aspect-[4/3] rounded-xl overflow-hidden border border-slate-300 bg-white grid" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr)); grid-template-rows: repeat(${rows}, minmax(0, 1fr));">
+            <div class="w-full min-h-[380px] sm:min-h-[460px] aspect-[4/3] rounded-xl overflow-hidden border border-slate-300 bg-white grid" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr)); grid-template-rows: repeat(${rows}, minmax(0, 1fr));">
               ${jg.board.map((placedPiece, slotIdx) => {
                 const isMatched = placedPiece === slotIdx;
                 return `
@@ -401,8 +426,8 @@
             </div>
           </div>
 
-          <!-- Piece Tray & Reference Preview -->
-          <div class="lg:col-span-5 space-y-3">
+          <!-- Piece Tray & Larger Reference Preview -->
+          <div class="lg:col-span-4 space-y-3.5">
             <div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-extrabold text-slate-800">🧩 Dulang Keping (${jg.tray.length} baki)</span>
@@ -423,12 +448,13 @@
               </div>
             </div>
 
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center gap-3">
-              <canvas id="jigsaw-ref-canvas" width="130" height="100" class="w-28 h-20 rounded-xl border border-slate-300 shrink-0 bg-white"></canvas>
-              <div class="text-xs space-y-1">
-                <p class="font-extrabold text-slate-800">${jg.puzzle.emoji} ${jg.puzzle.title}</p>
-                <p class="text-[11px] text-slate-500">Rujukan gambar penuh. Susun keping #1 hingga #${pcs} ke petak yang sama untuk ganjaran <strong>+20 🪙</strong>!</p>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-extrabold text-slate-800">${jg.puzzle.emoji} Gambar Penuh: ${jg.puzzle.title}</p>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700">${pcs} pcs</span>
               </div>
+              <canvas id="jigsaw-ref-canvas" width="440" height="320" class="w-full aspect-[4/3] rounded-xl border border-slate-300 bg-white block"></canvas>
+              <p class="text-[11px] text-slate-500">Susun keping #1 hingga #${pcs} ke petak yang sama untuk ganjaran <strong>+20 🪙</strong>!</p>
             </div>
           </div>
         </div>
@@ -449,8 +475,12 @@
   }
 
   function selectJigsawPieces(pcs) {
-    const found = JIGSAW_PIECE_PRESETS.find(x => x.pcs === Number(pcs)) || JIGSAW_PIECE_PRESETS[0];
-    setupJigsawStudio(state.jigsaw?.theme, state.jigsaw?.puzzle?.id, found);
+    const pIdx = JIGSAW_PIECE_PRESETS.findIndex(x => x.pcs === Number(pcs));
+    const found = pIdx >= 0 ? JIGSAW_PIECE_PRESETS[pIdx] : JIGSAW_PIECE_PRESETS[0];
+    const activeTheme = state.jigsaw?.theme || Object.keys(JIGSAW_THEMES)[0];
+    const list = JIGSAW_THEMES[activeTheme] || [];
+    const nextPuzzle = list.length > 0 ? list[(pIdx >= 0 ? pIdx : 0) % list.length] : null;
+    setupJigsawStudio(activeTheme, nextPuzzle ? nextPuzzle.id : null, found);
     renderJigsawStudio();
   }
 
