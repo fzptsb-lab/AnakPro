@@ -1,5 +1,5 @@
 // =========================================================================
-// ANAKPRO — FAIL 3/3: ENJIN MASA SKRIN, GANJARAN & PERMAINAN MINDA (games.js v4.8)
+// ANAKPRO — FAIL 3/3: ENJIN MASA SKRIN, GANJARAN & PERMAINAN MINDA (games.js v4.9)
 // Merangkumi:
 // 1. Enjin Masa Skrin Stabil (tiada auto-refresh/timeout semasa bermain & tiada Access Denied)
 // 2. Kategori Lengkap: Education, Simulation, Mind & Puzzle, Arcade
@@ -139,32 +139,19 @@
   };
 
 
-  // SAFE CATEGORY MAPPER & AGE FILTER FOR GAMEPIX FEED + FALLBACK CATALOG
-  const FALLBACK_FEED_GAMES = [
-    { id: "fb_1", title: "Coloring Book Kids", category: "Education", rawCat: "Kids", minAge: 3, url: "https://play.gamepix.com/coloring-book/embed?sid=1", thumb: "" },
-    { id: "fb_2", title: "Animal Jigsaw Puzzle", category: "Mind & Puzzle", rawCat: "Puzzle", minAge: 4, url: "https://play.gamepix.com/jigsaw-puzzle/embed?sid=1", thumb: "" },
-    { id: "fb_3", title: "Number Merge 2048", category: "Mind & Puzzle", rawCat: "Puzzle", minAge: 7, url: "https://play.gamepix.com/2048/embed?sid=1", thumb: "" },
-    { id: "fb_4", title: "Sudoku Classic", category: "Mind & Puzzle", rawCat: "Board", minAge: 7, url: "https://play.gamepix.com/sudoku-classic/embed?sid=1", thumb: "" },
-    { id: "fb_5", title: "Master Chess", category: "Mind & Puzzle", rawCat: "Board", minAge: 8, url: "https://play.gamepix.com/chess-classic/embed?sid=1", thumb: "" },
-    { id: "fb_6", title: "Word Finder Pro", category: "Education", rawCat: "Word", minAge: 6, url: "https://play.gamepix.com/word-search/embed?sid=1", thumb: "" },
-    { id: "fb_7", title: "Math Addition & Logic", category: "Education", rawCat: "Educational", minAge: 6, url: "https://play.gamepix.com/math-duck/embed?sid=1", thumb: "" },
-    { id: "fb_8", title: "Bubble Pop Adventure", category: "Arcade", rawCat: "Arcade", minAge: 4, url: "https://play.gamepix.com/bubble-shooter/embed?sid=1", thumb: "" },
-    { id: "fb_9", title: "Sky Hopper Run", category: "Arcade", rawCat: "Arcade", minAge: 6, url: "https://play.gamepix.com/sky-hopper/embed?sid=1", thumb: "" },
-    { id: "fb_10", title: "Penalty Kick Cup", category: "Arcade", rawCat: "Sports", minAge: 6, url: "https://play.gamepix.com/penalty-kick/embed?sid=1", thumb: "" }
-  ];
+  // VERIFIED GAMEPIX v2 JSON FEED LOADER (USES EXACT item.url & item.banner_image FROM API — ZERO MISMATCHED SLUGS)
+  const BLOCKED_RAW_CATEGORIES = ["shooting", "horror", "zombie", "shooter", "fighting", "adult", "casino", "gambling", "gun", "kill", "blood", "war"];
 
-  const BLOCKED_RAW_CATEGORIES = ["shooting", "horror", "zombie", "shooter", "fighting", "adult", "casino", "gambling"];
-
-  function mapFeedCategoryToAnakPro(rawCategory) {
-    const c = String(rawCategory || "").toLowerCase();
+  function mapFeedCategoryToAnakPro(rawCategory, title) {
+    const c = `${rawCategory || ""} ${title || ""}`.toLowerCase();
     if (BLOCKED_RAW_CATEGORIES.some(bad => c.includes(bad))) return null;
-    if (c.includes("educat") || c.includes("word") || c.includes("math") || c.includes("learn") || c.includes("kids")) {
+    if (c.includes("educat") || c.includes("word") || c.includes("math") || c.includes("learn") || c.includes("kids") || c.includes("quiz") || c.includes("spell")) {
       return "Education";
     }
-    if (c.includes("puzzle") || c.includes("board") || c.includes("brain") || c.includes("logic") || c.includes("card") || c.includes("strateg")) {
+    if (c.includes("puzzle") || c.includes("board") || c.includes("brain") || c.includes("logic") || c.includes("card") || c.includes("strateg") || c.includes("chess") || c.includes("sudoku") || c.includes("mahjong") || c.includes("block")) {
       return "Mind & Puzzle";
     }
-    if (c.includes("arcade") || c.includes("sport") || c.includes("runner") || c.includes("casual") || c.includes("adventure")) {
+    if (c.includes("arcade") || c.includes("sport") || c.includes("runner") || c.includes("casual") || c.includes("adventure") || c.includes("racing")) {
       return "Arcade";
     }
     return "Mind & Puzzle";
@@ -172,38 +159,39 @@
 
   function inferMinAgeFromFeed(rawCategory, title) {
     const text = `${rawCategory || ""} ${title || ""}`.toLowerCase();
-    if (text.includes("kids") || text.includes("coloring") || text.includes("toddler") || text.includes("animal")) return 3;
-    if (text.includes("chess") || text.includes("sudoku") || text.includes("strateg") || text.includes("2048")) return 7;
+    if (text.includes("kids") || text.includes("coloring") || text.includes("toddler") || text.includes("animal") || text.includes("baby")) return 3;
+    if (text.includes("chess") || text.includes("sudoku") || text.includes("strateg") || text.includes("2048") || text.includes("mahjong")) return 7;
     return 6;
   }
 
-  async function loadGamePixFeedIfNeeded(child) {
-    if (Array.isArray(state.feedGamesCache) && state.feedGamesCache.length > 0) return;
+  async function loadGamePixFeedIfNeeded(forceReload = false) {
+    if (!forceReload && Array.isArray(state.feedGamesCache)) return;
     if (state.feedLoading) return;
     state.feedLoading = true;
     try {
-      const res = await fetch("https://feeds.gamepix.com/v2/json?sid=1&pagination=60&page=1");
+      const res = await fetch("https://feeds.gamepix.com/v2/json?sid=1&pagination=96&page=1");
       if (!res.ok) throw new Error("Feed HTTP " + res.status);
       const data = await res.json();
       const rawItems = Array.isArray(data.items) ? data.items : (Array.isArray(data.data) ? data.data : []);
       const mapped = [];
       for (const item of rawItems) {
-        const mappedCat = mapFeedCategoryToAnakPro(item.category);
-        if (!mappedCat || !item.url) continue;
+        if (!item || !item.url || !item.title) continue;
+        const mappedCat = mapFeedCategoryToAnakPro(item.category, item.title);
+        if (!mappedCat) continue;
         const minAge = inferMinAgeFromFeed(item.category, item.title);
         mapped.push({
-          id: "gp_" + (item.id || mapped.length),
-          title: item.title || "Permainan Web",
+          id: "gp_" + String(item.id || mapped.length),
+          title: item.title,
           category: mappedCat,
           rawCat: item.category || mappedCat,
           minAge,
           url: item.url,
-          thumb: item.banner_image || item.thumbnail || ""
+          thumb: item.banner_image || item.image || item.thumbnail || ""
         });
       }
-      state.feedGamesCache = mapped.length > 0 ? mapped : FALLBACK_FEED_GAMES;
+      state.feedGamesCache = mapped;
     } catch (e) {
-      state.feedGamesCache = FALLBACK_FEED_GAMES;
+      state.feedGamesCache = [];
     } finally {
       state.feedLoading = false;
       const active = window.AnakPro.getActiveChild();
@@ -429,7 +417,7 @@
     if (!container) return;
 
     const age = window.AnakPro.calculateAge(child.dob);
-    loadGamePixFeedIfNeeded(child);
+    loadGamePixFeedIfNeeded(false);
 
     if (state.activePortalGame) {
       const pg = state.activePortalGame;
@@ -489,7 +477,7 @@
     }
 
     const filteredBuiltin = BUILTIN_GAMES.filter(g => age >= g.minAge && (state.categoryFilter === 'ALL' || g.category === state.categoryFilter));
-    const feedPool = state.feedGamesCache || FALLBACK_FEED_GAMES;
+    const feedPool = Array.isArray(state.feedGamesCache) ? state.feedGamesCache : [];
     const filteredFeed = feedPool.filter(g => age >= g.minAge && (state.categoryFilter === 'ALL' || g.category === state.categoryFilter));
     const categories = ['ALL', 'Simulation', 'Education', 'Mind & Puzzle', 'Arcade'];
 
@@ -540,7 +528,7 @@
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            ${filteredFeed.length === 0 ? `<p class="text-xs text-slate-400 col-span-4 py-4">Tiada permainan pelayar untuk kategori/umur ini.</p>` : filteredFeed.map(pg => `
+            ${filteredFeed.length === 0 ? `<div class="col-span-4 bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs text-slate-500 flex items-center justify-between"><span>${state.feedLoading ? '⏳ Sedang memuatkan senarai rasmi GamePix...' : 'Tiada permainan API untuk tapisan ini atau sambungan internet terhad.'}</span><button type="button" onclick="AnakProGames.reloadFeed()" class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-bold">🔄 Muat Semula API</button></div>` : filteredFeed.map(pg => `
               <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
                 <div>
                   ${pg.thumb ? `<img src="${pg.thumb}" alt="${pg.title}" class="w-full h-28 object-cover bg-slate-100" loading="lazy" />` : `<div class="w-full h-28 bg-gradient-to-br from-indigo-50 to-sky-100 flex items-center justify-center text-3xl">🕹️</div>`}
@@ -565,8 +553,10 @@
     `;
   }
 
+  function reloadFeed() { state.feedGamesCache = null; loadGamePixFeedIfNeeded(true); }
+
   function launchPortalGame(portalId) {
-    const pool = state.feedGamesCache || FALLBACK_FEED_GAMES;
+    const pool = Array.isArray(state.feedGamesCache) ? state.feedGamesCache : [];
     const pg = pool.find(g => g.id === portalId);
     if (!pg) return;
     state.activePortalGame = pg;
@@ -1238,7 +1228,7 @@
 
   window.AnakProGames = {
     render, setSubTab, setCategoryFilter, stopTimer, isPlaying, redeemReward,
-    launchGame, launchPortalGame, exitGame,
+    launchGame, launchPortalGame, reloadFeed, exitGame,
     addShopNote, resetShopChange, submitShopChange,
     actGarden, toggleCircuit, completeCircuitSim, actCity,
     ansQuiz, pickSentenceWord, resetSentence, checkSentence,

@@ -1,3 +1,10 @@
+## Kemaskini v4.9
+- **Bank 20 Soalan Matematik KSSR Setiap Tahun (120 Soalan) + Pagination 5 Soalan/Page:** Setiap tahun (Tahun 1 hingga Tahun 6) kini mempunyai **20 soalan berstruktur** yang dibahagikan kepada **4 halaman (5 soalan setiap halaman)** lengkap dengan semakan jawapan dan jalan kerja, selain **Mod Rawak Tanpa Had**.
+- **Screen 2 (Sifir & Makmal Visual) Dinamik Mengikut Tahun:** Kandungan makmal visual di bawah jadual sifir kini berubah secara automatik mengikut tahun yang dipilih (Tahun 1 hingga Tahun 6).
+- **Fix Padanan Permainan & Ralat Access Denied GamePix:** Membuang pautan statik yang tidak sepadan (seperti *Animal Puzzle* yang membuka *Tentrix* atau ralat *Access Denied*) dan hanya memaparkan URL rasmi sebenar daripada suapan JSON GamePix v2.
+
+---
+
 ## Kemaskini v4.8
 - **Modul & Multi-Screen Matematik KSSR (Tahun 1 – Tahun 6):** Menambah tab **🔢 Matematik KSSR (T1–T6)** dalam modul pembelajaran dengan 3 skrin berasingan (*Screen 1: Nota & Formula KSSR*, *Screen 2: Jadual Sifir 1–12 & Makmal Visual Pecahan/Ruang*, dan *Screen 3: Bank 48 Soalan KSSR Berperingkat + Penjana Soalan Rawak Tanpa Had* berserta jalan kerja).
 - **Penambahan Soalan Kuiz Matematik dalam Permainan:** Memperbanyakkan himpunan soalan Matematik KSSR dalam kuiz permainan pantas.
