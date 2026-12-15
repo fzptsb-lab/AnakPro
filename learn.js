@@ -1,5 +1,5 @@
 // =========================================================================
-// ANAKPRO — FAIL 2/3: MODUL PEMBELAJARAN & KEROHANIAN (learn.js - v4.3)
+// ANAKPRO — FAIL 2/3: MODUL PEMBELAJARAN & KEROHANIAN (learn.js - v4.8)
 // Merangkumi: Iqra' 1-6, Al-Quran Cloud API, Solat & Hafazan,
 // Fonik (Bacalah Anakku & Read Easy), KAFA/UPKK & Bahasa Arab (T1-F3)
 // =========================================================================
@@ -306,8 +306,132 @@
     }
   };
 
+
+  const KSSR_MATH_SYLLABUS = {
+    1: {
+      title: "Tahun 1 (KSSR Semakan)",
+      topics: [
+        { name: "Nombor Hingga 100", formula: "Nilai Tempat: Puluh & Sa (cth: 47 = 4 puluh + 7 sa)", desc: "Membilang, menyusun tertib menaik/menurun, bundar kepada puluh terdekat (cth: 36 → 40)." },
+        { name: "Tambah & Tolak Asas", formula: "Operasi dalam lingkungan 100", desc: "Tambah dengan mengumpul semula (cth: 28 + 15 = 43) dan tolak (cth: 52 - 19 = 33)." },
+        { name: "Pecahan Asas", formula: "1/2 (Setengah) & 1/4 (Suku)", desc: "Mengenal pasti satu perdua (setengah), satu perempat (suku), dan tiga perempat daripada satu objek." },
+        { name: "Wang (Sen & Ringgit)", formula: "100 sen = RM 1", desc: "Mengenal syiling 5 sen, 10 sen, 20 sen, 50 sen serta wang kertas RM1, RM5, RM10." }
+      ],
+      quizzes: [
+        { q: "Apakah nilai digit bagi angka 6 dalam nombor 64?", opts: ["6", "60", "4", "40"], ans: 1, exp: "Angka 6 berada di nilai tempat puluh, jadi nilainya 60." },
+        { q: "Bundarkan 47 kepada puluh terdekat.", opts: ["40", "45", "50", "60"], ans: 2, exp: "Digit sa ialah 7 (≥ 5), maka tambah 1 pada puluh: 47 → 50." },
+        { q: "Hitung hasil tambah: 38 + 25 = ?", opts: ["53", "63", "65", "73"], ans: 1, exp: "8 + 5 = 13 (tulis 3, naik 1). 1 + 3 + 2 = 6. Jawapan: 63." },
+        { q: "Kira baki: 70 - 24 = ?", opts: ["46", "56", "54", "44"], ans: 0, exp: "Pinjam 1 puluh: 10 - 4 = 6, dan 6 - 2 = 4. Jawapan: 46." },
+        { q: "Berapakah nilai 3 keping syiling 20 sen dan 1 keping 10 sen?", opts: ["50 sen", "60 sen", "70 sen", "80 sen"], ans: 2, exp: "20 + 20 + 20 + 10 = 70 sen." },
+        { q: "Sebiji kek dipotong kepada 4 bahagian sama besar. Satu bahagian dipanggil...", opts: ["Setengah (1/2)", "Suku (1/4)", "Tiga perempat (3/4)", "Penuh"], ans: 1, exp: "1 daripada 4 bahagian sama besar ialah satu perempat (suku)." },
+        { q: "Nombor manakah terletak di antara 78 dan 80?", opts: ["77", "79", "81", "89"], ans: 1, exp: "Urutan: 78, 79, 80." },
+        { q: "Ali ada 15 guli. Abu beri 19 guli lagi. Berapa jumlah guli Ali?", opts: ["24", "34", "35", "44"], ans: 1, exp: "15 + 19 = 34 biji guli." }
+      ]
+    },
+    2: {
+      title: "Tahun 2 (KSSR Semakan)",
+      topics: [
+        { name: "Nombor Hingga 1000", formula: "Ratus • Puluh • Sa (cth: 538 = 500 + 30 + 8)", desc: "Membaca, menulis, membanding nilai nombor, dan membundar hingga ratus terdekat." },
+        { name: "Darab & Bahagi Asas", formula: "Sifir 2, 3, 4, 5, 6, 7, 8, 9, 10", desc: "Darab ialah tambah berulang (4 × 3 = 3+3+3+3 = 12). Bahagi ialah songsangan darab (12 ÷ 3 = 4)." },
+        { name: "Pecahan & Perpuluhan", formula: "1/10 = 0.1 (Sifar perpuluhan satu)", desc: "Membanding pecahan wajar (pengangka lebih kecil daripada penyebut) dan perpuluhan satu tempat." },
+        { name: "Masa & Waktu", formula: "1 jam = 60 minit • 1 hari = 24 jam", desc: "Membaca muka jam dalam gandaan 5 minit serta menukar jam kepada minit." }
+      ],
+      quizzes: [
+        { q: "Cerakinkan nombor 749 mengikut nilai digit.", opts: ["7 + 4 + 9", "700 + 40 + 9", "700 + 49", "740 + 9"], ans: 1, exp: "749 = 700 (ratus) + 40 (puluh) + 9 (sa)." },
+        { q: "Hitung: 6 × 7 = ?", opts: ["36", "42", "48", "49"], ans: 1, exp: "6 kumpulan 7 = 42." },
+        { q: "Berapakah 54 ÷ 6?", opts: ["7", "8", "9", "6"], ans: 2, exp: "9 × 6 = 54, maka 54 ÷ 6 = 9." },
+        { q: "Tukarkan pecahan 3/10 kepada nombor perpuluhan.", opts: ["0.03", "0.3", "3.0", "3.1"], ans: 1, exp: "3 per sepuluh bersamaan 0.3." },
+        { q: "Jarum panjang pada nombor 6 dan jarum pendek di antara 4 dan 5. Pukul berapakah itu?", opts: ["4:06", "4:30", "5:30", "6:20"], ans: 1, exp: "Nombor 6 mewakili 30 minit → 4:30." },
+        { q: "Bundarkan 682 kepada ratus terdekat.", opts: ["600", "680", "700", "800"], ans: 2, exp: "Digit puluh ialah 8 (≥ 5), maka 682 dibundarkan menjadi 700." },
+        { q: "Ada 8 buah bakul. Setiap bakul ada 5 biji epal. Berapa jumlah epal?", opts: ["13", "35", "40", "45"], ans: 2, exp: "8 × 5 = 40 biji epal." },
+        { q: "Manakah pecahan yang lebih besar: 1/3 atau 1/8?", opts: ["1/3", "1/8", "Sama besar", "Tidak pasti"], ans: 0, exp: "Bagi pengangka sama (1), penyebut lebih kecil memberi bahagian lebih besar (1/3 > 1/8)." }
+      ]
+    },
+    3: {
+      title: "Tahun 3 (KSSR Semakan)",
+      topics: [
+        { name: "Nombor Hingga 10 000", formula: "Ribu • Ratus • Puluh • Sa", desc: "Bundar hingga ribu terdekat, pola nombor menaik/menurun secara seratus-seratus atau seribu-seribu." },
+        { name: "Pecahan Setara & Termudah", formula: "2/4 = 1/2 • 6/9 = 2/3", desc: "Mempermudah pecahan dengan membahagi pengangka dan penyebut dengan sifir yang sama." },
+        { name: "Peratus (%) Asas", formula: "25/100 = 25% • 50/100 = 50%", desc: "Mengenal simbol peratus (%) sebagai pecahan perseratus." },
+        { name: "Panjang, Jisim & Isi Padu", formula: "1 m = 100 cm • 1 kg = 1000 g • 1 ℓ = 1000 mℓ", desc: "Penukaran unit asas panjang, jisim, dan isi padu cecair." }
+      ],
+      quizzes: [
+        { q: "Permudahkan pecahan 6/8 kepada bentuk termudah.", opts: ["2/4", "3/4", "3/8", "1/2"], ans: 1, exp: "Bahagi atas dan bawah dengan 2: (6÷2)/(8÷2) = 3/4." },
+        { q: "Tukarkan 3 m 45 cm kepada unit cm.", opts: ["345 cm", "3045 cm", "34.5 cm", "3450 cm"], ans: 0, exp: "3 m = 300 cm. 300 + 45 = 345 cm." },
+        { q: "Berapakah 2 kg 60 g dalam unit gram (g)?", opts: ["260 g", "2060 g", "2600 g", "2006 g"], ans: 1, exp: "2 kg = 2000 g. 2000 + 60 = 2060 g." },
+        { q: "Hitung: 4 580 + 2 745 = ?", opts: ["7 225", "7 325", "6 325", "7 335"], ans: 1, exp: "4580 + 2745 = 7325." },
+        { q: "Bundarkan 6 490 kepada ribu terdekat.", opts: ["6 000", "6 500", "7 000", "6 400"], ans: 0, exp: "Digit ratus ialah 4 (< 5), kekal 6 000." },
+        { q: "Tukarkan 45/100 kepada peratus.", opts: ["4.5%", "45%", "55%", "450%"], ans: 1, exp: "Perseratus terus ditulis sebagai 45%." },
+        { q: "Sebuah segi empat sama mempunyai sisi 5 cm. Berapakah bilangan bucu dan sisinya?", opts: ["3 bucu, 3 sisi", "4 bucu, 4 sisi", "5 bucu, 5 sisi", "6 bucu, 4 sisi"], ans: 1, exp: "Segi empat sama mempunyai 4 bucu dan 4 sisi sama panjang." },
+        { q: "Kira: 840 ÷ 4 = ?", opts: ["201", "210", "220", "240"], ans: 1, exp: "8÷4=2, 4÷4=1, 0÷4=0 → 210." }
+      ]
+    },
+    4: {
+      title: "Tahun 4 (KSSR Semakan)",
+      topics: [
+        { name: "Nombor Hingga 100 000", formula: "Puluh Ribu • Ribu • Ratus • Puluh • Sa", desc: "Operasi bergabung (+ dan -, × dan ÷) serta mencari nilai anu (contoh: 45 + p = 92)." },
+        { name: "Pecahan Tak Wajar & Nombor Bercampur", formula: "7/3 = 2 1/3 • 2 1/4 = 9/4", desc: "Menukar pecahan tak wajar kepada nombor bercampur dan operasi tambah/tolak pecahan." },
+        { name: "Perpuluhan (3 Tempat)", formula: "Perseribu (0.001)", desc: "Tambah, tolak, darab dan bahagi perpuluhan hingga tiga tempat perpuluhan." },
+        { name: "Ruang (Perimeter & Luas)", formula: "Luas Segi Empat = Panjang × Lebar", desc: "Perimeter ialah jumlah ukuran keliling luar bentuk; Luas ialah permukaan dalaman (unit²)." }
+      ],
+      quizzes: [
+        { q: "Tukarkan pecahan tak wajar 11/4 kepada nombor bercampur.", opts: ["2 1/4", "2 3/4", "3 1/4", "1 3/4"], ans: 1, exp: "11 ÷ 4 = 2 baki 3 → 2 3/4." },
+        { q: "Cari nilai k:  38 + k = 85", opts: ["47", "57", "43", "123"], ans: 0, exp: "k = 85 - 38 = 47." },
+        { q: "Sebuah padang segi empat tepat berukuran panjang 12 m dan lebar 8 m. Berapakah luasnya?", opts: ["20 m²", "40 m²", "96 m²", "84 m²"], ans: 2, exp: "Luas = 12 m × 8 m = 96 m²." },
+        { q: "Hitung perimeter bagi segi empat sama yang bersisi 9 cm.", opts: ["18 cm", "27 cm", "36 cm", "81 cm"], ans: 2, exp: "Perimeter = 4 × 9 cm = 36 cm." },
+        { q: "Kira: 14.5 + 3.78 - 2.1 = ?", opts: ["16.18", "15.18", "16.28", "17.18"], ans: 0, exp: "14.50 + 3.78 = 18.28; 18.28 - 2.10 = 16.18." },
+        { q: "Berapakah 3/5 daripada 45 biji rambutan?", opts: ["9", "15", "27", "30"], ans: 2, exp: "(3 ÷ 5) × 45 = 3 × 9 = 27 biji." },
+        { q: "Sudut yang lebih kecil daripada sudut tegak (90°) dipanggil...", opts: ["Sudut cakah", "Sudut tirus", "Sudut refleks", "Sudut lurus"], ans: 1, exp: "Sudut tirus (< 90°), sudut tegak (= 90°), sudut cakah (> 90°)." },
+        { q: "Hitung: 2 450 × 12 = ?", opts: ["28 400", "29 400", "29 000", "24 900"], ans: 1, exp: "2450 × 10 = 24500; 2450 × 2 = 4900; Jumlah = 29 400." }
+      ]
+    },
+    5: {
+      title: "Tahun 5 (KSSR Semakan)",
+      topics: [
+        { name: "Nombor Hingga 1 000 000", formula: "Ratus Ribu • Puluh Ribu • Ribu • Ratus • Puluh • Sa", desc: "Nombor perdana (2, 3, 5, 7, 11, 13...) dan tertib operasi BODMAS (Kurungan, Darab/Bahagi, Tambah/Tolak)." },
+        { name: "Pecahan, Perpuluhan & Peratus", formula: "1/4 = 0.25 = 25% • 3/5 = 0.6 = 60%", desc: "Mengira peratus daripada suatu kuantiti dan mendarab pecahan dengan nombor bulat/pecahan." },
+        { name: "Wang (Faedah & Simpanan)", formula: "Faedah Mudah vs Faedah Kompaun", desc: "Mengenal simpanan, pelaburan, kredit dan hutang dalam pengurusan kewangan." },
+        { name: "Isi Padu Bongkah", formula: "Isi Padu Kuboid = Panjang × Lebar × Tinggi", desc: "Mengira isi padu kubus dan kuboid dalam unit padu (cm³ atau m³)." }
+      ],
+      quizzes: [
+        { q: "Manakah antara berikut ialah NOMBOR PERDANA?", opts: ["9", "15", "19", "21"], ans: 2, exp: "19 hanya boleh dibahagi tepat dengan 1 dan dirinya sendiri." },
+        { q: "Selesaikan mengikut tertib operasi:  40 + 12 × 3 = ?", opts: ["156", "76", "55", "120"], ans: 1, exp: "Darab dahulu: 12 × 3 = 36, kemudian 40 + 36 = 76." },
+        { q: "Tukarkan 3/5 kepada peratus (%).", opts: ["35%", "50%", "60%", "75%"], ans: 2, exp: "(3/5) × 100% = 60%." },
+        { q: "Hitung isi padu sebuah kotak kuboid berukuran 6 cm × 4 cm × 5 cm.", opts: ["15 cm³", "60 cm³", "120 cm³", "150 cm³"], ans: 2, exp: "Isi padu = 6 × 4 × 5 = 120 cm³." },
+        { q: "Harga asal baju ialah RM 80. Diskaun diberi sebanyak 20%. Berapakah harga selepas diskaun?", opts: ["RM 16", "RM 60", "RM 64", "RM 70"], ans: 2, exp: "Diskaun = 20% × 80 = RM16. Harga baharu = 80 - 16 = RM 64." },
+        { q: "Kira: 2 1/2 × 14 = ?", opts: ["28", "35", "30", "21"], ans: 1, exp: "5/2 × 14 = 5 × 7 = 35." },
+        { q: "Min (purata) bagi nombor 10, 14, 18, dan 22 ialah...", opts: ["14", "16", "18", "64"], ans: 1, exp: "Jumlah = 64; Min = 64 ÷ 4 = 16." },
+        { q: "Tukarkan 1.45 km kepada meter (m).", opts: ["145 m", "1 450 m", "14 500 m", "1045 m"], ans: 1, exp: "1.45 × 1000 = 1 450 m." }
+      ]
+    },
+    6: {
+      title: "Tahun 6 (KSSR Semakan)",
+      topics: [
+        { name: "Nombor Bulat & Operasi (Juta)", formula: "0.25 juta = 250 000 • 1 1/2 juta = 1 500 000", desc: "Menukar nombor perpuluhan juta dan pecahan juta kepada nombor bulat dan sebaliknya." },
+        { name: "Peratus, Diskaun, Rebat & Cukai", formula: "Untung = Harga Jual - Harga Kos", desc: "Menyelesaikan masalah harian melibatkan untung, rugi, diskaun, komisen dan cukai perkhidmatan." },
+        { name: "Koordinat, Nisbah & Kadaran", formula: "Koordinat (x, y) • Nisbah a : b", desc: "Menentukan jarak mengufuk (paksi-x) dan mencancang (paksi-y), serta membahagi kuantiti mengikut nisbah." },
+        { name: "Pengurusan Data & Kebolehjadian", formula: "Mod • Median • Min • Julat", desc: "Mod (kekerapan tertinggi), Median (nilai tengah selepas susun), Min (purata), Julat (Maksimum - Minimum)." }
+      ],
+      quizzes: [
+        { q: "Nyatakan 1.35 juta dalam nombor bulat.", opts: ["135 000", "1 350 000", "13 500 000", "1 035 000"], ans: 1, exp: "1.35 × 1 000 000 = 1 350 000." },
+        { q: "Nisbah guli Merah kepada Biru ialah 2 : 5. Jika guli Merah ada 14 biji, berapa biji guli Biru?", opts: ["28", "35", "49", "70"], ans: 1, exp: "2 bahagian = 14 → 1 bahagian = 7. Maka Biru = 5 × 7 = 35 biji." },
+        { q: "Cari JULAT bagi set data:  12, 28, 19, 45, 21", opts: ["19", "25", "33", "45"], ans: 2, exp: "Julat = Nilai terbesar - Nilai terkecil = 45 - 12 = 33." },
+        { q: "Apakah MEDIAN bagi data:  7, 3, 9, 5, 11?", opts: ["9", "5", "7", "3"], ans: 2, exp: "Susun menaik: 3, 5, [7], 9, 11. Nilai di tengah ialah 7." },
+        { q: "Harga kos sebuah basikal ialah RM 300. Dijual dengan keuntungan 15%. Berapakah harga jualnya?", opts: ["RM 315", "RM 345", "RM 45", "RM 330"], ans: 1, exp: "Untung = 15% × 300 = RM45. Harga jual = 300 + 45 = RM 345." },
+        { q: "Jarak dari titik A(2, 3) ke titik B(7, 3) pada satah Cartes ialah...", opts: ["3 unit", "4 unit", "5 unit", "9 unit"], ans: 2, exp: "Paksi-y sama (3), jarak mengufuk = 7 - 2 = 5 unit." },
+        { q: "Kira: 3/4 ÷ 1/8 = ?", opts: ["3/32", "6", "4", "8"], ans: 1, exp: "3/4 × 8/1 = 24/4 = 6." },
+        { q: "Sebuah bulatan mempunyai sudut putaran lengkap sebanyak...", opts: ["90°", "180°", "270°", "360°"], ans: 3, exp: "Satu putaran penuh bulatan ialah 360°." }
+      ]
+    }
+  };
+
   let state = {
-    subTab: 'iqra',
+    subTab: 'math',
+    mathYear: 1,
+    mathScreen: 'topics',
+    mathQuizIdx: 0,
+    mathStreak: 0,
+    mathDynamicQ: null,
+    sifirTable: 2,
     phonicsSys: 'BM',
     phonicsBook: 1,
     phonicsIdx: 0,
@@ -334,6 +458,7 @@
       </div>
 
       <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1 mt-4">
+        <button onclick="AnakProLearn.setSubTab('math')" data-lsub="math" class="learn-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap">🔢 Matematik KSSR (T1–T6)</button>
         <button onclick="AnakProLearn.setSubTab('iqra')" data-lsub="iqra" class="learn-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap">🕌 Iqra' & Al-Quran</button>
         <button onclick="AnakProLearn.setSubTab('ibadah')" data-lsub="ibadah" class="learn-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap">🤲 Solat & Hafazan</button>
         <button onclick="AnakProLearn.setSubTab('phonics')" data-lsub="phonics" class="learn-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap">🔤 Fonik (BM/BI)</button>
@@ -356,11 +481,299 @@
         : 'learn-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap';
     });
 
+    if (sub === 'math') renderKssrMath();
     if (sub === 'iqra') renderIqraAndQuran();
     if (sub === 'ibadah') renderIbadah();
     if (sub === 'phonics') renderPhonics();
     if (sub === 'kafa') renderKafa();
     if (sub === 'arabic') renderArabic();
+  }
+
+
+  // =======================================================================
+  // MODUL MATEMATIK KSSR (TAHUN 1 - TAHUN 6) DENGAN MULTI-SCREEN & BANK SOALAN
+  // =======================================================================
+  function generateDynamicKssrQuestion(year) {
+    const yr = Number(year);
+    if (yr === 1) {
+      const a = Math.floor(Math.random() * 45) + 12;
+      const b = Math.floor(Math.random() * 35) + 8;
+      const isAdd = Math.random() > 0.4;
+      const ans = isAdd ? a + b : Math.max(a, b) - Math.min(a, b);
+      const q = isAdd ? `Latihan Rawak T1: Hitung ${a} + ${b} = ?` : `Latihan Rawak T1: Hitung ${Math.max(a, b)} - ${Math.min(a, b)} = ?`;
+      return buildNumericMcq(q, ans, isAdd ? `${a} + ${b} = ${ans}` : `${Math.max(a, b)} - ${Math.min(a, b)} = ${ans}`);
+    }
+    if (yr === 2) {
+      const a = Math.floor(Math.random() * 8) + 2;
+      const b = Math.floor(Math.random() * 9) + 2;
+      const ans = a * b;
+      return buildNumericMcq(`Latihan Sifir T2: Berapakah ${a} × ${b}?`, ans, `${a} × ${b} = ${ans}`);
+    }
+    if (yr === 3) {
+      const m = Math.floor(Math.random() * 7) + 2;
+      const cm = Math.floor(Math.random() * 85) + 10;
+      const ans = m * 100 + cm;
+      return buildNumericMcq(`Penukaran Unit T3: Tukarkan ${m} m ${cm} cm kepada cm.`, ans, `${m} × 100 + ${cm} = ${ans} cm`);
+    }
+    if (yr === 4) {
+      const p = Math.floor(Math.random() * 14) + 5;
+      const l = Math.floor(Math.random() * 9) + 3;
+      const isArea = Math.random() > 0.5;
+      const ans = isArea ? p * l : 2 * (p + l);
+      const q = isArea
+        ? `Ruang T4: Kira LUAS (cm²) segi empat tepat panjang ${p} cm dan lebar ${l} cm.`
+        : `Ruang T4: Kira PERIMETER (cm) segi empat tepat panjang ${p} cm dan lebar ${l} cm.`;
+      return buildNumericMcq(q, ans, isArea ? `Luas = ${p} × ${l} = ${ans} cm²` : `Perimeter = 2 × (${p} + ${l}) = ${ans} cm`);
+    }
+    if (yr === 5) {
+      const base = (Math.floor(Math.random() * 8) + 2) * 20;
+      const pct = [10, 20, 25, 50][Math.floor(Math.random() * 4)];
+      const ans = (pct / 100) * base;
+      return buildNumericMcq(`Peratus T5: Hitung ${pct}% daripada RM ${base}.`, ans, `(${pct}/100) × ${base} = RM ${ans}`);
+    }
+    // Tahun 6
+    const p = Math.floor(Math.random() * 8) + 3;
+    const l = Math.floor(Math.random() * 6) + 2;
+    const t = Math.floor(Math.random() * 5) + 2;
+    const ans = p * l * t;
+    return buildNumericMcq(`Isi Padu T6: Kuboid berukuran ${p} cm × ${l} cm × ${t} cm. Berapa isi padunya (cm³)?`, ans, `${p} × ${l} × ${t} = ${ans} cm³`);
+  }
+
+  function buildNumericMcq(qText, ans, expText) {
+    const set = new Set([ans]);
+    while (set.size < 4) {
+      const delta = (Math.floor(Math.random() * 9) + 1) * (Math.random() > 0.5 ? 1 : -1);
+      const cand = ans + delta;
+      if (cand > 0) set.add(cand);
+    }
+    const optsArr = Array.from(set).sort(() => Math.random() - 0.5);
+    return {
+      q: qText,
+      opts: optsArr.map(x => String(x)),
+      ans: optsArr.indexOf(ans),
+      exp: expText
+    };
+  }
+
+  function renderKssrMath() {
+    const child = window.AnakPro.getActiveChild();
+    const container = document.getElementById('learn-sub-container');
+    if (!container) return;
+
+    // Auto-select year from child grade on first open if matched
+    if (child && !state.mathYearInitialized) {
+      const m = String(child.grade || '').match(/Tahun\s*([1-6])/i);
+      if (m) state.mathYear = Number(m[1]);
+      state.mathYearInitialized = true;
+    }
+
+    const yrData = KSSR_MATH_SYLLABUS[state.mathYear] || KSSR_MATH_SYLLABUS[1];
+
+    container.innerHTML = `
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-slate-800 text-base">🔢 Matematik KSSR Semakan (Tahun 1 – Tahun 6)</h3>
+            <p class="text-xs text-slate-500">Pilih tahun untuk nota konsep, sifir & visual interaktif, dan latihan kuiz berperingkat.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${[1, 2, 3, 4, 5, 6].map(y => `
+              <button type="button" onclick="AnakProLearn.setMathYear(${y})" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${state.mathYear === y ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                Tahun ${y}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Multi-Screen Switcher for Matematik KSSR -->
+        <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl">
+          <button type="button" onclick="AnakProLearn.setMathScreen('topics')" class="py-2 px-2 rounded-xl text-xs font-extrabold transition ${state.mathScreen === 'topics' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'}">
+            📘 Screen 1: Nota & Formula
+          </button>
+          <button type="button" onclick="AnakProLearn.setMathScreen('lab')" class="py-2 px-2 rounded-xl text-xs font-extrabold transition ${state.mathScreen === 'lab' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'}">
+            🧮 Screen 2: Sifir & Makmal Visual
+          </button>
+          <button type="button" onclick="AnakProLearn.setMathScreen('quiz')" class="py-2 px-2 rounded-xl text-xs font-extrabold transition ${state.mathScreen === 'quiz' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'}">
+            🎯 Screen 3: Kuiz & Latihan (${yrData.quizzes.length}+)
+          </button>
+        </div>
+
+        <div id="kssr-math-screen-body"></div>
+      </div>
+    `;
+
+    if (state.mathScreen === 'topics') renderMathTopicsScreen(yrData);
+    if (state.mathScreen === 'lab') renderMathLabScreen();
+    if (state.mathScreen === 'quiz') renderMathQuizScreen(yrData);
+  }
+
+  function setMathYear(y) {
+    state.mathYear = y;
+    state.mathQuizIdx = 0;
+    state.mathDynamicQ = null;
+    renderKssrMath();
+  }
+
+  function setMathScreen(scr) {
+    state.mathScreen = scr;
+    renderKssrMath();
+  }
+
+  function renderMathTopicsScreen(yrData) {
+    const body = document.getElementById('kssr-math-screen-body');
+    if (!body) return;
+    body.innerHTML = `
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h4 class="font-extrabold text-indigo-800 text-sm">Topik Teras ${yrData.title}</h4>
+          <button type="button" onclick="AnakProLearn.setMathScreen('quiz')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+            Mula Latihan Kuiz →
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          ${yrData.topics.map((t, idx) => `
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700">Topik ${idx + 1}</span>
+              <h5 class="font-extrabold text-slate-800 text-sm">${t.name}</h5>
+              <p class="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">${t.formula}</p>
+              <p class="text-xs text-slate-600 leading-relaxed">${t.desc}</p>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderMathLabScreen() {
+    const body = document.getElementById('kssr-math-screen-body');
+    if (!body) return;
+    const s = state.sifirTable || 2;
+    body.innerHTML = `
+      <div class="space-y-5">
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-extrabold text-indigo-900 text-sm">✖️ Jadual Sifir Interaktif (Sifir 1 – 12)</h4>
+            <div class="flex flex-wrap gap-1">
+              ${[1,2,3,4,5,6,7,8,9,10,11,12].map(n => `
+                <button type="button" onclick="AnakProLearn.setSifir(${n})" class="w-7 h-7 rounded-lg text-xs font-extrabold ${s === n ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-700'}">${n}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${[1,2,3,4,5,6,7,8,9,10,11,12].map(i => `
+              <div class="bg-white border border-indigo-100 rounded-xl px-3 py-2 text-center text-xs font-extrabold text-slate-800">
+                ${i} × ${s} = <span class="text-indigo-600 text-sm">${i * s}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 space-y-2">
+            <h4 class="font-extrabold text-amber-900 text-sm">🍕 Visual Pecahan, Perpuluhan & Peratus</h4>
+            <div class="space-y-1.5 text-xs">
+              <div class="bg-white p-2 rounded-xl flex justify-between font-bold"><span>1/2 (Setengah)</span><span class="text-indigo-600">0.5 • 50%</span></div>
+              <div class="bg-white p-2 rounded-xl flex justify-between font-bold"><span>1/4 (Suku)</span><span class="text-indigo-600">0.25 • 25%</span></div>
+              <div class="bg-white p-2 rounded-xl flex justify-between font-bold"><span>3/4 (Tiga Perempat)</span><span class="text-indigo-600">0.75 • 75%</span></div>
+              <div class="bg-white p-2 rounded-xl flex justify-between font-bold"><span>1/5 (Satu Perlima)</span><span class="text-indigo-600">0.2 • 20%</span></div>
+              <div class="bg-white p-2 rounded-xl flex justify-between font-bold"><span>1/10 (Satu Persepuluh)</span><span class="text-indigo-600">0.1 • 10%</span></div>
+            </div>
+          </div>
+
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-2">
+            <h4 class="font-extrabold text-emerald-900 text-sm">📏 Formula Penting KSSR Tahap 2</h4>
+            <div class="space-y-1.5 text-xs">
+              <div class="bg-white p-2 rounded-xl font-bold">Perimeter = Jumlah semua sisi luar bentuk</div>
+              <div class="bg-white p-2 rounded-xl font-bold">Luas Segi Empat = Panjang × Lebar</div>
+              <div class="bg-white p-2 rounded-xl font-bold">Luas Segi Tiga = 1/2 × Tapak × Tinggi</div>
+              <div class="bg-white p-2 rounded-xl font-bold">Isi Padu Kuboid = Panjang × Lebar × Tinggi</div>
+              <div class="bg-white p-2 rounded-xl font-bold">Min (Purata) = Jumlah Nilai ÷ Bilangan Data</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function setSifir(n) { state.sifirTable = n; renderMathLabScreen(); }
+
+  function renderMathQuizScreen(yrData) {
+    const body = document.getElementById('kssr-math-screen-body');
+    if (!body) return;
+
+    const isDynamic = Boolean(state.mathDynamicQ);
+    const totalBank = yrData.quizzes.length;
+    const currentIdx = state.mathQuizIdx % totalBank;
+    const qObj = isDynamic ? state.mathDynamicQ : yrData.quizzes[currentIdx];
+
+    body.innerHTML = `
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 p-3 rounded-2xl">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full bg-indigo-600 text-white text-xs font-extrabold">
+              ${isDynamic ? '⚡ Soalan Rawak Tanpa Had' : `Soalan ${currentIdx + 1} / ${totalBank}`}
+            </span>
+            <span class="text-xs font-extrabold text-emerald-700">Skor Betul: ${state.mathStreak} (+5 🪙 setiap soalan)</span>
+          </div>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="AnakProLearn.switchMathQuestionMode(false)" class="px-3 py-1 rounded-lg text-xs font-bold ${!isDynamic ? 'bg-indigo-100 text-indigo-800' : 'bg-white border border-slate-200 text-slate-600'}">
+              Bank KSSR (${totalBank})
+            </button>
+            <button type="button" onclick="AnakProLearn.switchMathQuestionMode(true)" class="px-3 py-1 rounded-lg text-xs font-bold ${isDynamic ? 'bg-amber-400 text-slate-900' : 'bg-white border border-slate-200 text-slate-600'}">
+              🎲 Jana Soalan Baharu
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-indigo-50/60 border border-indigo-200 rounded-2xl p-5 space-y-4">
+          <h4 class="text-base sm:text-lg font-extrabold text-slate-800 leading-snug">${qObj.q}</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${qObj.opts.map((opt, idx) => `
+              <button type="button" onclick="AnakProLearn.answerKssrMath(${idx})" class="p-3.5 rounded-2xl bg-white hover:bg-indigo-100 border-2 border-indigo-100 hover:border-indigo-400 text-left text-xs sm:text-sm font-extrabold text-slate-800 transition">
+                ${String.fromCharCode(65 + idx)}. ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="kssr-math-feedback" class="hidden text-xs font-bold p-3 rounded-xl"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function switchMathQuestionMode(dynamicMode) {
+    if (dynamicMode) {
+      state.mathDynamicQ = generateDynamicKssrQuestion(state.mathYear);
+    } else {
+      state.mathDynamicQ = null;
+      state.mathQuizIdx++;
+    }
+    const yrData = KSSR_MATH_SYLLABUS[state.mathYear] || KSSR_MATH_SYLLABUS[1];
+    renderMathQuizScreen(yrData);
+  }
+
+  function answerKssrMath(chosenIdx) {
+    const yrData = KSSR_MATH_SYLLABUS[state.mathYear] || KSSR_MATH_SYLLABUS[1];
+    const isDynamic = Boolean(state.mathDynamicQ);
+    const qObj = isDynamic ? state.mathDynamicQ : yrData.quizzes[state.mathQuizIdx % yrData.quizzes.length];
+    const fb = document.getElementById('kssr-math-feedback');
+
+    if (chosenIdx === qObj.ans) {
+      state.mathStreak++;
+      window.AnakPro.awardCoins(5, `Betul! ${qObj.exp}`);
+      if (isDynamic) {
+        state.mathDynamicQ = generateDynamicKssrQuestion(state.mathYear);
+      } else {
+        state.mathQuizIdx++;
+      }
+      renderMathQuizScreen(yrData);
+    } else {
+      if (fb) {
+        fb.textContent = `❌ Kurang tepat. Petunjuk: ${qObj.exp}`;
+        fb.className = 'text-xs font-bold p-3 rounded-xl bg-rose-100 text-rose-800 border border-rose-200';
+        fb.classList.remove('hidden');
+      }
+      window.AnakPro.toast('Cuba lagi! Lihat petunjuk jalan kerja di bawah soalan.', 'warning');
+    }
   }
 
   function renderIqraAndQuran() {
@@ -928,7 +1341,7 @@
   }
 
   window.AnakProLearn = {
-    render, setSubTab, updateIqraBoard, saveIqra, loadSurah, playAudio, markQuran,
+    render, setSubTab, setMathYear, setMathScreen, setSifir, switchMathQuestionMode, answerKssrMath, updateIqraBoard, saveIqra, loadSurah, playAudio, markQuran,
     toggleSolat, cycleHafazan, toggleAmali, setPhonicsSys, setPhonicsBook,
     stepPhonics, speakPhonics, savePhonics, setKafaSubj, nextKafaQ,
     answerKafa, setArabicLvl, nextArabicQ, answerArabic

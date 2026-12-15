@@ -1,5 +1,5 @@
 // =========================================================================
-// ANAKPRO — FAIL 3/3: ENJIN MASA SKRIN, GANJARAN & PERMAINAN MINDA (games.js v4.6)
+// ANAKPRO — FAIL 3/3: ENJIN MASA SKRIN, GANJARAN & PERMAINAN MINDA (games.js v4.8)
 // Merangkumi:
 // 1. Enjin Masa Skrin Stabil (tiada auto-refresh/timeout semasa bermain & tiada Access Denied)
 // 2. Kategori Lengkap: Education, Simulation, Mind & Puzzle, Arcade
@@ -32,8 +32,14 @@
   ];
 
   const KSSR_KSSM_QUIZ = [
-    { subj: "Matematik", q: "Berapakah hasil darab 12 × 8?", opts: ["86", "96", "106", "88"], ans: 1 },
-    { subj: "Matematik", q: "Tukarkan 3/4 kepada peratus (%).", opts: ["25%", "50%", "75%", "80%"], ans: 2 },
+    { subj: "Matematik KSSR", q: "Berapakah hasil darab 12 × 8?", opts: ["86", "96", "106", "88"], ans: 1 },
+    { subj: "Matematik KSSR", q: "Tukarkan 3/4 kepada peratus (%).", opts: ["25%", "50%", "75%", "80%"], ans: 2 },
+    { subj: "Matematik KSSR", q: "Bundarkan 4 680 kepada ribu terdekat.", opts: ["4 000", "4 700", "5 000", "4 600"], ans: 2 },
+    { subj: "Matematik KSSR", q: "Tukarkan 2 kg 350 g kepada unit gram (g).", opts: ["235 g", "2 350 g", "23 500 g", "2 035 g"], ans: 1 },
+    { subj: "Matematik KSSR", q: "Luas segi empat tepat panjang 9 cm dan lebar 6 cm ialah...", opts: ["15 cm²", "30 cm²", "54 cm²", "36 cm²"], ans: 2 },
+    { subj: "Matematik KSSR", q: "Manakah antara berikut ialah nombor perdana?", opts: ["9", "15", "21", "23"], ans: 3 },
+    { subj: "Matematik KSSR", q: "Selesaikan: 30 + 6 × 4 = ?", opts: ["144", "54", "40", "124"], ans: 1 },
+    { subj: "Matematik KSSR", q: "Tukarkan 0.45 juta kepada nombor bulat.", opts: ["45 000", "450 000", "4 500 000", "4 500"], ans: 1 },
     { subj: "Sains", q: "Apakah proses tumbuhan membuat makanannya sendiri?", opts: ["Respirasi", "Fotosintesis", "Kondensasi", "Penyejatan"], ans: 1 },
     { subj: "Sains", q: "Planet manakah yang paling dekat dengan Matahari?", opts: ["Zuhrah", "Bumi", "Utarid", "Marikh"], ans: 2 },
     { subj: "Bahasa Melayu", q: "Pilih simpulan bahasa yang bermaksud 'suka membaca'.", opts: ["Kaki bangku", "Ulat buku", "Ringan tulang", "Buah tangan"], ans: 1 },
@@ -215,71 +221,9 @@
     return Boolean(state.activeGame || state.activePortalGame);
   }
 
-  // PERSISTENT SECOND-LEVEL SCREEN TIME TRACKER (NO AUTO-REFRESH INTERRUPTIONS)
-  function flushSecondsToStorage(child, syncCloud = false) {
-    if (!child) return;
-    child.usedMinutesToday = Math.floor(Number(child.usedSecondsToday || 0) / 60);
-    window.AnakPro.save(syncCloud);
-  }
-
-  function startTimer() {
-    stopTimer();
-    const child = window.AnakPro.getActiveChild();
-    if (!child) return;
-
-    const st = window.AnakPro.getScreenTime(child);
-    if (st.remainingSeconds <= 0) return;
-
-    state.unsavedSeconds = 0;
-    state.timerInterval = setInterval(() => {
-      const c = window.AnakPro.getActiveChild();
-      if (!c) { stopTimer(); return; }
-
-      const currentSt = window.AnakPro.getScreenTime(c);
-      if (currentSt.remainingSeconds <= 0 || c.remoteControl?.isLocked) {
-        stopTimer();
-        render(c);
-        return;
-      }
-
-      c.usedSecondsToday = Number(c.usedSecondsToday || 0) + 1;
-      state.unsavedSeconds++;
-
-      const newSt = window.AnakPro.getScreenTime(c);
-      const mins = Math.floor(newSt.remainingSeconds / 60);
-      const secs = newSt.remainingSeconds % 60;
-
-      const countdownEl = document.getElementById('games-live-countdown');
-      if (countdownEl) {
-        countdownEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-      }
-
-      // Save to localStorage EVERY second so page refresh NEVER resets quota back to 150m
-      const shouldSyncCloud = state.unsavedSeconds >= 30;
-      if (shouldSyncCloud) state.unsavedSeconds = 0;
-      flushSecondsToStorage(c, shouldSyncCloud);
-      window.AnakPro.refreshChildHeader();
-
-      if (newSt.remainingSeconds <= 0) {
-        flushSecondsToStorage(c, true);
-        stopTimer();
-        window.AnakPro.toast('Masa permainan hari ini telah tamat!', 'warning');
-        render(c);
-      }
-    }, 1000);
-  }
-
-  function stopTimer() {
-    if (state.timerInterval) {
-      clearInterval(state.timerInterval);
-      state.timerInterval = null;
-      const c = window.AnakPro.getActiveChild();
-      if (c && state.unsavedSeconds > 0) {
-        state.unsavedSeconds = 0;
-        flushSecondsToStorage(c, false);
-      }
-    }
-  }
+  // Screen time is tracked silently in background from child login (index.html)
+  function startTimer() {}
+  function stopTimer() {}
 
 
 
@@ -310,35 +254,18 @@
     }
 
     root.innerHTML = `
-      <div class="bg-gradient-to-r from-purple-700 to-indigo-700 text-white rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-lg">⏱️</span>
-            <h3 class="font-extrabold text-sm sm:text-base">Kuota Masa Permainan Hari Ini</h3>
-          </div>
-          <p class="text-xs text-purple-200 mt-0.5">${st.context.label} • Jumlah Kuota: ${st.totalAllowed} minit (100% stabil tanpa timeout luar)</p>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="AnakProGames.setSubTab('arena')" class="px-4 py-2 rounded-xl text-xs font-extrabold transition ${state.subTab === 'arena' ? 'bg-purple-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}">
+            🎮 Zon Permainan & Simulasi
+          </button>
+          <button type="button" onclick="AnakProGames.setSubTab('shop')" class="px-4 py-2 rounded-xl text-xs font-extrabold transition ${state.subTab === 'shop' ? 'bg-amber-500 text-slate-900 shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}">
+            🎁 Kedai Tebus Ganjaran Coin (🪙 ${child.coins || 0})
+          </button>
         </div>
-        <div class="flex items-center gap-3">
-          <div class="bg-black/25 px-4 py-2 rounded-xl text-center">
-            <span class="block text-[10px] uppercase tracking-wider text-purple-200">Baki Masa</span>
-            <span id="games-live-countdown" class="font-mono font-extrabold text-lg text-amber-300">
-              ${String(remMins).padStart(2, '0')}:${String(remSecs).padStart(2, '0')}
-            </span>
-          </div>
-          <div class="bg-amber-400 text-slate-900 px-3.5 py-2 rounded-xl text-center font-extrabold">
-            <span class="block text-[10px] uppercase">Coin Saya</span>
-            <span class="text-base">🪙 ${child.coins || 0}</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap gap-2 mt-4">
-        <button type="button" onclick="AnakProGames.setSubTab('arena')" class="px-4 py-2 rounded-xl text-xs font-extrabold transition ${state.subTab === 'arena' ? 'bg-purple-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}">
-          🎮 Zon Permainan & Simulasi (14 Games)
-        </button>
-        <button type="button" onclick="AnakProGames.setSubTab('shop')" class="px-4 py-2 rounded-xl text-xs font-extrabold transition ${state.subTab === 'shop' ? 'bg-amber-500 text-slate-900 shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}">
-          🎁 Kedai Tebus Ganjaran Coin
-        </button>
+        <span class="text-[11px] font-bold text-slate-500 bg-white border border-slate-200 px-3 py-1.5 rounded-xl">
+          ${st.context.label} • Kuota Harian: ${st.totalAllowed}m
+        </span>
       </div>
 
       <div id="games-sub-container" class="mt-4"></div>

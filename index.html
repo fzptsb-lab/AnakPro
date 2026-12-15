@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AnakPro" />
-  <title>AnakPro v4.6 — Pengurusan & Pembelajaran Keluarga</title>
+  <title>AnakPro v4.8 — Pengurusan & Pembelajaran Keluarga</title>
 
   <link rel="manifest" id="pwa-manifest" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -128,7 +128,7 @@
     </div>
 
     <div class="text-center text-xs text-slate-400">
-      AnakPro v4.6 • Sistem Lengkap (PWA + GitHub Gist + Pembelajaran + Zon Permainan & Portal Selamat)
+      AnakPro v4.8 • Sistem Lengkap (PWA + GitHub Gist + Pembelajaran + Zon Permainan & Portal Selamat)
     </div>
   </div>
 
@@ -606,10 +606,10 @@
         </div>
       </div>
 
-      <!-- Screen Time Bar -->
-      <div class="bg-black/15 px-4 py-2">
+      <!-- Day Type Sub-bar (No live countdown timer to avoid DOM refresh) -->
+      <div class="bg-black/15 px-4 py-1.5">
         <div class="max-w-5xl mx-auto flex items-center justify-between text-xs">
-          <span id="child-screentime-label" class="font-medium">⏱️ Baki Masa Game Hari Ini: 60 minit</span>
+          <span class="font-medium text-white/90">🎓 Portal Pembelajaran & Aktiviti Anak</span>
           <span id="child-day-type-badge" class="px-2 py-0.5 rounded bg-white/20 text-[10px] font-bold">Hari Sekolah</span>
         </div>
       </div>
@@ -889,7 +889,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT CORE ENGINE & MODULE BRIDGE (FAIL 1/3 - v4.6)              -->
+  <!-- JAVASCRIPT CORE ENGINE & MODULE BRIDGE (FAIL 1/3 - v4.8)              -->
   <!-- ===================================================================== -->
   <script>
     (function setupPWA() {
@@ -1061,6 +1061,59 @@
     let pendingChildSelectId = null;
     let confirmCallback = null;
     let pollingInterval = null;
+    let portalUsageInterval = null;
+    let portalUnsavedSeconds = 0;
+
+    function startPortalUsageTracker(childId) {
+      stopPortalUsageTracker();
+      portalUnsavedSeconds = 0;
+      portalUsageInterval = setInterval(() => {
+        if (currentSession.role !== 'CHILD' || currentSession.childId !== childId) {
+          stopPortalUsageTracker();
+          return;
+        }
+        const child = appData.children.find(c => c.id === childId);
+        if (!child) return;
+
+        // Ensure daily reset check runs silently
+        getEffectiveScreenTime(child);
+        if (child.remoteControl && child.remoteControl.isLocked) return;
+
+        child.usedSecondsToday = Number(child.usedSecondsToday || 0) + 1;
+        child.usedMinutesToday = Math.floor(child.usedSecondsToday / 60);
+        portalUnsavedSeconds++;
+
+        // Silent background save to localStorage every 5s (zero DOM mutation -> zero game refresh)
+        if (portalUnsavedSeconds % 5 === 0) {
+          appData.lastUpdated = new Date().toISOString();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        }
+
+        // Silent background push to Gist every 30s
+        if (portalUnsavedSeconds >= 30) {
+          portalUnsavedSeconds = 0;
+          if (deviceConfig.githubToken && deviceConfig.gistId) {
+            pushToGist(false);
+          }
+        }
+      }, 1000);
+    }
+
+    function stopPortalUsageTracker() {
+      if (portalUsageInterval) {
+        clearInterval(portalUsageInterval);
+        portalUsageInterval = null;
+      }
+      if (currentSession.role === 'CHILD' && currentSession.childId) {
+        const child = appData.children.find(c => c.id === currentSession.childId);
+        if (child) {
+          child.usedMinutesToday = Math.floor(Number(child.usedSecondsToday || 0) / 60);
+          appData.lastUpdated = new Date().toISOString();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        }
+      }
+      portalUnsavedSeconds = 0;
+    }
     let guideBotHistory = [
       { sender: 'bot', text: "Assalamualaikum! Saya Pembantu Setup & Panduan Ibu Bapa. Klik mana-mana butang di atas atau taip soalan anda (contoh: cara setup Gist, PIN anak, kategori & penapis umur game, atau reset data)." }
     ];
@@ -1262,6 +1315,7 @@
     }
 
     function switchProfile() {
+      stopPortalUsageTracker();
       stopPolling();
       if (window.AnakProGames && typeof window.AnakProGames.stopTimer === 'function') window.AnakProGames.stopTimer();
       currentSession = { role: null, childId: null };
@@ -2345,6 +2399,7 @@
       renderChildDashboard(child);
       setChildTab('home');
       evaluateChildLockState(child);
+      startPortalUsageTracker(child.id);
       startPolling(child.id);
     }
 
@@ -2384,10 +2439,8 @@
       document.getElementById('child-coins-display').textContent = child.coins || 0;
 
       const st = getEffectiveScreenTime(child);
-      const remMins = Math.floor(st.remainingSeconds / 60);
-      const remSecs = st.remainingSeconds % 60;
-      document.getElementById('child-screentime-label').textContent = `⏱️ Baki Masa Game Hari Ini: ${remMins}m ${String(remSecs).padStart(2, '0')}s / ${st.totalAllowed}m`;
-      document.getElementById('child-day-type-badge').textContent = st.context.label;
+      const dayBadge = document.getElementById('child-day-type-badge');
+      if (dayBadge) dayBadge.textContent = st.context.label;
 
       const isHoliday = st.context.type === 'HOLIDAY';
       document.getElementById('child-holiday-alert').classList.toggle('hidden', !isHoliday);
@@ -2762,7 +2815,7 @@
   </script>
 
   <!-- MODULAR EXTENSIONS (FAIL 2/3 & FAIL 3/3) -->
-  <script src="learn.js?v=4.6"></script>
-  <script src="games.js?v=4.6"></script>
+  <script src="learn.js?v=4.8"></script>
+  <script src="games.js?v=4.8"></script>
 </body>
 </html>
